@@ -14,7 +14,7 @@ export type PanelLayoutId =
 
 export type BubbleStyle = "speech" | "thought" | "shout" | "narration";
 export type TailDirection = "bl" | "br" | "tl" | "tr" | "none";
-export type TextFontFamily = "display" | "sans" | "mono";
+export type TextFontFamily = "display" | "subtitle" | "sans" | "mono";
 
 export interface PagePreset {
   id: PagePresetId;

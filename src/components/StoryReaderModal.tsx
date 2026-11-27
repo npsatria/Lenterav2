@@ -19,6 +19,7 @@ interface StoryReaderModalProps {
   open: boolean;
   onClose: () => void;
   doc: StudioDocument;
+  fontPreset?: string;
 }
 
 interface SpokenLine {
@@ -43,6 +44,7 @@ export function StoryReaderModal({
   open,
   onClose,
   doc,
+  fontPreset,
 }: StoryReaderModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pages = useMemo(() => getDocPages(doc), [doc]);
@@ -104,7 +106,7 @@ export function StoryReaderModal({
       cancelled = true;
       stopSpeech();
     };
-  }, [open, doc, pages]);
+  }, [open, doc, pages, fontPreset]);
 
   function stopSpeech() {
     speechCancelledRef.current = true;
@@ -177,7 +179,7 @@ export function StoryReaderModal({
           >
             {doc.title}
           </h1>
-          <p className="text-xs text-[#5C574F]">
+          <p className="font-subtitle text-xs text-[#5C574F]">
             {currentPage.title} · {doc.oralSource || story?.oralSource || "Karya Siswa LENTERA"}
           </p>
         </div>
@@ -197,12 +199,12 @@ export function StoryReaderModal({
               {speaking ? (
                 <>
                   <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                  Hentikan Suara
+                  Hentikan suara
                 </>
               ) : (
                 <>
                   <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Bacakan Halaman Ini
+                  Bacakan
                 </>
               )}
             </button>
@@ -218,7 +220,7 @@ export function StoryReaderModal({
           >
             <span className="flex items-center gap-1">
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-              Tutup Mode Baca
+              Tutup
             </span>
           </button>
         </div>
@@ -231,7 +233,7 @@ export function StoryReaderModal({
           <div className="flex w-full flex-1 items-center justify-center">
             {rendering || !previewUrls[pageIndex] ? (
               <div className="rounded-sm border border-[#E5E0D8] bg-[#FAF8F4] px-6 py-8 text-xs text-[#5C574F]">
-                Menyiapkan halaman komik untuk mode baca...
+                Menyiapkan halaman komik...
               </div>
             ) : (
               <img
@@ -290,7 +292,7 @@ export function StoryReaderModal({
                   : "text-[#5C574F] hover:text-[#171717]"
               }`}
             >
-              Naskah &amp; Glosarium
+              Naskah &amp; glosarium
             </button>
             <button
               type="button"
@@ -310,7 +312,7 @@ export function StoryReaderModal({
               <>
                 <div>
                   <h2 className="text-xs font-bold text-[#171717]">
-                    Urutan Bacaan ({currentPage.title})
+                    Urutan baca ({currentPage.title})
                   </h2>
                   <div className="mt-2 space-y-2">
                     {scriptLines.length === 0 ? (
@@ -340,7 +342,7 @@ export function StoryReaderModal({
                 {story && story.glossary.length > 0 && (
                   <div className="border-t border-[#E5E0D8] pt-3">
                     <h2 className="text-xs font-bold text-[#171717]">
-                      Glosarium Budaya ({story.region})
+                      Glosarium ({story.region})
                     </h2>
                     <dl className="mt-2 space-y-2 text-xs">
                       {story.glossary.map((item) => (
@@ -360,7 +362,7 @@ export function StoryReaderModal({
               <>
                 <div>
                   <h2 className="text-xs font-bold text-[#171717]">
-                    Status 4 Pilar Karya
+                    Status 4 pilar
                   </h2>
                   <div className="mt-2 space-y-1.5">
                     {missions.map((m) => (
@@ -391,7 +393,7 @@ export function StoryReaderModal({
                   <div className="border-t border-[#E5E0D8] pt-3">
                     <h2 className="flex items-center gap-1.5 text-xs font-bold text-[#B83B24]">
                       <HelpCircle className="h-4 w-4" aria-hidden="true" />
-                      Tantangan Numerasi Cerita
+                      Kuis numerasi
                     </h2>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#171717]">
                       {story.numerasiChallenge.question}

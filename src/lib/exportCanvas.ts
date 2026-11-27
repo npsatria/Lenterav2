@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import { getStickerDef, stickerToDataUri } from "../data/stickers";
 import { getDocPages, PAGE_PRESETS } from "./geometry";
+import { resolveCanvasFontFamily, waitForCanvasFonts } from "./typography";
 import { buildBubbleSvgMarkup } from "../components/SpeechBubbleSvg";
 import type { StudioDocument, StudioLayer, StudioPage } from "../types/studio";
 
@@ -142,7 +143,7 @@ async function renderLayerToCanvas(
     const availH = Math.max(16, layer.h - tailOffsetTop - tailOffsetBot);
 
     ctx.fillStyle = layer.textColor;
-    ctx.font = `700 ${layer.fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.font = `700 ${layer.fontSize}px ${resolveCanvasFontFamily("sans")}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const lines = wrapLines(ctx, layer.text, Math.max(24, layer.w - padX * 2));
@@ -158,12 +159,7 @@ async function renderLayerToCanvas(
       drawRoundedRect(ctx, 0, 0, layer.w, layer.h, 4);
       ctx.fill();
     }
-    const fontFamily =
-      layer.fontFamily === "display"
-        ? 'Georgia, "Times New Roman", serif'
-        : layer.fontFamily === "mono"
-        ? 'ui-monospace, SFMono-Regular, Menlo, monospace'
-        : '"Plus Jakarta Sans", system-ui, sans-serif';
+    const fontFamily = resolveCanvasFontFamily(layer.fontFamily);
     const textVal = layer.uppercase ? layer.text.toUpperCase() : layer.text;
     ctx.fillStyle = layer.color;
     ctx.font = `${layer.fontWeight} ${layer.fontSize}px ${fontFamily}`;
@@ -195,6 +191,7 @@ export async function renderPageToCanvas(
   pageNumber?: number,
   totalPages?: number
 ): Promise<HTMLCanvasElement> {
+  await waitForCanvasFonts();
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(doc.width * scale);
   canvas.height = Math.round(doc.height * scale);
@@ -228,7 +225,7 @@ export async function renderPageToCanvas(
   // Footer imprint bar
   ctx.save();
   ctx.fillStyle = "#57534E";
-  ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.font = `600 10px ${resolveCanvasFontFamily("mono")}`;
   ctx.textAlign = "right";
   const pageTag =
     pageNumber && totalPages && totalPages > 1

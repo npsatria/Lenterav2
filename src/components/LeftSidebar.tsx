@@ -140,14 +140,14 @@ export function LeftSidebar({
       },
       shout: {
         label: "Balon Teriak",
-        text: "AWAS! BAHAYA MENDEKAT!",
+        text: "Awas! Bahaya mendekat!",
         fill: "#FEF08A",
         textCol: "#B83B24",
         stroke: "#161614",
       },
       narration: {
         label: "Kotak Narasi",
-        text: "Narasi adegan dan pesan moral cerita.",
+        text: "Tulis narasi adegan atau keterangan tempat.",
         fill: "#F1ECE2",
         textCol: "#161614",
         stroke: "#161614",
@@ -176,12 +176,12 @@ export function LeftSidebar({
     });
   }
 
-  function addText(variant: "title" | "badge" | "body") {
+  function addText(variant: "title" | "subtitle" | "badge" | "body") {
     if (variant === "title") {
       onAddLayer({
         id: uid("txt"),
         type: "text",
-        name: "Judul Baru",
+        name: "Judul",
         x: doc.safeMargin,
         y: doc.safeMargin,
         w: 480,
@@ -190,7 +190,7 @@ export function LeftSidebar({
         opacity: 1,
         visible: true,
         locked: false,
-        text: "JUDUL CERITA NUSANTARA",
+        text: "Judul cerita Nusantara",
         fontFamily: "display",
         fontSize: 28,
         fontWeight: 800,
@@ -199,11 +199,33 @@ export function LeftSidebar({
         align: "left",
         uppercase: true,
       });
+    } else if (variant === "subtitle") {
+      onAddLayer({
+        id: uid("txt"),
+        type: "text",
+        name: "Sub-judul",
+        x: doc.safeMargin,
+        y: doc.safeMargin + 54,
+        w: 480,
+        h: 34,
+        rotation: 0,
+        opacity: 1,
+        visible: true,
+        locked: false,
+        text: "Asal daerah dan ringkasan singkat",
+        fontFamily: "subtitle",
+        fontSize: 18,
+        fontWeight: 700,
+        color: "#5C574F",
+        bgColor: "transparent",
+        align: "left",
+        uppercase: false,
+      });
     } else if (variant === "badge") {
       onAddLayer({
         id: uid("txt"),
         type: "text",
-        name: "Label Pita",
+        name: "Label pita",
         x: doc.safeMargin,
         y: 100,
         w: 360,
@@ -212,7 +234,7 @@ export function LeftSidebar({
         opacity: 1,
         visible: true,
         locked: false,
-        text: "PROGRAM LENTERA • CERITA RAKYAT",
+        text: "Program LENTERA · Cerita rakyat",
         fontFamily: "mono",
         fontSize: 12,
         fontWeight: 700,
@@ -225,7 +247,7 @@ export function LeftSidebar({
       onAddLayer({
         id: uid("txt"),
         type: "text",
-        name: "Teks Keterangan",
+        name: "Catatan",
         x: doc.safeMargin,
         y: doc.height - 90,
         w: 420,
@@ -234,7 +256,7 @@ export function LeftSidebar({
         opacity: 1,
         visible: true,
         locked: false,
-        text: "Ringkasan moral atau fakta numerasi cerita.",
+        text: "Tulis pesan moral atau fakta cerita.",
         fontFamily: "sans",
         fontSize: 13,
         fontWeight: 700,
@@ -299,7 +321,7 @@ export function LeftSidebar({
               className="flex w-full items-center justify-center gap-2 rounded-sm border border-[#161614] bg-[#1B4D3E] px-3 py-2 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31] transition"
             >
               <Compass className="h-4 w-4" />
-              Buka Peta &amp; Tambah Cerita Daerah
+              Buka peta &amp; tambah cerita daerah
             </button>
 
             {activeStory && (
@@ -330,7 +352,7 @@ export function LeftSidebar({
 
             <div>
               <h2 className="text-xs font-bold text-[#161614]">
-                Pustaka Cepat ({FOLKLORE_STORIES.length} Naskah)
+                Pustaka cepat ({FOLKLORE_STORIES.length} cerita)
               </h2>
               <div className="mt-2 divide-y divide-[#E4DDD0] border-y border-[#E4DDD0]">
                 {FOLKLORE_STORIES.map((story) => {
@@ -343,7 +365,7 @@ export function LeftSidebar({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-serif text-xs font-bold text-[#161614]">
+                        <span className="font-display text-xs font-bold text-[#161614]">
                           {story.title}
                         </span>
                         {story.rarity === "langka" && (
@@ -374,7 +396,7 @@ export function LeftSidebar({
           <>
             <div>
               <h2 className="text-xs font-bold text-[#161614]">
-                Ukuran &amp; Rasio Halaman
+                Ukuran &amp; rasio halaman
               </h2>
               <div className="mt-2 space-y-1.5">
                 {Object.values(PAGE_PRESETS).map((preset) => (
@@ -399,7 +421,7 @@ export function LeftSidebar({
 
             <div className="border-t border-[#E4DDD0] pt-3">
               <h2 className="text-xs font-bold text-[#161614]">
-                Tata Letak Panel Komik
+                Susunan panel komik
               </h2>
               <div className="mt-2 grid grid-cols-2 gap-1.5">
                 {PANEL_LAYOUT_META.map((lay) => (
@@ -425,7 +447,7 @@ export function LeftSidebar({
             <div className="space-y-3 border-t border-[#E4DDD0] pt-3">
               <div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#2C2A26]">Skala Grid Snap</span>
+                  <span className="text-[#2C2A26]">Skala grid</span>
                   <span className="font-mono font-bold tabular-nums text-[#1B4D3E]">
                     {doc.gridSize}px
                   </span>
@@ -445,7 +467,7 @@ export function LeftSidebar({
 
               <div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#2C2A26]">Jarak Antar Panel</span>
+                  <span className="text-[#2C2A26]">Jarak panel</span>
                   <span className="font-mono font-bold tabular-nums text-[#1B4D3E]">
                     {doc.gutter}px
                   </span>
@@ -465,7 +487,7 @@ export function LeftSidebar({
 
               <div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#2C2A26]">Margin Aman Cetak</span>
+                  <span className="text-[#2C2A26]">Margin aman cetak</span>
                   <span className="font-mono font-bold tabular-nums text-[#1B4D3E]">
                     {doc.safeMargin}px
                   </span>
@@ -484,7 +506,7 @@ export function LeftSidebar({
               </div>
 
               <label className="flex items-center justify-between text-xs text-[#161614]">
-                <span>Aktifkan Snap-to-Grid</span>
+                <span>Aktifkan snap ke grid</span>
                 <input
                   type="checkbox"
                   checked={doc.snapToGrid}
@@ -497,7 +519,7 @@ export function LeftSidebar({
             </div>
 
             <div className="border-t border-[#E4DDD0] pt-3">
-              <h2 className="text-xs font-bold text-[#161614]">Warna Kertas</h2>
+              <h2 className="text-xs font-bold text-[#161614]">Warna kertas</h2>
               <div className="mt-2 grid grid-cols-3 gap-1.5">
                 {BG_SWATCHES.map((sw) => (
                   <button
@@ -526,7 +548,7 @@ export function LeftSidebar({
           <>
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-[#1B4D3E] bg-[#1B4D3E]/8 px-3 py-2 text-xs font-bold text-[#1B4D3E] hover:bg-[#1B4D3E]/15">
               <Upload className="h-4 w-4" />
-              Unggah Gambar Sendiri
+              Unggah gambar
               <input
                 type="file"
                 accept="image/*"
@@ -537,7 +559,7 @@ export function LeftSidebar({
 
             <div>
               <h2 className="text-xs font-bold text-[#161614]">
-                Stiker Vektor Nusantara ({STICKER_CATALOG.length})
+                Stiker vektor Nusantara ({STICKER_CATALOG.length})
               </h2>
               <div className="mt-2 grid grid-cols-2 gap-1.5">
                 {STICKER_CATALOG.map((st) => (
@@ -564,7 +586,7 @@ export function LeftSidebar({
             <div className="border-t border-[#E4DDD0] pt-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-bold text-[#161614]">
-                  Ilustrasi Foto ({filteredImages.length})
+                  Ilustrasi cerita ({filteredImages.length})
                 </h2>
                 <select
                   value={assetFilter}
@@ -607,15 +629,15 @@ export function LeftSidebar({
           <>
             <div>
               <h2 className="text-xs font-bold text-[#161614]">
-                Balon Dialog &amp; Narasi Komik
+                Balon dialog &amp; narasi
               </h2>
               <div className="mt-2 space-y-1.5">
                 {(
                   [
-                    ["speech", "Balon Bicara (Dialog Tokoh)"],
-                    ["thought", "Balon Pikiran (Monolog Batin)"],
-                    ["shout", "Balon Teriak (Aksi / Klimaks)"],
-                    ["narration", "Kotak Narasi / Fakta Sejarah"],
+                    ["speech", "Balon bicara"],
+                    ["thought", "Balon pikiran"],
+                    ["shout", "Balon teriak"],
+                    ["narration", "Kotak narasi"],
                   ] as const
                 ).map(([style, label]) => (
                   <button
@@ -633,7 +655,7 @@ export function LeftSidebar({
 
             <div className="border-t border-[#E4DDD0] pt-3">
               <h2 className="text-xs font-bold text-[#161614]">
-                Tipografi Poster &amp; Keterangan
+                Teks poster &amp; catatan
               </h2>
               <div className="mt-2 space-y-1.5">
                 <button
@@ -642,7 +664,15 @@ export function LeftSidebar({
                   className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
                 >
                   <Type className="h-4 w-4 text-[#1B4D3E]" />
-                  Tambah judul besar
+                  Tambah judul
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addText("subtitle")}
+                  className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
+                >
+                  <Type className="h-4 w-4 text-[#1B4D3E]" />
+                  Tambah sub-judul
                 </button>
                 <button
                   type="button"
@@ -650,7 +680,7 @@ export function LeftSidebar({
                   className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
                 >
                   <Type className="h-4 w-4 text-[#B83B24]" />
-                  Tambah pita keterangan
+                  Tambah pita label
                 </button>
                 <button
                   type="button"
@@ -658,13 +688,13 @@ export function LeftSidebar({
                   className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
                 >
                   <Type className="h-4 w-4 text-[#635E55]" />
-                  Tambah catatan moral
+                  Tambah catatan
                 </button>
               </div>
             </div>
 
             <p className="rounded-sm border border-[#D4CCC0] bg-[#F1ECE2] p-3 text-xs text-[#635E55]">
-              Klik ganda pada teks atau balon di kanvas untuk langsung mengedit isinya.
+              Klik ganda teks atau balon di kanvas untuk langsung mengeditnya.
             </p>
           </>
         )}

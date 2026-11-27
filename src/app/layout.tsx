@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LENTERA Studio — Editor Komik & Poster Cerita Rakyat Nusantara",
+  title: "LENTERA Studio: Editor komik cerita rakyat Nusantara",
   description:
-    "Platform web editor komik visual, numerasi kanvas, literasi budaya, dan pembaca cerita bersuara untuk digitalisasi cerita rakyat Nusantara.",
+    "Editor komik cerita rakyat daerah di browser. Susun panel, cek margin cetak, baca glosarium lokal, dan ekspor ke PNG atau PDF.",
 };
 
 export default function RootLayout({
@@ -15,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <head>
-        {/* Opsi Google Fonts (Default: Opsi A — Fraunces + Onest + JetBrains Mono). Bisa diganti langsung lewat switcher di header atau ubah URL ini. */}
+        {/* Opsi Google Fonts terverifikasi live (Default: Opsi 1: Fraunces + Newsreader + Plus Jakarta Sans + JetBrains Mono). */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -24,7 +24,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Onest:wght@400;500;600;700&family=Spline+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,600..700;1,600..700&family=Figtree:ital,wght@0,400..700;1,400..700&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..700&family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:ital,wght@0,400..700;1,400..700&family=Libre+Caslon+Condensed:ital,wght@0,600..700;1,600..700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:ital,wght@0,400..700;1,400..700&display=swap"
         />
       </head>
       <body className="antialiased selection:bg-[#1B4D3E]/20 selection:text-[#171717]">

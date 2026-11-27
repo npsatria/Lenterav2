@@ -46,20 +46,20 @@ export function RplShowcaseModal({
     >
       <div className="flex items-start justify-between gap-4 border-b border-[#E5E0D8] pb-4">
         <div>
-          <span className="inline-block rounded-xs bg-[#1B4D3E]/12 px-2 py-0.5 text-xs font-bold text-[#1B4D3E]">
-            Showcase Rekayasa Perangkat Lunak (RPL)
+          <span className="font-subtitle inline-block rounded-xs bg-[#1B4D3E]/12 px-2 py-0.5 text-xs font-bold text-[#1B4D3E]">
+            Catatan teknis RPL
           </span>
           <h1
             id="rpl-dialog-title"
             className="mt-1.5 font-display text-xl font-bold"
           >
-            Arsitektur Teknis LENTERA Studio
+            Cara kerja LENTERA Studio
           </h1>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Tutup modal arsitektur RPL"
+          aria-label="Tutup catatan teknis RPL"
           className="rounded-sm border border-transparent p-1.5 text-[#5C574F] hover:border-[#E5E0D8] hover:bg-[#F1ECE2] hover:text-[#171717]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -70,11 +70,11 @@ export function RplShowcaseModal({
         <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3.5">
           <div className="flex items-center gap-2 text-xs font-bold text-[#1B4D3E]">
             <Layers className="h-4 w-4" aria-hidden="true" />
-            State Multi-Halaman
+            State multi-halaman
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
-            Reducer imutabel dengan {pages.length} halaman, Undo/Redo ({historyDepth.past} mundur,{" "}
-            {historyDepth.future} maju), dan autosave{" "}
+            Dokumen dikelola reducer dengan {pages.length} halaman, Undo/Redo ({historyDepth.past} mundur,{" "}
+            {historyDepth.future} maju), dan penyimpanan{" "}
             <code className="font-mono text-[#B83B24]">localStorage</code>.
           </p>
         </div>
@@ -82,22 +82,22 @@ export function RplShowcaseModal({
         <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3.5">
           <div className="flex items-center gap-2 text-xs font-bold text-[#1B4D3E]">
             <Ruler className="h-4 w-4" aria-hidden="true" />
-            Engine Numerasi &amp; Misi
+            Hitungan kanvas &amp; misi
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
-            Snap-to-grid ({doc.gridSize}px), rasio {metrics.ratioLabel}, cakupan panel{" "}
-            {metrics.panelAreaPct}%, dan evaluator misi 4 pilar LENTERA.
+            Snap grid ({doc.gridSize}px), rasio {metrics.ratioLabel}, area panel{" "}
+            {metrics.panelAreaPct}%, dan pengecekan 4 pilar LENTERA.
           </p>
         </div>
 
         <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3.5">
           <div className="flex items-center gap-2 text-xs font-bold text-[#B83B24]">
             <Cpu className="h-4 w-4" aria-hidden="true" />
-            Compositor &amp; Suara
+            Ekspor &amp; suara
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
-            Pipeline Canvas 2× (~{metrics.effectiveDpiAt2x} DPI) ke PNG/PDF multi-halaman via{" "}
-            <code className="font-mono text-[#1B4D3E]">jsPDF</code> plus narasi suara Web Speech API.
+            Render kanvas 2× (~{metrics.effectiveDpiAt2x} DPI) ke PNG atau PDF lewat{" "}
+            <code className="font-mono text-[#1B4D3E]">jsPDF</code>, ditambah bacaan suara Web Speech API.
           </p>
         </div>
       </div>
@@ -106,7 +106,7 @@ export function RplShowcaseModal({
         <div className="flex items-center justify-between text-xs font-bold text-[#171717]">
           <span className="flex items-center gap-1.5">
             <Code2 className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
-            Model Dokumen JSON ({pages.length} halaman, {doc.layers.length} layer aktif)
+            Struktur dokumen JSON ({pages.length} halaman, {doc.layers.length} layer)
           </span>
           <span className="font-mono-num text-xs text-[#5C574F]">
             {doc.width}×{doc.height}px

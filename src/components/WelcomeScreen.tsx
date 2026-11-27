@@ -1,38 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Compass, Feather, Sparkles } from "lucide-react";
-import { SplitText } from "./SplitText";
-
-export type FontPresetKey = "opsi-a" | "opsi-b" | "opsi-c";
-
-export const FONT_PRESETS: Record<
-  FontPresetKey,
-  { label: string; display: string; body: string }
-> = {
-  "opsi-a": {
-    label: "Fraunces + Onest (Opsi A)",
-    display: '"Fraunces", Georgia, serif',
-    body: '"Onest", ui-sans-serif, system-ui, sans-serif',
-  },
-  "opsi-b": {
-    label: "Instrument Serif + Sans (Opsi B)",
-    display: '"Instrument Serif", Georgia, serif',
-    body: '"Instrument Sans", ui-sans-serif, system-ui, sans-serif',
-  },
-  "opsi-c": {
-    label: "Bricolage + Spline (Opsi C)",
-    display: '"Bricolage Grotesque", ui-sans-serif, sans-serif',
-    body: '"Spline Sans", ui-sans-serif, system-ui, sans-serif',
-  },
-};
-
-export function applyFontPreset(key: FontPresetKey) {
-  if (typeof document === "undefined") return;
-  const preset = FONT_PRESETS[key];
-  document.documentElement.style.setProperty("--font-display", preset.display);
-  document.documentElement.style.setProperty("--font-body", preset.body);
-}
+import { Compass, Feather } from "lucide-react";
+import { FONT_PRESETS, type FontPresetKey } from "../lib/typography";
+import { LenteraLogo } from "./LenteraLogo";
 
 interface WelcomeScreenProps {
   fontPreset: FontPresetKey;
@@ -47,6 +18,11 @@ interface WelcomeScreenProps {
   onSkipToStudio: () => void;
 }
 
+const PANEL =
+  "relative overflow-hidden rounded-md border-[3px] border-[#171717] bg-[#FFFDF8]";
+const BUBBLE =
+  "absolute max-w-[85%] border-[#171717] text-xs font-bold leading-snug text-[#171717]";
+
 export function WelcomeScreen({
   fontPreset,
   onChangeFont,
@@ -60,9 +36,6 @@ export function WelcomeScreen({
   onSkipToStudio,
 }: WelcomeScreenProps) {
   const resumeDialogRef = useRef<HTMLDialogElement>(null);
-  const [goalHint, setGoalHint] = useState<"langka" | "daerah" | "cepat">(
-    "langka"
-  );
   const [dismissedDraftModal, setDismissedDraftModal] = useState(false);
 
   const showDraftDialog = Boolean(
@@ -79,167 +52,152 @@ export function WelcomeScreen({
     }
   }, [showDraftDialog]);
 
-  const guideMessage: Record<typeof goalHint, string> = {
-    langka:
-      "Mulai dari kisah daerah yang jarang muncul di buku pelajaran, seperti Suri Ikun dari Timor, Hainuwele dari Pulau Seram, atau Biwar dari Mimika.",
-    daerah:
-      "Catat cerita tutur dari keluarga atau arsip sekolah ke formulir singkat. Aplikasi langsung menyusun kerangka komik dua halaman siap sunting.",
-    cepat:
-      "Langsung buka meja studio dengan templat awal yang sudah terisi panel, dialog, dan pengukur margin cetak.",
-  };
-
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF8F4] text-[#171717]">
-      {/* Minimal Single Header with Font Switcher */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E0D8] px-6 py-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-sm border border-[#171717] bg-[#1B4D3E] font-display text-base font-bold text-[#FAF8F4]">
-            L
+      {/* Masthead Header */}
+      <header className="border-b border-[#E5E0D8] bg-[#FAF8F4]">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <LenteraLogo variant="lockup" size={34} />
           </div>
-          <span className="font-display text-base font-bold tracking-tight">
-            LENTERA Studio
-          </span>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-xs text-[#5C574F]">
-            <span>Font:</span>
-            <select
-              aria-label="Pilih kombinasi Google Font"
-              value={fontPreset}
-              onChange={(e) => onChangeFont(e.target.value as FontPresetKey)}
-              className="min-block-size-[2.25rem] rounded-sm border border-[#E5E0D8] bg-white px-2.5 py-1 text-xs font-medium text-[#171717] focus:border-[#1B4D3E] focus:outline-none"
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <label className="flex items-center gap-2 text-xs text-[#5C574F]">
+              <span>Font:</span>
+              <select
+                aria-label="Pilih kombinasi Google Font"
+                value={fontPreset}
+                onChange={(e) => onChangeFont(e.target.value as FontPresetKey)}
+                className="min-block-size-[2.5rem] cursor-pointer rounded-sm border border-[#D4CCC0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#171717] transition-colors hover:border-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4D3E]"
+              >
+                {Object.entries(FONT_PRESETS).map(([key, val]) => (
+                  <option key={key} value={key}>
+                    {val.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <button
+              type="button"
+              onClick={onSkipToStudio}
+              className="min-block-size-[2.5rem] cursor-pointer rounded-sm border border-[#D4CCC0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#171717] transition-colors hover:border-[#171717] hover:bg-[#F1ECE2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4D3E]"
             >
-              {Object.entries(FONT_PRESETS).map(([key, val]) => (
-                <option key={key} value={key}>
-                  {val.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <button
-            type="button"
-            onClick={onSkipToStudio}
-            className="min-block-size-[2.25rem] rounded-sm border border-[#E5E0D8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
-          >
-            Lewati ke Studio
-          </button>
+              Buka studio
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Spacious Centered Hero + Story Guide (>=45% Negative Space) */}
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 py-12 md:py-20">
-        <div className="space-y-6">
-          <p className="text-sm font-semibold text-[#1B4D3E]">
-            Program LENTERA · Literasi, Numerasi, Terampil Berkarya
-          </p>
-
-          <h1
-            style={{
-              fontSize: "clamp(1.75rem, 1.2rem + 2.2vw, 3rem)",
-              lineHeight: 1.12,
-            }}
-            className="font-display font-bold tracking-tight text-[#171717]"
+      {/* Hero: satu halaman komik. Panel teks lebih dulu di DOM agar h1 dan aksi terbaca duluan. */}
+      <main className="flex flex-1 items-center px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-3.5 sm:grid-cols-2 lg:max-w-[min(80rem,max(60rem,calc((100dvh-9rem)*1.7)))] lg:grid-cols-[1fr_1fr_0.9fr]">
+          <section
+            className={`${PANEL} flex flex-col justify-between gap-6 p-5 sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:p-6`}
           >
-            <SplitText text="Digitalisasi Cerita Rakyat Nusantara" />
-          </h1>
+            <div className="my-auto space-y-5">
+              <h1
+                style={{
+                  fontSize: "clamp(2rem, 1.35rem + 1.6vw, 3.25rem)",
+                  lineHeight: 1.08,
+                }}
+                className="font-display font-bold tracking-tight text-[#171717]"
+              >
+                Tulis ulang cerita rakyat jadi komik.
+              </h1>
 
-          <p className="measure-prose text-base leading-relaxed text-[#5C574F]">
-            Rakit komik cerita daerah yang jarang ditemukan lengkap dengan fakta
-            numerasi, glosarium lokal, dan narasi suara otomatis di browser.
-          </p>
-        </div>
+              <p className="font-subtitle max-w-[46ch] text-[1.0625rem] leading-relaxed text-[#5C574F]">
+                Ada 13 cerita, 8 di antaranya jarang muncul di buku pelajaran.
+                Atur panel dan dialognya, lalu unduh jadi PDF atau dengarkan di
+                browser.
+              </p>
 
-        {/* Rule-Based Story Guide (Zero LLM Cost) */}
-        <section
-          aria-label="Pemandu awal LENTERA"
-          className="mt-10 rounded-md border border-[#E5E0D8] bg-white p-6"
-        >
-          <div className="flex items-start gap-3">
-            <Sparkles
-              className="mt-0.5 h-5 w-5 shrink-0 text-[#B83B24]"
-              aria-hidden="true"
-            />
-            <div className="space-y-3">
-              <div>
-                <h2 className="font-display text-lg font-bold text-[#171717]">
-                  Mau mulai dari mana hari ini?
-                </h2>
-                <p className="measure-prose mt-1 text-sm leading-relaxed text-[#5C574F]">
-                  {guideMessage[goalHint]}
-                </p>
-              </div>
-
-              <div className="grid gap-3 pt-2 sm:grid-cols-3">
+              <div className="flex flex-col items-stretch gap-3">
                 <button
                   type="button"
-                  onMouseEnter={() => setGoalHint("langka")}
-                  onFocus={() => setGoalHint("langka")}
                   onClick={onOpenAtlas}
-                  className="flex min-block-size-[3.5rem] flex-col justify-between rounded-sm border border-[#1B4D3E] bg-[#1B4D3E] p-3.5 text-left text-[#FAF8F4] transition hover:bg-[#153D31]"
+                  className="inline-flex min-block-size-[3rem] cursor-pointer items-center justify-center gap-2 rounded-sm border-2 border-[#171717] bg-[#1B4D3E] px-5 py-2.5 text-sm font-bold text-[#FAF8F4] transition-colors hover:bg-[#153D31] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4D3E]"
                 >
-                  <span className="flex items-center justify-between text-xs font-semibold">
-                    <Compass className="h-4 w-4" aria-hidden="true" />
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="mt-2 text-sm font-bold leading-snug">
-                    Jelajahi Cerita Langka
-                  </span>
+                  <Compass className="h-4 w-4" aria-hidden="true" />
+                  <span>Buka atlas cerita</span>
                 </button>
 
                 <button
                   type="button"
-                  onMouseEnter={() => setGoalHint("daerah")}
-                  onFocus={() => setGoalHint("daerah")}
                   onClick={onOpenCustomWizard}
-                  className="flex min-block-size-[3.5rem] flex-col justify-between rounded-sm border border-[#E5E0D8] bg-[#FAF8F4] p-3.5 text-left text-[#171717] transition hover:border-[#B83B24] hover:bg-[#F1ECE2]"
+                  className="inline-flex min-block-size-[3rem] cursor-pointer items-center justify-center gap-2 rounded-sm border border-[#171717] bg-white px-4 py-2.5 text-sm font-semibold text-[#171717] transition-colors hover:bg-[#F1ECE2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4D3E]"
                 >
-                  <span className="flex items-center justify-between text-xs font-semibold text-[#B83B24]">
-                    <Feather className="h-4 w-4" aria-hidden="true" />
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="mt-2 text-sm font-bold leading-snug">
-                    Angkat Cerita Daerah
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onMouseEnter={() => setGoalHint("cepat")}
-                  onFocus={() => setGoalHint("cepat")}
-                  onClick={onSkipToStudio}
-                  className="flex min-block-size-[3.5rem] flex-col justify-between rounded-sm border border-[#E5E0D8] bg-[#FAF8F4] p-3.5 text-left text-[#171717] transition hover:border-[#171717] hover:bg-[#F1ECE2]"
-                >
-                  <span className="flex items-center justify-between text-xs font-semibold text-[#5C574F]">
-                    <BookOpen className="h-4 w-4" aria-hidden="true" />
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="mt-2 text-sm font-bold leading-snug">
-                    Langsung ke Studio
-                  </span>
+                  <Feather className="h-4 w-4 text-[#B83B24]" aria-hidden="true" />
+                  <span>Tulis cerita daerah</span>
                 </button>
               </div>
-            </div>
-          </div>
-        </section>
 
-        {/* First-time Cookie/LocalStorage Consent (hidden once consented) */}
-        {!hasConsented && (
-          <label className="mt-6 flex cursor-pointer items-start gap-2.5 text-xs text-[#5C574F]">
-            <input
-              type="checkbox"
-              checked={hasConsented}
-              onChange={(e) => onConsentChange(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#1B4D3E]"
+              {!hasConsented && (
+                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#5C574F]">
+                  <input
+                    type="checkbox"
+                    checked={hasConsented}
+                    onChange={(e) => onConsentChange(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#1B4D3E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4D3E]"
+                  />
+                  <span className="measure-prose leading-relaxed">
+                    Simpan draf saya di browser ini tanpa login. Cukup centang
+                    sekali.
+                  </span>
+                </label>
+              )}
+            </div>
+
+            <p className="text-xs text-[#5C574F]">
+              LENTERA: Literasi, Numerasi, Terampil Berkarya
+            </p>
+          </section>
+
+          <figure className={`${PANEL} sm:col-span-2 lg:row-start-1`}>
+            <img
+              src="/assets/folklore/timun-3.png"
+              alt="Timun Mas berlari sambil menebar biji mentimun, Buto Ijo sibuk melahap mentimun di kebun"
+              width={960}
+              height={540}
+              className="aspect-video w-full object-cover"
             />
-            <span className="measure-prose leading-relaxed">
-              Simpan draf komik saya secara otomatis di browser ini (menggunakan
-              cookie lokal tanpa login, sehingga kunjungan berikutnya tidak perlu
-              centang ulang).
-            </span>
-          </label>
-        )}
+            <figcaption
+              className="border-t-[2.5px] border-[#171717] bg-[#FFFDF8] px-2.5 py-1.5 text-xs font-bold leading-snug text-[#171717] sm:absolute sm:right-2.5 sm:top-2.5 sm:max-w-[85%] sm:rounded-sm sm:border-[2.5px]"
+            >
+              Ibu memberi Timun Mas empat bekal.
+            </figcaption>
+          </figure>
+
+          <figure className={`${PANEL} lg:row-start-2`}>
+            <img
+              src="/assets/folklore/timun-4.png"
+              alt="Timun Mas melempar jarum, Buto Ijo terjepit di hutan bambu berduri"
+              width={960}
+              height={540}
+              className="aspect-video w-full object-cover"
+            />
+            <figcaption
+              className={`${BUBBLE} bottom-2 left-2 rounded-2xl border-[3px] bg-white px-3 py-1.5`}
+            >
+              Hutan bambu, tahan dia!
+            </figcaption>
+          </figure>
+
+          <figure className={`${PANEL} lg:row-start-2`}>
+            <img
+              src="/assets/folklore/timun-5.png"
+              alt="Timun Mas menebar garam di pantai, Buto Ijo tenggelam di lautan"
+              width={960}
+              height={540}
+              className="aspect-video w-full object-cover"
+            />
+            <figcaption
+              className={`${BUBBLE} bottom-2 right-2 rounded-2xl border-[3px] bg-white px-3 py-1.5`}
+            >
+              Garam, jadilah lautan!
+            </figcaption>
+          </figure>
+        </div>
       </main>
 
       {/* Native <dialog> Popup for Returning User with Saved Draft */}
@@ -252,16 +210,16 @@ export function WelcomeScreen({
         {savedDraftInfo && (
           <div className="space-y-4">
             <div>
-              <h1
+              <h2
                 id="resume-draft-title"
                 className="font-display text-xl font-bold text-[#171717]"
               >
-                Lanjutkan karya terakhir?
-              </h1>
+                Lanjutkan draf terakhir?
+              </h2>
               <p className="measure-prose mt-1.5 text-sm leading-relaxed text-[#5C574F]">
-                Tersimpan draf <strong>{savedDraftInfo.title}</strong> (
-                {savedDraftInfo.pageCount} halaman) di browser ini. Anda bisa
-                melanjutkan penyuntingan atau memilih cerita baru.
+                Ada draf <strong>{savedDraftInfo.title}</strong> (
+                {savedDraftInfo.pageCount} halaman) di browser ini. Mau lanjut
+                mengedit atau mulai cerita baru?
               </p>
             </div>
 
@@ -272,9 +230,9 @@ export function WelcomeScreen({
                   setDismissedDraftModal(true);
                   onDiscardDraft();
                 }}
-                className="min-block-size-[2.5rem] rounded-sm border border-[#E5E0D8] bg-white px-4 py-2 text-xs font-semibold text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
+                className="min-block-size-[2.5rem] cursor-pointer rounded-sm border border-[#E5E0D8] bg-white px-4 py-2 text-xs font-semibold text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4D3E]"
               >
-                Mulai Cerita Baru
+                Mulai cerita baru
               </button>
               <button
                 type="button"
@@ -283,9 +241,9 @@ export function WelcomeScreen({
                   setDismissedDraftModal(true);
                   onResumeDraft();
                 }}
-                className="min-block-size-[2.5rem] rounded-sm bg-[#1B4D3E] px-4 py-2 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
+                className="min-block-size-[2.5rem] cursor-pointer rounded-sm bg-[#1B4D3E] px-4 py-2 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4D3E]"
               >
-                Lanjutkan Karya Terakhir
+                Lanjutkan draf
               </button>
             </div>
           </div>

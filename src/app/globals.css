@@ -7,14 +7,21 @@
   --surface-card: #ffffff;
   --surface-alt: #f1ece2;
   --border: #e5e0d8;
+  --border-strong: #d4ccc0;
   --ink: #171717;
   --muted: #5c574f;
   --primary: #1b4d3e;
   --seal: #b83b24;
+  --accent-gold: #d49a2a;
+  --accent-sea: #0284c7;
+  --accent-teal: #0f766e;
+  --accent-wood: #9a3412;
+  --accent-forest: #2d6a4f;
 
-  /* Opsi A Default: Fraunces (Display) + Onest (Body) + JetBrains Mono */
+  /* Opsi 1 Default: Fraunces (Judul) + Newsreader (Sub-judul) + Plus Jakarta Sans (Body) + JetBrains Mono */
   --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Onest", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-subtitle: "Newsreader", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -29,6 +36,10 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.font-subtitle {
+  font-family: var(--font-subtitle);
 }
 
 .font-body {
@@ -74,31 +85,7 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* SplitText animation */
-@keyframes split-word-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.45em);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.split-word-animate {
-  display: inline-block;
-  opacity: 0;
-  animation: split-word-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .split-word-animate {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-
   *,
   *::before,
   *::after {

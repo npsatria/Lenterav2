@@ -297,6 +297,7 @@ export function CanvasStage({
                         style={{
                           fontSize: layer.fontSize,
                           color: layer.textColor,
+                          fontFamily: "var(--font-body)",
                         }}
                         className="relative z-10 h-[72%] w-[82%] resize-none bg-transparent text-center font-bold leading-snug focus:outline-none"
                       />
@@ -305,6 +306,7 @@ export function CanvasStage({
                         style={{
                           fontSize: layer.fontSize,
                           color: layer.textColor,
+                          fontFamily: "var(--font-body)",
                           paddingTop:
                             layer.tailDir === "tl" || layer.tailDir === "tr"
                               ? 14
@@ -335,10 +337,12 @@ export function CanvasStage({
                       textTransform: layer.uppercase ? "uppercase" : "none",
                       fontFamily:
                         layer.fontFamily === "display"
-                          ? 'Georgia, "Times New Roman", serif'
+                          ? "var(--font-display)"
+                          : layer.fontFamily === "subtitle"
+                          ? "var(--font-subtitle)"
                           : layer.fontFamily === "mono"
-                          ? "ui-monospace, SFMono-Regular, Menlo, monospace"
-                          : "inherit",
+                          ? "var(--font-mono)"
+                          : "var(--font-body)",
                     }}
                     className="flex h-full w-full items-center px-2 leading-tight"
                   >

@@ -79,7 +79,7 @@ export function RightInspector({
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  title="Duplikat Layer"
+                  title="Duplikat"
                   onClick={() => onDuplicate(selected.id)}
                   className="rounded-sm border border-[#D4CCC0] bg-white p-1.5 text-[#161614] hover:bg-[#F1ECE2]"
                 >
@@ -87,7 +87,7 @@ export function RightInspector({
                 </button>
                 <button
                   type="button"
-                  title="Hapus Layer"
+                  title="Hapus"
                   onClick={() => onDelete(selected.id)}
                   className="rounded-sm border border-[#D4CCC0] bg-white p-1.5 text-[#B83B24] hover:bg-[#B83B24]/10"
                 >
@@ -361,9 +361,10 @@ export function RightInspector({
                       }
                       className="mt-0.5 w-full rounded-sm border border-[#D4CCC0] bg-white px-2 py-1 text-xs text-[#161614]"
                     >
-                      <option value="display">Serif Editorial</option>
-                      <option value="sans">Sans Modern</option>
-                      <option value="mono">Monospace</option>
+                      <option value="display">Judul (Display)</option>
+                      <option value="subtitle">Sub-judul</option>
+                      <option value="sans">Isi &amp; dialog</option>
+                      <option value="mono">Label &amp; angka</option>
                     </select>
                   </label>
                   <label className="block">
@@ -457,7 +458,7 @@ export function RightInspector({
           <div className="space-y-3.5">
             <div>
               <h2 className="text-xs font-bold text-[#161614]">
-                Metrik Numerasi Halaman
+                Metrik halaman
               </h2>
               <dl className="mt-2 divide-y divide-[#E4DDD0] border-y border-[#E4DDD0] text-xs">
                 <div className="flex items-center justify-between py-1.5">
@@ -495,13 +496,13 @@ export function RightInspector({
               }`}
             >
               {metrics.safeMarginViolations > 0
-                ? `${metrics.safeMarginViolations} layer melewati batas margin aman.`
-                : "Semua layer berada di dalam margin aman cetak."}
+                ? `${metrics.safeMarginViolations} elemen melewati margin aman.`
+                : "Semua elemen di dalam margin aman."}
             </div>
 
             <div>
               <h2 className="text-xs font-bold text-[#161614]">
-                Checklist 4 Pilar LENTERA
+                Ceklis 4 pilar LENTERA
               </h2>
               <div className="mt-2 space-y-1.5">
                 {missions.map((m) => (
@@ -525,7 +526,7 @@ export function RightInspector({
 
             <label className="block border-t border-[#E4DDD0] pt-3">
               <span className="text-xs font-bold text-[#161614]">
-                Identitas pembuat (footer cetak)
+                Nama pembuat (catatan bawah)
               </span>
               <input
                 type="text"
@@ -581,7 +582,7 @@ export function RightInspector({
                 >
                   <button
                     type="button"
-                    title="Naikkan Layer"
+                    title="Naikkan"
                     onClick={() => onMoveOrder(layer.id, "up")}
                     className="rounded p-1 text-[#635E55] hover:bg-white hover:text-[#161614]"
                   >
@@ -589,7 +590,7 @@ export function RightInspector({
                   </button>
                   <button
                     type="button"
-                    title="Turunkan Layer"
+                    title="Turunkan"
                     onClick={() => onMoveOrder(layer.id, "down")}
                     className="rounded p-1 text-[#635E55] hover:bg-white hover:text-[#161614]"
                   >
@@ -611,7 +612,7 @@ export function RightInspector({
                   </button>
                   <button
                     type="button"
-                    title={layer.locked ? "Buka Kunci" : "Kunci Layer"}
+                    title={layer.locked ? "Buka kunci" : "Kunci"}
                     onClick={() =>
                       onUpdateLayer(layer.id, { locked: !layer.locked })
                     }

@@ -283,10 +283,15 @@ export const STICKER_CATALOG: StickerDef[] = [
     defaultAccent: "#D49A2A",
     buildSvg: (primary, accent) => `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="52" fill="${primary}" stroke="#161614" stroke-width="3"/>
+        <circle cx="60" cy="60" r="52" fill="${primary}" stroke="#171717" stroke-width="3"/>
         <circle cx="60" cy="60" r="44" fill="none" stroke="${accent}" stroke-width="2.5" stroke-dasharray="6 4"/>
-        <path d="M60 24 L68 48 L92 48 L72 62 L80 86 L60 72 L40 86 L48 62 L28 48 L52 48 Z" fill="${accent}" stroke="#161614" stroke-width="2"/>
-        <text x="60" y="100" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="11" fill="#FAF8F4">LENTERA</text>
+        <g transform="translate(30, 20) scale(1.5)">
+          <path d="M 20 2.5 C 26 7.5 32.5 13.5 32.5 20.5 C 32.5 24 31.2 26.8 29.8 29 Q 25 27.6 20 29.8 Q 15 27.6 10.2 29 C 8.8 26.8 7.5 24 7.5 20.5 C 7.5 13.5 14 7.5 20 2.5 Z M 20 8.5 Q 22.8 15.4 28 18.2 Q 22.8 21 20 27.2 Q 17.2 21 12 18.2 Q 17.2 15.4 20 8.5 Z" fill="#FAF8F4" fill-rule="evenodd"/>
+          <path d="M 20 14.2 C 21.6 16.5 22.2 18 22.2 19.3 A 2.2 2.2 0 1 1 17.8 19.3 C 17.8 18 18.4 16.5 20 14.2 Z" fill="${accent}"/>
+          <path d="M 6 30.8 Q 12.6 29.2 18.8 31.8 L 18.8 36.2 Q 12.6 33.8 6 35.4 Z" fill="#FAF8F4"/>
+          <path d="M 34 30.8 Q 27.4 29.2 21.2 31.8 L 21.2 36.2 Q 27.4 33.8 34 35.4 Z" fill="#FAF8F4"/>
+        </g>
+        <text x="60" y="99" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="11" letter-spacing="1.4" fill="#FAF8F4">LENTERA</text>
       </svg>`,
   },
 ];

@@ -111,10 +111,10 @@ export function NusantaraAtlasModal({
               id="atlas-dialog-title"
               className="font-display text-lg font-bold tracking-tight"
             >
-              Atlas Cerita Rakyat Nusantara
+              Atlas cerita rakyat Nusantara
             </h1>
-            <p className="text-xs text-[#5C574F]">
-              Jelajahi kisah langka dari berbagai pulau atau tulis cerita lisan daerahmu sendiri.
+            <p className="font-subtitle text-xs text-[#5C574F]">
+              Pilih cerita daerah dari peta atau tulis cerita lisan daerahmu sendiri.
             </p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function NusantaraAtlasModal({
                   : "text-[#5C574F] hover:text-[#171717]"
               }`}
             >
-              Peta Pustaka
+              Peta cerita
             </button>
             <button
               type="button"
@@ -141,7 +141,7 @@ export function NusantaraAtlasModal({
                   : "text-[#5C574F] hover:text-[#171717]"
               }`}
             >
-              Angkat Cerita Daerah
+              Tulis cerita daerah
             </button>
           </div>
 
@@ -182,7 +182,7 @@ export function NusantaraAtlasModal({
                 viewBox="0 0 640 230"
                 className="h-44 w-full rounded-sm border border-[#E5E0D8] bg-[#E3ECF0]"
                 role="img"
-                aria-label="Peta interaktif wilayah Nusantara"
+                aria-label="Peta wilayah Nusantara"
               >
                 <path
                   d="M0 76 H640 M0 152 H640 M160 0 V230 M320 0 V230 M480 0 V230"
@@ -338,15 +338,15 @@ export function NusantaraAtlasModal({
                     }`}
                   >
                     {selectedStory.rarity === "langka"
-                      ? "Cerita Langka Terkurasi"
-                      : "Cerita Rakyat Klasik"}
+                      ? "Cerita langka"
+                      : "Cerita klasik"}
                   </span>
                 </div>
 
                 <h2 className="mt-2 font-display text-2xl font-bold text-[#171717]">
                   {selectedStory.title}
                 </h2>
-                <p className="mt-1 text-xs text-[#5C574F]">
+                <p className="font-subtitle mt-1 text-xs text-[#5C574F]">
                   Sumber budaya: {selectedStory.oralSource}
                 </p>
               </div>
@@ -357,7 +357,7 @@ export function NusantaraAtlasModal({
 
               <div className="border-t border-[#E5E0D8] pt-3">
                 <h3 className="text-xs font-bold text-[#1B4D3E]">
-                  Fakta Numerasi Daerah
+                  Fakta numerasi
                 </h3>
                 <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[#2C2A26]">
                   {selectedStory.numerasiFacts.map((fact, idx) => (
@@ -369,7 +369,7 @@ export function NusantaraAtlasModal({
               {selectedStory.glossary.length > 0 && (
                 <div className="border-t border-[#E5E0D8] pt-3">
                   <h3 className="text-xs font-bold text-[#171717]">
-                    Glosarium Istilah Lokal
+                    Glosarium lokal
                   </h3>
                   <dl className="mt-1.5 space-y-1.5 text-xs">
                     {selectedStory.glossary.map((g) => (
@@ -385,7 +385,7 @@ export function NusantaraAtlasModal({
               )}
 
               <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3 text-xs">
-                <span className="font-bold text-[#171717]">Tantangan Literasi: </span>
+                <span className="font-bold text-[#171717]">Tantangan literasi: </span>
                 <span className="text-[#2C2A26]">{selectedStory.literasiPrompt}</span>
               </div>
             </div>
@@ -407,7 +407,7 @@ export function NusantaraAtlasModal({
                 className="flex items-center gap-1.5 rounded-sm bg-[#1B4D3E] px-4 py-2 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
               >
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                Buka di Meja Studio
+                Buka di studio
               </button>
             </div>
           </div>
@@ -418,15 +418,15 @@ export function NusantaraAtlasModal({
             <div className="flex items-start gap-3 rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3.5 text-xs text-[#2C2A26]">
               <Feather className="mt-0.5 h-4 w-4 shrink-0 text-[#B83B24]" aria-hidden="true" />
               <p className="measure-prose">
-                Punya cerita rakyat langka dari keluarga atau arsip daerah setempat?
-                Isi kerangka di bawah untuk langsung menghasilkan komik 2 halaman yang siap disunting dan dibacakan.
+                Punya cerita daerah dari keluarga atau arsip sekolah? Isi data
+                singkat di bawah untuk membuat kerangka komik 2 halaman.
               </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-xs">
                 <span className="font-semibold text-[#171717]">
-                  Judul Cerita Rakyat *
+                  Judul cerita *
                 </span>
                 <input
                   required
@@ -442,7 +442,7 @@ export function NusantaraAtlasModal({
 
               <label className="block text-xs">
                 <span className="font-semibold text-[#171717]">
-                  Asal Daerah / Provinsi
+                  Asal daerah / provinsi
                 </span>
                 <input
                   type="text"
@@ -458,7 +458,7 @@ export function NusantaraAtlasModal({
 
             <label className="block text-xs">
               <span className="font-semibold text-[#171717]">
-                Sumber Lisan / Narasumber
+                Sumber lisan
               </span>
               <input
                 type="text"
@@ -473,7 +473,7 @@ export function NusantaraAtlasModal({
 
             <label className="block text-xs">
               <span className="font-semibold text-[#171717]">
-                Ringkasan Pembuka Cerita
+                Ringkasan pembuka
               </span>
               <textarea
                 rows={3}
@@ -489,7 +489,7 @@ export function NusantaraAtlasModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-xs">
                 <span className="font-semibold text-[#171717]">
-                  Fakta Numerasi / Geografis Daerah
+                  Fakta angka / geografi
                 </span>
                 <input
                   type="text"
@@ -503,7 +503,7 @@ export function NusantaraAtlasModal({
               </label>
 
               <label className="block text-xs">
-                <span className="font-semibold text-[#171717]">Pesan Moral</span>
+                <span className="font-semibold text-[#171717]">Pesan moral</span>
                 <input
                   type="text"
                   placeholder="Contoh: Gotong royong menjaga alam"
@@ -522,14 +522,14 @@ export function NusantaraAtlasModal({
                 onClick={() => setMode("atlas")}
                 className="rounded-sm border border-[#E5E0D8] px-4 py-2 text-xs font-semibold text-[#5C574F] hover:bg-[#F1ECE2]"
               >
-                Kembali ke Peta
+                Kembali ke peta
               </button>
               <button
                 type="submit"
                 className="flex items-center gap-1.5 rounded-sm bg-[#B83B24] px-4 py-2 text-xs font-bold text-[#FAF8F4] hover:bg-[#992F1C]"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Buat Komik 2 Halaman
+                Buat komik 2 halaman
               </button>
             </div>
           </div>

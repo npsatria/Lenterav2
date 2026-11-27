@@ -32,48 +32,35 @@ import {
   normalizeDocument,
   studioReducer,
 } from "../lib/studioReducer";
-import type { StudioDocument } from "../types/studio";
+import type { BubbleStyle, StudioDocument } from "../types/studio";
 import { CanvasStage } from "./CanvasStage";
 import { LeftSidebar } from "./LeftSidebar";
+import { LenteraLogo } from "./LenteraLogo";
 import { NusantaraAtlasModal } from "./NusantaraAtlasModal";
 import { RightInspector } from "./RightInspector";
 import { RplShowcaseModal } from "./RplShowcaseModal";
 import { StoryReaderModal } from "./StoryReaderModal";
+import { StudioGuideAssistant, type GuideTab } from "./StudioGuideAssistant";
+import {
+  cleanupStaleOnboardingState,
+  persistConsentStatus,
+  readConsentStatus,
+  recordGuideComplete,
+  recordGuideSkip,
+  resetStudioGuide,
+  shouldAutoShowStudioGuide,
+} from "../lib/onboarding";
 import {
   applyFontPreset,
+  DEFAULT_FONT_PRESET,
   FONT_PRESETS,
-  WelcomeScreen,
+  normalizeFontPresetKey,
   type FontPresetKey,
-} from "./WelcomeScreen";
+} from "../lib/typography";
+import { WelcomeScreen } from "./WelcomeScreen";
 
 const STORAGE_KEY = "lentera-studio-doc-v1";
-const CONSENT_KEY = "lentera-studio-consent";
-const VISITED_KEY = "lentera-studio-visited";
 const FONT_KEY = "lentera-studio-font";
-
-const COACH_STEPS = [
-  {
-    title: "1. Buka laci Alat di kiri",
-    body: "Pilih cerita rakyat langka, atur tata letak panel, tambahkan stiker Nusantara, atau sisipkan balon dialog.",
-  },
-  {
-    title: "2. Sunting langsung di kanvas",
-    body: "Geser elemen di meja kerja, klik ganda teks untuk mengedit isi, lalu buka Properti di kanan untuk cek margin aman.",
-  },
-  {
-    title: "3. Putar Cerita dan Ekspor",
-    body: "Uji karya lewat mode Putar Cerita bersuara dan kuis numerasi, lalu unduh sebagai PDF multi-halaman atau PNG 2x.",
-  },
-];
-
-function readConsentCookieOrStorage(): boolean {
-  if (typeof window === "undefined") return false;
-  const hasCookie = document.cookie
-    .split(";")
-    .some((c) => c.trim().startsWith("lentera_consent=1"));
-  const hasStorage = localStorage.getItem(CONSENT_KEY) === "1";
-  return hasCookie || hasStorage;
-}
 
 export function StudioApp() {
   const [history, dispatch] = useReducer(
@@ -82,13 +69,17 @@ export function StudioApp() {
     createInitialHistory
   );
   const [view, setView] = useState<"welcome" | "studio">("welcome");
-  const [fontPreset, setFontPreset] = useState<FontPresetKey>("opsi-a");
+  const [fontPreset, setFontPreset] = useState<FontPresetKey>(
+    DEFAULT_FONT_PRESET
+  );
   const [hasConsented, setHasConsented] = useState(false);
   const [savedDraft, setSavedDraft] = useState<StudioDocument | null>(null);
 
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
-  const [coachStep, setCoachStep] = useState<number | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideTab, setGuideTab] = useState<GuideTab>("saran");
+  const [guideDismissedInMemory, setGuideDismissedInMemory] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [zoom, setZoom] = useState<number>(0.62);
@@ -110,24 +101,25 @@ export function StudioApp() {
 
   useEffect(() => {
     try {
-      const savedFont = localStorage.getItem(FONT_KEY) as FontPresetKey | null;
-      if (savedFont && savedFont in FONT_PRESETS) {
-        setFontPreset(savedFont);
-        applyFontPreset(savedFont);
-      } else {
-        applyFontPreset("opsi-a");
-      }
+      const resolvedFont = normalizeFontPresetKey(
+        localStorage.getItem(FONT_KEY)
+      );
+      setFontPreset(resolvedFont);
+      applyFontPreset(resolvedFont);
 
-      const consented = readConsentCookieOrStorage();
+      const consented = readConsentStatus();
       setHasConsented(consented);
 
+      let parsedDraft: StudioDocument | null = null;
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as StudioDocument;
         if (parsed && Array.isArray(parsed.layers) && Array.isArray(parsed.panels)) {
-          setSavedDraft(normalizeDocument(parsed));
+          parsedDraft = normalizeDocument(parsed);
+          setSavedDraft(parsedDraft);
         }
       }
+      cleanupStaleOnboardingState(consented, Boolean(parsedDraft));
     } catch {
       // ignore invalid cache
     } finally {
@@ -180,36 +172,96 @@ export function StudioApp() {
 
   function handleConsentChange(checked: boolean) {
     setHasConsented(checked);
-    if (checked) {
-      document.cookie =
-        "lentera_consent=1; max-age=31536000; path=/; SameSite=Lax";
-      try {
-        localStorage.setItem(CONSENT_KEY, "1");
-      } catch {
-        // ignore
-      }
-    }
+    persistConsentStatus(checked);
   }
 
   function enterStudio() {
     setView("studio");
-    try {
-      const visited = localStorage.getItem(VISITED_KEY) === "1";
-      if (!visited) {
-        setCoachStep(0);
-      }
-    } catch {
-      // ignore
+    if (
+      shouldAutoShowStudioGuide({
+        hasConsented,
+        dismissedInMemory: guideDismissedInMemory,
+      })
+    ) {
+      setGuideTab("tour");
+      setGuideOpen(true);
     }
   }
 
-  function closeCoachTour() {
-    setCoachStep(null);
-    try {
-      localStorage.setItem(VISITED_KEY, "1");
-    } catch {
-      // ignore
-    }
+  function handleSkipTour() {
+    setGuideDismissedInMemory(true);
+    recordGuideSkip(hasConsented);
+  }
+
+  function handleCompleteTour() {
+    setGuideDismissedInMemory(true);
+    recordGuideComplete(hasConsented);
+  }
+
+  function handleCloseGuide() {
+    setGuideOpen(false);
+    setGuideDismissedInMemory(true);
+    recordGuideSkip(hasConsented);
+  }
+
+  function insertHelperBubble(style: BubbleStyle, text: string, name: string) {
+    const id = `bub-${Date.now().toString(36)}`;
+    const isNarration = style === "narration";
+    dispatch({
+      type: "ADD_LAYER",
+      layer: {
+        id,
+        type: "bubble",
+        name,
+        x: Math.round(doc.width / 2 - 140),
+        y: Math.round(doc.height / 2 - 50),
+        w: 280,
+        h: 96,
+        rotation: 0,
+        opacity: 1,
+        visible: true,
+        locked: false,
+        bubbleStyle: style,
+        tailDir: isNarration ? "none" : "bl",
+        text,
+        fontSize: 13,
+        textColor: style === "shout" ? "#B83B24" : "#171717",
+        fillColor:
+          style === "shout"
+            ? "#FEF08A"
+            : isNarration
+            ? "#F1ECE2"
+            : "#FFFFFF",
+        strokeColor: "#171717",
+      },
+    });
+    setSelectedId(id);
+    flashStatus(`${name} dipasang di kanvas.`);
+  }
+
+  function insertHelperSticker() {
+    const id = `st-${Date.now().toString(36)}`;
+    dispatch({
+      type: "ADD_LAYER",
+      layer: {
+        id,
+        type: "sticker",
+        name: "Stempel LENTERA",
+        x: doc.width - doc.safeMargin - 120,
+        y: doc.safeMargin + 4,
+        w: 110,
+        h: 110,
+        rotation: 0,
+        opacity: 1,
+        visible: true,
+        locked: false,
+        stickerId: "lencana-lentera",
+        primaryColor: "#1B4D3E",
+        accentColor: "#D49A2A",
+      },
+    });
+    setSelectedId(id);
+    flashStatus("Stiker dipasang di kanvas.");
   }
 
   function flashStatus(msg: string) {
@@ -222,10 +274,10 @@ export function StudioApp() {
       setExporting(kind);
       if (kind === "png") {
         await exportDocumentAsPng(doc);
-        flashStatus("PNG halaman aktif (2x) berhasil diunduh.");
+        flashStatus("PNG (2×) diunduh.");
       } else {
         await exportDocumentAsPdf(doc);
-        flashStatus(`PDF (${pages.length} halaman) berhasil diunduh.`);
+        flashStatus(`PDF (${pages.length} halaman) diunduh.`);
       }
     } catch (err) {
       flashStatus(
@@ -246,7 +298,7 @@ export function StudioApp() {
     a.download = `proyek-lentera-${doc.storyId}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    flashStatus("File proyek JSON disimpan.");
+    flashStatus("File JSON disimpan.");
   }
 
   function handleImportJson(e: React.ChangeEvent<HTMLInputElement>) {
@@ -261,9 +313,9 @@ export function StudioApp() {
         }
         dispatch({ type: "SET_DOC", doc: normalizeDocument(parsed) });
         setSelectedId(null);
-        flashStatus("Proyek JSON berhasil dimuat.");
+        flashStatus("File JSON dimuat.");
       } catch {
-        flashStatus("Gagal membaca file proyek JSON.");
+        flashStatus("Gagal membaca file JSON.");
       }
     };
     reader.readAsText(file);
@@ -295,6 +347,8 @@ export function StudioApp() {
           }}
           onDiscardDraft={() => {
             setSavedDraft(null);
+            resetStudioGuide();
+            setGuideDismissedInMemory(false);
             try {
               localStorage.removeItem(STORAGE_KEY);
             } catch {
@@ -315,9 +369,10 @@ export function StudioApp() {
                 onClick={() => setView("welcome")}
                 aria-label="Kembali ke halaman awal"
                 title="Halaman Awal"
-                className="flex items-center gap-1.5 rounded-sm border border-[#E5E0D8] bg-white px-2 py-1.5 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+                className="flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E0D8] bg-white px-2 py-1 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5 text-[#5C574F]" aria-hidden="true" />
+                <LenteraLogo variant="mark" size={22} />
                 <span className="hidden sm:inline">Awal</span>
               </button>
 
@@ -348,7 +403,7 @@ export function StudioApp() {
                 aria-label="Pilih kombinasi Google Font"
                 value={fontPreset}
                 onChange={(e) => handleFontChange(e.target.value as FontPresetKey)}
-                className="hidden rounded-sm border border-[#E5E0D8] bg-white px-2 py-1.5 text-xs font-medium text-[#171717] xl:block"
+                className="hidden shrink-0 whitespace-nowrap rounded-sm border border-[#E5E0D8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#171717] xl:block"
               >
                 {Object.entries(FONT_PRESETS).map(([key, val]) => (
                   <option key={key} value={key}>
@@ -477,19 +532,29 @@ export function StudioApp() {
 
               <button
                 type="button"
-                onClick={() => setCoachStep(0)}
-                aria-label="Panduan singkat studio"
-                title="Panduan Singkat"
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
+                onClick={() => {
+                  if (!guideOpen) {
+                    setGuideDismissedInMemory(false);
+                  }
+                  setGuideOpen((v) => !v);
+                }}
+                aria-label="Panduan studio"
+                title="Panduan studio"
+                className={`flex items-center gap-1 rounded-sm border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  guideOpen
+                    ? "border-[#B83B24] bg-[#B83B24]/10 text-[#B83B24]"
+                    : "border-[#E5E0D8] bg-white text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
+                }`}
               >
-                <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Panduan</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowRplModal(true)}
-                aria-label="Arsitektur teknis RPL"
-                title="Arsitektur Teknis RPL"
+                aria-label="Info teknis RPL"
+                title="Info teknis RPL"
                 className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
               >
                 <Code2 className="h-4 w-4" aria-hidden="true" />
@@ -499,7 +564,7 @@ export function StudioApp() {
                 type="button"
                 onClick={handleSaveJson}
                 aria-label="Simpan proyek JSON"
-                title="Simpan Proyek JSON"
+                title="Simpan JSON"
                 className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
               >
                 <Save className="h-4 w-4" aria-hidden="true" />
@@ -507,7 +572,7 @@ export function StudioApp() {
 
               <label
                 aria-label="Muat proyek JSON"
-                title="Muat Proyek JSON"
+                title="Muat JSON"
                 className="cursor-pointer rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
               >
                 <FolderOpen className="h-4 w-4" aria-hidden="true" />
@@ -521,12 +586,12 @@ export function StudioApp() {
 
               <button
                 type="button"
-                aria-label="Reset ke templat awal"
-                title="Reset ke Templat Awal"
+                aria-label="Reset templat awal"
+                title="Reset templat"
                 onClick={() => {
                   dispatch({ type: "SET_DOC", doc: createInitialDocument() });
                   setSelectedId(null);
-                  flashStatus("Kanvas dikembalikan ke templat awal.");
+                  flashStatus("Kanvas dikembalikan ke awal.");
                 }}
                 className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
               >
@@ -563,7 +628,7 @@ export function StudioApp() {
                 onLoadStory={(storyId) => {
                   dispatch({ type: "LOAD_STORY", storyId });
                   setSelectedId(null);
-                  flashStatus("Templat cerita rakyat dimuat.");
+                  flashStatus("Templat cerita dimuat.");
                 }}
                 onSetPreset={(presetId) =>
                   dispatch({ type: "SET_PRESET", presetId })
@@ -659,7 +724,7 @@ export function StudioApp() {
                     onClick={() => {
                       dispatch({ type: "ADD_PAGE" });
                       setSelectedId(null);
-                      flashStatus("Halaman baru ditambahkan.");
+                      flashStatus("Halaman baru ditambah.");
                     }}
                     className="flex items-center gap-1 rounded-xs border border-dashed border-[#A89F91] px-2 py-1 text-xs font-semibold text-[#1B4D3E] hover:bg-[#F1ECE2]"
                   >
@@ -684,58 +749,35 @@ export function StudioApp() {
               </div>
             </div>
 
-            {/* Optional 3-Step First-Run Spotlight Coach-Mark */}
-            {coachStep !== null && (
-              <div
-                role="region"
-                aria-label="Panduan cepat studio"
-                className="absolute top-4 right-4 z-40 w-[min(90vw,21rem)] rounded-md border border-[#171717] bg-[#FAF8F4] p-4 shadow-[6px_6px_0px_#171717]"
-              >
-                <div className="text-xs font-bold text-[#B83B24]">
-                  Panduan Langkah {coachStep + 1} dari {COACH_STEPS.length}
-                </div>
-                <h2 className="mt-1 font-display text-base font-bold text-[#171717]">
-                  {COACH_STEPS[coachStep].title}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#5C574F]">
-                  {COACH_STEPS[coachStep].body}
-                </p>
-
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={closeCoachTour}
-                    className="text-xs font-semibold text-[#5C574F] hover:text-[#171717]"
-                  >
-                    Lewati
-                  </button>
-                  <div className="flex items-center gap-1.5">
-                    {coachStep > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setCoachStep((s) => (s ? s - 1 : 0))}
-                        className="rounded-sm border border-[#E5E0D8] bg-white px-2.5 py-1 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
-                      >
-                        Kembali
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (coachStep < COACH_STEPS.length - 1) {
-                          setCoachStep(coachStep + 1);
-                        } else {
-                          closeCoachTour();
-                        }
-                      }}
-                      className="rounded-sm bg-[#1B4D3E] px-3 py-1 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
-                    >
-                      {coachStep < COACH_STEPS.length - 1 ? "Lanjut" : "Selesai"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Always-Accessible Interactive AI Guide Assistant */}
+            <StudioGuideAssistant
+              open={guideOpen}
+              activeTab={guideTab}
+              onChangeTab={setGuideTab}
+              onToggleOpen={setGuideOpen}
+              hasConsented={hasConsented}
+              onSkipTour={handleSkipTour}
+              onCompleteTour={handleCompleteTour}
+              onCloseGuide={handleCloseGuide}
+              doc={doc}
+              missions={missions}
+              onAddPage={() => {
+                dispatch({ type: "ADD_PAGE" });
+                setSelectedId(null);
+                flashStatus("Halaman baru ditambah.");
+              }}
+              onOpenLeft={() => setLeftOpen(true)}
+              onOpenRight={() => {
+                setSelectedId(null);
+                setRightOpen(true);
+              }}
+              onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
+              onOpenReader={() => setShowReaderModal(true)}
+              onExportPdf={() => handleExport("pdf")}
+              onBackToWelcome={() => setView("welcome")}
+              onInsertHelperBubble={insertHelperBubble}
+              onInsertHelperSticker={insertHelperSticker}
+            />
           </div>
         </div>
       )}
@@ -749,13 +791,13 @@ export function StudioApp() {
           dispatch({ type: "LOAD_STORY", storyId });
           setSelectedId(null);
           enterStudio();
-          flashStatus("Naskah cerita Nusantara dimuat ke kanvas.");
+          flashStatus("Cerita dimuat ke kanvas.");
         }}
         onCreateCustomStory={(input) => {
           dispatch({ type: "CREATE_CUSTOM_STORY", input });
           setSelectedId(null);
           enterStudio();
-          flashStatus("Cerita daerah baru siap dirakit di studio.");
+          flashStatus("Cerita daerah siap diedit.");
         }}
       />
 
@@ -763,6 +805,7 @@ export function StudioApp() {
         open={showReaderModal}
         onClose={() => setShowReaderModal(false)}
         doc={doc}
+        fontPreset={fontPreset}
       />
 
       <RplShowcaseModal
