@@ -269,18 +269,18 @@ export function LeftSidebar({
   ];
 
   return (
-    <aside className="flex w-76 shrink-0 flex-col border-r border-[#D4CCC0] bg-[#FAF8F4]">
+    <aside className="flex w-72 shrink-0 flex-col border-r border-[#E5E0D8] bg-[#FAF8F4]">
       {/* Tab Bar */}
-      <div className="grid grid-cols-4 border-b border-[#D4CCC0] bg-[#F1ECE2]">
+      <div className="grid grid-cols-4 border-b border-[#E5E0D8] bg-[#F1ECE2]">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`flex flex-col items-center gap-1 py-2 text-[11px] font-semibold transition ${
+            className={`min-block-size-[3rem] flex flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition ${
               tab === t.id
                 ? "border-b-2 border-[#1B4D3E] bg-[#FAF8F4] text-[#1B4D3E]"
-                : "text-[#635E55] hover:text-[#161614]"
+                : "text-[#5C574F] hover:text-[#171717]"
             }`}
           >
             {t.icon}

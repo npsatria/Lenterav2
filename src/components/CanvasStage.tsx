@@ -289,7 +289,10 @@ export function CanvasStage({
                         onChange={(e) =>
                           onUpdateLayer(layer.id, { text: e.target.value }, false)
                         }
-                        onBlur={() => setEditingId(null)}
+                        onBlur={() => {
+                          onUpdateLayer(layer.id, { text: layer.text }, true);
+                          setEditingId(null);
+                        }}
                         onPointerDown={(e) => e.stopPropagation()}
                         style={{
                           fontSize: layer.fontSize,
@@ -346,7 +349,10 @@ export function CanvasStage({
                         onChange={(e) =>
                           onUpdateLayer(layer.id, { text: e.target.value }, false)
                         }
-                        onBlur={() => setEditingId(null)}
+                        onBlur={() => {
+                          onUpdateLayer(layer.id, { text: layer.text }, true);
+                          setEditingId(null);
+                        }}
                         onPointerDown={(e) => e.stopPropagation()}
                         style={{ textAlign: layer.align }}
                         className="h-full w-full resize-none bg-transparent focus:outline-none"

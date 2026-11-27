@@ -4,25 +4,107 @@
   color-scheme: light;
   --desk: #ece7dd;
   --surface: #faf8f4;
+  --surface-card: #ffffff;
   --surface-alt: #f1ece2;
-  --border: #d4ccc0;
-  --ink: #161614;
-  --muted: #635e55;
-  --accent: #1b4d3e;
+  --border: #e5e0d8;
+  --ink: #171717;
+  --muted: #5c574f;
+  --primary: #1b4d3e;
   --seal: #b83b24;
+
+  /* Opsi A Default: Fraunces (Display) + Onest (Body) + JetBrains Mono */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Onest", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
-  background-color: var(--desk);
+  background-color: var(--surface);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
+  line-height: 1.5;
   overflow-x: hidden;
+  text-align: start;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modern Web Guidance: typography & legibility */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+.measure-prose {
+  max-width: 60ch;
 }
 
 .studio-desk {
   background-color: var(--desk);
-  background-image: radial-gradient(#cec6b8 1px, transparent 1px);
+  background-image: radial-gradient(#d0c7b8 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* Native <dialog> scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(23, 23, 23, 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* SplitText animation */
+@keyframes split-word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.split-word-animate {
+  display: inline-block;
+  opacity: 0;
+  animation: split-word-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-word-animate {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -35,10 +117,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c2b8a8;
+  background: #c8bfb0;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9f9482;
+  background: #a39784;
 }

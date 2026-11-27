@@ -62,7 +62,7 @@ export function RightInspector({
   }
 
   return (
-    <aside className="flex w-76 shrink-0 flex-col border-l border-[#D4CCC0] bg-[#FAF8F4]">
+    <aside className="flex w-72 shrink-0 flex-col border-l border-[#E5E0D8] bg-[#FAF8F4]">
       {/* Top: Layer Inspector OR Page Numerasi Metrics & Missions */}
       <div className="max-h-[60%] space-y-4 overflow-y-auto border-b border-[#D4CCC0] p-4">
         {selected ? (

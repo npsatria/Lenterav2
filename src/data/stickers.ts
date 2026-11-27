@@ -244,6 +244,38 @@ export const STICKER_CATALOG: StickerDef[] = [
       </svg>`,
   },
   {
+    id: "gua-burung",
+    label: "Gua Karst & Dua Burung",
+    category: "latar",
+    defaultPrimary: "#57534E",
+    defaultAccent: "#D97706",
+    buildSvg: (primary, accent) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <rect x="6" y="6" width="108" height="108" rx="14" fill="#FAF8F4" stroke="#171717" stroke-width="2.5"/>
+        <path d="M16 102 L26 36 C42 20 78 20 94 36 L104 102 Z" fill="${primary}" stroke="#171717" stroke-width="3"/>
+        <path d="M40 102 C40 62 80 62 80 102 Z" fill="#171717"/>
+        <path d="M26 32 Q36 22 46 32 Q36 28 26 32 Z" fill="${accent}" stroke="#171717" stroke-width="1.5"/>
+        <path d="M74 26 Q84 16 94 26 Q84 22 74 26 Z" fill="${accent}" stroke="#171717" stroke-width="1.5"/>
+      </svg>`,
+  },
+  {
+    id: "umbi-kelapa",
+    label: "Kelapa & Umbi Maluku",
+    category: "latar",
+    defaultPrimary: "#1B4D3E",
+    defaultAccent: "#92400E",
+    buildSvg: (primary, accent) => `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" fill="#FAF8F4" stroke="#171717" stroke-width="2.5"/>
+        <path d="M60 88 V36" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M60 36 Q34 22 24 40 Q42 36 60 36 Z" fill="${primary}" stroke="#171717" stroke-width="2"/>
+        <path d="M60 36 Q86 22 96 40 Q78 36 60 36 Z" fill="${primary}" stroke="#171717" stroke-width="2"/>
+        <path d="M60 36 Q42 14 58 14 Q62 24 60 36 Z" fill="${primary}" stroke="#171717" stroke-width="2"/>
+        <ellipse cx="44" cy="92" rx="14" ry="9" fill="#C28840" stroke="#171717" stroke-width="2"/>
+        <ellipse cx="76" cy="92" rx="14" ry="9" fill="#A16207" stroke="#171717" stroke-width="2"/>
+      </svg>`,
+  },
+  {
     id: "lencana-lentera",
     label: "Stempel LENTERA",
     category: "efek",
