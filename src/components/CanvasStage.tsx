@@ -5,6 +5,7 @@ import { getStickerDef } from "../data/stickers";
 import { clamp, snapValue } from "../lib/geometry";
 import type { StudioDocument, StudioLayer } from "../types/studio";
 import { SpeechBubbleSvg } from "./SpeechBubbleSvg";
+import { bubbleTextPadX } from "../lib/bubbleShape";
 
 interface CanvasStageProps {
   doc: StudioDocument;
@@ -307,6 +308,7 @@ export function CanvasStage({
                           fontSize: layer.fontSize,
                           color: layer.textColor,
                           fontFamily: "var(--font-body)",
+                          paddingInline: bubbleTextPadX(layer.bubbleStyle),
                           paddingTop:
                             layer.tailDir === "tl" || layer.tailDir === "tr"
                               ? 14
@@ -316,7 +318,7 @@ export function CanvasStage({
                               ? 14
                               : 0,
                         }}
-                        className="pointer-events-none relative z-10 px-4 text-center font-bold leading-snug whitespace-pre-wrap"
+                        className="pointer-events-none relative z-10 text-center font-bold leading-snug whitespace-pre-wrap"
                       >
                         {layer.text}
                       </div>

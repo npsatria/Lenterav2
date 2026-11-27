@@ -1,4 +1,5 @@
 import type { BubbleStyle, TailDirection } from "../types/studio";
+import { shoutPolygonPoints } from "../lib/bubbleShape";
 
 export function buildBubbleSvgMarkup(
   style: BubbleStyle,
@@ -24,19 +25,9 @@ export function buildBubbleSvgMarkup(
   }
 
   if (style === "shout") {
-    const cx = w / 2;
-    const cy = boxY + boxH / 2;
-    const rx = boxW / 2;
-    const ry = boxH / 2;
-    const spikes = 16;
-    const pts: string[] = [];
-    for (let i = 0; i < spikes * 2; i++) {
-      const angle = (Math.PI * i) / spikes;
-      const factor = i % 2 === 0 ? 1 : 0.82;
-      const px = cx + Math.cos(angle) * rx * factor;
-      const py = cy + Math.sin(angle) * ry * factor;
-      pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
-    }
+    const pts = shoutPolygonPoints(boxX, boxY, boxW, boxH).map(
+      ([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`
+    );
     return `
       <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
         <polygon points="${pts.join(" ")}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${sw}" stroke-linejoin="round"/>

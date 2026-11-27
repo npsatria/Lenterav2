@@ -43,6 +43,13 @@ export interface FolkloreStory {
   oralSource: string;
   accentColor: string;
   summary: string;
+  setting: string;
+  characters: { name: string; role: string }[];
+  /** Awal, konflik, akhir. */
+  acts: [string, string, string];
+  heritage: string;
+  /** Rujukan tertulis yang sudah dicek; kosong berarti belum ada. */
+  sources: string[];
   moral: string;
   numerasiFacts: string[];
   literasiPrompt: string;
@@ -83,6 +90,9 @@ export const FOLKLORE_IMAGES: FolkloreAsset[] = [
   { id: "suri-ikun-1", label: "Kebun Timor", src: "/assets/folklore/suri-ikun-1.png", storyId: "suri-ikun" },
   { id: "suri-ikun-2", label: "Gua Karst", src: "/assets/folklore/suri-ikun-2.png", storyId: "suri-ikun" },
   { id: "suri-ikun-3", label: "Terbang Bebas", src: "/assets/folklore/suri-ikun-3.png", storyId: "suri-ikun" },
+  { id: "cerita-daerah-1", label: "Cerita daerah: Pembuka", src: "/assets/folklore/cerita-daerah-1.png", storyId: "custom-folklore" },
+  { id: "cerita-daerah-2", label: "Cerita daerah: Konflik", src: "/assets/folklore/cerita-daerah-2.png", storyId: "custom-folklore" },
+  { id: "cerita-daerah-3", label: "Cerita daerah: Penutup", src: "/assets/folklore/cerita-daerah-3.png", storyId: "custom-folklore" },
   { id: "malin-1", label: "Malin: Masa Kecil", src: "/assets/folklore/malin-1.png", storyId: "malin-kundang" },
   { id: "malin-2", label: "Malin: Merantau", src: "/assets/folklore/malin-2.png", storyId: "malin-kundang" },
   { id: "malin-3", label: "Malin: Saudagar Kaya", src: "/assets/folklore/malin-3.png", storyId: "malin-kundang" },
@@ -257,28 +267,43 @@ export function buildCustomStoryDoc(input: {
       "#1B4D3E"
     ),
     {
-      id: "cust-st-1",
-      type: "sticker",
-      name: "Tokoh Utama",
-      x: panels[0].x + 28,
-      y: panels[0].y + 28,
-      w: 170,
-      h: 170,
+      id: "cust-img-1",
+      type: "image",
+      name: "Panel 1: Kampung Pembuka",
+      x: panels[0].x + 4,
+      y: panels[0].y + 4,
+      w: panels[0].w - 8,
+      h: panels[0].h - 8,
       rotation: 0,
       opacity: 1,
       visible: true,
       locked: false,
-      zIndex: 4,
-      stickerId: "ksatria",
-      primaryColor: "#1B4D3E",
-      accentColor: "#D49A2A",
+      zIndex: 2,
+      src: "/assets/folklore/cerita-daerah-1.png",
+      fit: "cover",
+    },
+    {
+      id: "cust-img-2",
+      type: "image",
+      name: "Panel 2: Konflik",
+      x: panels[1].x + 4,
+      y: panels[1].y + 4,
+      w: panels[1].w - 8,
+      h: panels[1].h - 8,
+      rotation: 0,
+      opacity: 1,
+      visible: true,
+      locked: false,
+      zIndex: 2,
+      src: "/assets/folklore/cerita-daerah-2.png",
+      fit: "cover",
     },
     {
       id: "cust-bub-1",
       type: "bubble",
       name: "Ringkasan Awal",
-      x: panels[0].x + 220,
-      y: panels[0].y + 34,
+      x: panels[0].x + 16,
+      y: panels[0].y + 16,
       w: 440,
       h: 110,
       rotation: 0,
@@ -298,8 +323,8 @@ export function buildCustomStoryDoc(input: {
       id: "cust-bub-2",
       type: "bubble",
       name: "Dialog Tokoh",
-      x: panels[1].x + 30,
-      y: panels[1].y + 34,
+      x: panels[1].x + 16,
+      y: panels[1].y + 16,
       w: 320,
       h: 92,
       rotation: 0,
@@ -347,21 +372,20 @@ export function buildCustomStoryDoc(input: {
       "#B83B24"
     ),
     {
-      id: "cust-st-2",
-      type: "sticker",
-      name: "Gunungan Penutup",
-      x: panels[0].x + 50,
-      y: panels[0].y + 40,
-      w: 190,
-      h: 190,
+      id: "cust-img-3",
+      type: "image",
+      name: "Panel 1: Penutup",
+      x: panels[0].x + 4,
+      y: panels[0].y + 4,
+      w: panels[0].w - 8,
+      h: panels[0].h - 8,
       rotation: 0,
       opacity: 1,
       visible: true,
       locked: false,
-      zIndex: 4,
-      stickerId: "gunungan",
-      primaryColor: "#D49A2A",
-      accentColor: "#B83B24",
+      zIndex: 2,
+      src: "/assets/folklore/cerita-daerah-3.png",
+      fit: "cover",
     },
     {
       id: "cust-bub-4",
@@ -406,7 +430,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Tradisi Lisan Suku Kamoro, Mimika",
     accentColor: "#1B4D3E",
     summary:
-      "Pemuda Suku Kamoro yang menyusun siasat menaklukkan naga sungai penguasa wilayah Tamanapia agar warganya kembali aman mencari sagu.",
+      "Naga menguasai sungai Tamanapia, sehingga warga Kamoro takut pergi memangkur sagu. Biwar, pemuda kampung, mengintai sungai, memasang jerat rakit, lalu menyerang naga itu dengan tombak.",
+    setting: "Rawa sagu dan sungai berkelok di pesisir selatan Mimika, Papua Tengah. Kampung rumah panggung, perahu lesung, dan hutan sagu.",
+    characters: [{ name: "Biwar", role: "pemuda Kamoro yang menyusun siasat" }, { name: "Ibu Biwar", role: "melepas anaknya dengan cemas" }, { name: "Naga sungai", role: "penguasa Tamanapia yang menghadang perahu" }],
+    acts: [
+      "Naga muncul di Tamanapia dan warga berhenti mencari sagu.",
+      "Biwar memasang jerat rakit di celah sungai yang sempit lalu menunggu naga lewat.",
+      "Naga terjerat, Biwar menang, dan perahu sagu kembali berlayar.",
+    ],
+    heritage: "Sagu masih menjadi pangan pokok suku Kamoro, dan perahu lesung dipakai sehari-hari di sungai Mimika.",
+    sources: [],
     moral: "Keberanian yang disertai strategi terencana mampu menaklukkan rintangan sebesar apa pun.",
     numerasiFacts: [
       "3 tahap strategi Biwar: pengintaian sungai, jerat rakit, dan serangan tombak",
@@ -688,7 +721,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Cerita Rakyat Masyarakat Sungai Mahakam, Kutai",
     accentColor: "#0F766E",
     summary:
-      "Kisah dua anak di tepi Sungai Mahakam yang berubah menjadi mamalia air tawar pesut—kini berstatus satwa endemik terancam punah.",
+      "Dua kakak beradik di tepi Sungai Mahakam merasa diabaikan orang tuanya. Mereka turun ke sungai dan berubah menjadi pesut, lumba-lumba air tawar yang sekarang hampir punah.",
+    setting: "Kampung rumah panggung Kutai di tepi Sungai Mahakam, Kalimantan Timur, dengan dermaga kayu dan perahu nelayan.",
+    characters: [{ name: "Kakak dan adik", role: "dua anak yang kesepian lalu menjadi pesut" }, { name: "Orang tua", role: "sibuk sendiri dan lupa memperhatikan anak" }, { name: "Nelayan Kutai", role: "menjaga pesut di sungai" }],
+    acts: [
+      "Kakak beradik duduk sendirian di dermaga sementara orang tua mereka sibuk.",
+      "Saat senja mereka turun ke sungai dan berubah menjadi dua ekor pesut.",
+      "Pesut tetap hidup di Mahakam, dan warga diajak menjaga sungainya.",
+    ],
+    heritage: "Pesut Mahakam (Orcaella brevirostris) hidup di Sungai Mahakam dan danau-danau banjir di sekitarnya. Warga setempat masih menghormati pesut sebagai satwa dari cerita ini.",
+    sources: ["IUCN Red List: Orcaella brevirostris, subpopulasi Sungai Mahakam (Critically Endangered)"],
     moral: "Kasih sayang keluarga dan tanggung jawab menjaga kelestarian ekosistem sungai.",
     numerasiFacts: [
       "Panjang Sungai Mahakam ±920 km di Kalimantan Timur",
@@ -895,7 +937,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Cerita Rakyat Minahasa, Dataran Tinggi Tondano",
     accentColor: "#9A3412",
     summary:
-      "Pemburu ulung Sigarlaki menuduh pelayannya Limbat mencuri daging tanpa bukti hingga keduanya menjalani uji pembuktian di kolam hutan Minahasa.",
+      "Daging buruan Sigarlaki berkurang, dan ia langsung menuduh pelayannya, Limbat. Keduanya diuji di kolam hutan dekat Tondano. Kepiting di kolam itu justru menjepit kaki si penuduh.",
+    setting: "Hutan dan kolam di dataran tinggi Minahasa, dekat Danau Tondano, Sulawesi Utara.",
+    characters: [{ name: "Sigarlaki", role: "pemburu yang cepat menuduh" }, { name: "Limbat", role: "pelayan yang tenang dan jujur" }],
+    acts: [
+      "Sigarlaki mendapati daging di keranjang berkurang dan menuduh Limbat.",
+      "Limbat menawarkan uji kejujuran di kolam hutan.",
+      "Kepiting menjepit kaki Sigarlaki, dan Limbat terbukti tidak bersalah.",
+    ],
+    heritage: "Danau Tondano dan hutan di sekitarnya masih menjadi pusat kehidupan dan tutur lisan masyarakat Minahasa.",
+    sources: [],
     moral: "Jangan menuduh orang lain tanpa bukti yang jujur dan terukur.",
     numerasiFacts: [
       "Danau Tondano: danau vulkanik terbesar di Sulawesi Utara (±4.278 ha)",
@@ -1055,7 +1106,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Cerita Rakyat Pesisir Kepulauan Kei, Maluku",
     accentColor: "#B83B24",
     summary:
-      "Kisah ibu tunggal di pesisir Maluku yang terus berkorban demi anak-anaknya hingga duka terdalam membuatnya menyatu dengan batu besar di tepi laut.",
+      "Seorang ibu di Kepulauan Kei mencari hasil laut setiap hari untuk anak-anaknya, tetapi anak-anak itu mengeluh soal lauk. Karena sedih, sang ibu masuk ke batu besar di tepi pantai yang lalu menutup.",
+    setting: "Pantai pasir putih dan rumah kayu di Kepulauan Kei, Maluku Tenggara.",
+    characters: [{ name: "Ibu", role: "mencari ikan dan kerang untuk anak-anaknya" }, { name: "Anak-anak", role: "tidak menghargai jerih payah ibunya" }],
+    acts: [
+      "Ibu pulang membawa hasil laut setelah seharian bekerja.",
+      "Anak-anak mengeluh lauknya sedikit dan ibunya lambat pulang.",
+      "Ibu masuk ke Batu Badaong, dan anak-anak terlambat menyesal.",
+    ],
+    heritage: "Batu besar berongga di pesisir Maluku masih ditunjuk warga sebagai Batu Badaong dari cerita ini.",
+    sources: [],
     moral: "Menghargai jerih payah orang tua sebelum penyesalan datang terlambat.",
     numerasiFacts: [
       "Kepulauan Kei terdiri atas ±112 pulau di Maluku Tenggara",
@@ -1215,7 +1275,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Cerita Rakyat Pulau Timor, Nusa Tenggara Timur",
     accentColor: "#1B4D3E",
     summary:
-      "Anak bungsu dari 14 bersaudara yang dijebak keenam kakaknya di hutan hingga tertawan di gua hantu rimba, lalu diselamatkan oleh dua ekor burung yang pernah ia rawat.",
+      "Suri Ikun, bungsu dari 14 bersaudara, dijebak enam kakaknya di hutan dan dikurung di gua. Ia membagi bekalnya dengan dua anak burung. Setelah besar, kedua burung itu menerbangkannya keluar.",
+    setting: "Bukit sabana, kebun jagung, dan gua kapur di Pulau Timor, Nusa Tenggara Timur.",
+    characters: [{ name: "Suri Ikun", role: "anak bungsu yang baik hati" }, { name: "Enam kakak", role: "iri dan menjebak adiknya" }, { name: "Dua burung", role: "dirawat Suri Ikun lalu menolongnya" }],
+    acts: [
+      "Suri Ikun menjaga kebun dari babi hutan, dan kakak-kakaknya iri.",
+      "Ia dikurung di gua dan berbagi bekal dengan dua anak burung.",
+      "Kedua burung tumbuh besar dan membawa Suri Ikun terbang pulang.",
+    ],
+    heritage: "Gua-gua di perbukitan kapur Timor dan pohon lontar di sabananya muncul di banyak cerita rakyat setempat.",
+    sources: [],
     moral: "Kebaikan tulus kepada makhluk yang lemah akan berbalik menolong saat kita terjepit.",
     numerasiFacts: [
       "Keluarga petani berjumlah 14 anak (7 laki-laki dan 7 perempuan)",
@@ -1375,7 +1444,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Mitos Suku Wemale & Alune, Pulau Seram",
     accentColor: "#1B4D3E",
     summary:
-      "Legenda Gadis Kelapa dari Pulau Seram yang menjadi asal mula tanaman pangan umbi-umbian bagi masyarakat Maluku.",
+      "Ameta menanam kelapa yang ia temukan di hutan Seram, dan dari pohonnya lahir Hainuwele. Di pesta Tari Maro, Hainuwele membagikan hadiah, lalu dicelakai warga yang iri. Dari tanah tempat ia dikubur tumbuh umbi-umbian.",
+    setting: "Hutan dan kampung di Pulau Seram, Maluku, pada malam pesta Tari Maro.",
+    characters: [{ name: "Ameta", role: "menemukan kelapa dan merawat Hainuwele" }, { name: "Hainuwele", role: "gadis yang lahir dari pohon kelapa" }, { name: "Warga", role: "iri pada kemurahan hati Hainuwele" }],
+    acts: [
+      "Ameta menemukan kelapa di hutan dan menanamnya.",
+      "Hainuwele lahir dan membagikan hadiah di pesta Tari Maro.",
+      "Dari tanah tempat Hainuwele dikubur, tumbuh umbi yang menjadi pangan warga.",
+    ],
+    heritage: "Talas dan keladi masih menjadi pangan penting di Maluku. Mitos ini dicatat ahli etnologi Adolf E. Jensen dari masyarakat Wemale di Seram.",
+    sources: ["Adolf E. Jensen, Hainuwele: Volkserzählungen von der Molukken-Insel Ceram (1939)"],
     moral: "Menghargai sumber pangan dari alam dan menjauhi rasa iri terhadap sesama.",
     numerasiFacts: [
       "Didokumentasikan ekspedisi etnologi Adolf E. Jensen pada tahun 1937 hingga 1938",
@@ -1556,7 +1634,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Cerita Rakyat Suku Sasak, Lombok, NTB",
     accentColor: "#B83B24",
     summary:
-      "Kisah keluarga buruh tani miskin Amaq dan Inaq Lembain di Padamara ketika kedua anak mereka terbawa naik ke langit di atas batu ceper Batu Golog.",
+      "Amaq dan Inaq Lembain menumbuk padi untuk upah di Desa Padamara, Lombok Timur. Kedua anak mereka duduk di batu ceper yang pelan-pelan naik ke langit, dan teriakan mereka tidak didengar.",
+    setting: "Sawah dan dusun di Padamara dekat Sungai Sawing, Lombok Timur, Nusa Tenggara Barat.",
+    characters: [{ name: "Inaq Lembain", role: "ibu yang sibuk menumbuk padi" }, { name: "Amaq Lembain", role: "ayah, buruh tani" }, { name: "Dua anak", role: "terbawa naik bersama Batu Golog" }],
+    acts: [
+      "Inaq Lembain menumbuk padi dan menyuruh anak-anaknya duduk di batu.",
+      "Batu itu naik, anak-anak berteriak, tetapi ibunya tidak menoleh.",
+      "Batu sudah terlalu tinggi, dan kedua anak hilang di langit.",
+    ],
+    heritage: "Warga Lombok Timur mengaitkan cerita ini dengan nama tempat di sekitar Padamara.",
+    sources: [],
     moral: "Jangan abaikan panggilan dan keselamatan anak di tengah kesibukan bekerja.",
     numerasiFacts: [
       "Berlatar di Desa Padamara dekat aliran Sungai Sawing, Lombok Timur",
@@ -1716,7 +1803,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Legenda Dataran Tinggi Pasemah, Sumatera Selatan",
     accentColor: "#9A3412",
     summary:
-      "Kisah Pangeran Serunting yang bertapa hingga setiap ucapannya menjadi nyata dan mengutuk banyak benda menjadi batu, dikaitkan dengan situs arca megalitikum Pasemah.",
+      "Kalah berselisih soal batas pohon, Pangeran Serunting bertapa sampai ucapannya selalu terjadi. Ketika marah, kutukannya mengubah hewan dan benda menjadi batu. Warga Pasemah mengaitkan kisah ini dengan arca batu prasejarah di sekitar Gunung Dempo.",
+    setting: "Dataran tinggi Pasemah di kaki Gunung Dempo, Sumatera Selatan: hutan berkabut, kebun teh, dan ladang.",
+    characters: [{ name: "Pangeran Serunting", role: "bertapa dan mendapat lidah yang sakti" }, { name: "Aria Tebing", role: "lawannya dalam sengketa batas pohon" }],
+    acts: [
+      "Serunting kalah dari Aria Tebing lalu pergi bertapa.",
+      "Ucapannya menjadi sakti, dan kutukan amarahnya mengubah segala hal menjadi batu.",
+      "Serunting akhirnya menyesal dan belajar menjaga lisannya.",
+    ],
+    heritage: "Arca batu, menhir, dan dolmen prasejarah tersebar di Lahat dan Pagar Alam. Banyak warga menyebutnya batu kutukan Si Pahit Lidah.",
+    sources: ["P. van der Hoop, Megalithic Remains in South-Sumatra (1932)"],
     moral: "Menjaga lisan dari sumpah amarah karena kata yang terucap bisa melukai selamanya.",
     numerasiFacts: [
       "Melintasi 3 wilayah utama Pasemah: Pagar Alam, Lahat, dan Empat Lawang",
@@ -1876,7 +1972,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Cerita Rakyat Jawa Tengah",
     accentColor: "#1B4D3E",
     summary:
-      "Timun Mas lolos dari kejaran Buto Ijo dengan 4 pusaka bertahap: biji mentimun, jarum, garam, dan terasi.",
+      "Mbok Sirni mendapat bayi dari buah timun dengan janji menyerahkannya kepada Buto Ijo. Saat raksasa itu datang menagih, Timun Mas lari dan melempar empat bekal: biji timun, jarum, garam, dan terasi.",
+    setting: "Desa, ladang timun, hutan bambu, dan pantai di Jawa Tengah.",
+    characters: [{ name: "Timun Mas", role: "gadis yang lahir dari buah timun" }, { name: "Mbok Sirni", role: "janda yang berdoa meminta anak" }, { name: "Buto Ijo", role: "raksasa yang menagih janji" }],
+    acts: [
+      "Mbok Sirni mendapat anak dari timun emas, dengan janji kepada Buto Ijo.",
+      "Buto Ijo datang, dan Timun Mas lari sambil melempar biji timun, jarum, dan garam.",
+      "Terasi berubah menjadi lumpur mendidih, dan Timun Mas selamat pulang.",
+    ],
+    heritage: "Cerita ini sering dipentaskan dalam kethoprak dan dongeng anak di Jawa Tengah.",
+    sources: [],
     moral: "Kecerdasan dan keberanian mampu mengalahkan ancaman besar.",
     numerasiFacts: [
       "4 tahap pusaka berurutan (Stage 1–4)",
@@ -2090,7 +2195,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Legenda Pesisir Pantai Air Manis, Padang",
     accentColor: "#B45309",
     summary:
-      "Kisah dari Pantai Air Manis Padang: merantau, sukses, lalu durhaka pada Mande Rubayah hingga membatu.",
+      "Malin Kundang merantau dari Pantai Air Manis, Padang, dan pulang sebagai saudagar kaya. Ia malu dan tidak mengakui ibunya, Mande Rubayah. Kutukan sang ibu membuat Malin menjadi batu.",
+    setting: "Pantai Air Manis dan pelabuhan di pesisir Padang, Sumatera Barat.",
+    characters: [{ name: "Malin Kundang", role: "anak yang merantau lalu durhaka" }, { name: "Mande Rubayah", role: "ibu yang menunggu anaknya pulang" }],
+    acts: [
+      "Malin kecil hidup miskin bersama ibunya di pantai.",
+      "Malin merantau dan pulang kaya, tetapi menolak mengakui ibunya.",
+      "Mande Rubayah berdoa, badai datang, dan Malin menjadi batu.",
+    ],
+    heritage: "Batu yang disebut Batu Malin Kundang bisa dilihat di Pantai Air Manis, sekitar 15 km dari pusat Kota Padang.",
+    sources: [],
     moral: "Kesuksesan sejati tidak pernah melupakan orang tua dan asal-usul.",
     numerasiFacts: [
       "Jarak lokasi: 15 km dari pusat Kota Padang",
@@ -2282,7 +2396,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Legenda Kompleks Prambanan (850 M)",
     accentColor: "#9A3412",
     summary:
-      "Perbandingan legenda 999 candi dalam 1 malam dengan fakta sejarah Kompleks Candi Prambanan (240 candi, 850 M).",
+      "Bandung Bondowoso harus membangun seribu candi dalam semalam agar bisa menikahi Roro Jonggrang. Roro menggagalkannya dengan fajar palsu dan dikutuk menjadi candi terakhir. Kompleks Prambanan yang asli punya 240 candi.",
+    setting: "Keraton Prambanan dan dataran di perbatasan Yogyakarta dan Jawa Tengah.",
+    characters: [{ name: "Roro Jonggrang", role: "putri yang menolak lamaran" }, { name: "Bandung Bondowoso", role: "pangeran sakti yang membangun candi" }],
+    acts: [
+      "Bandung Bondowoso melamar, dan Roro meminta seribu candi dalam semalam.",
+      "Candi hampir selesai, lalu Roro membangunkan warga agar ayam berkokok lebih awal.",
+      "Bandung marah dan mengutuk Roro menjadi candi ke-1.000.",
+    ],
+    heritage: "Kompleks Candi Prambanan dibangun sekitar tahun 850 M. Candi Siwa setinggi 47 meter adalah candi utamanya.",
+    sources: ["UNESCO World Heritage List: Prambanan Temple Compounds (1991)"],
     moral: "Kejujuran dalam menepati janji serta menghargai warisan sejarah.",
     numerasiFacts: [
       "Legenda: 999 / 1.000 candi (99,9%) dalam 1 malam",
@@ -2440,7 +2563,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Kisah Calon Arang Abad ke-11 M, Bali",
     accentColor: "#B83B24",
     summary:
-      "Perbandingan ajaran tradisional Leak Bali dengan adaptasi gim horor lokal Pamali: The Hungry Witch oleh StoryTale Studios.",
+      "Leak adalah sosok dalam kepercayaan Bali yang berakar pada kisah Calon Arang. Template ini membandingkan makna tradisionalnya dengan gim horor lokal Pamali: The Hungry Witch.",
+    setting: "Rumah dan pura keluarga di Bali, dengan gerbang candi bentar dan sesajen canang sari.",
+    characters: [{ name: "Calon Arang", role: "janda sakti dalam naskah Calon Arang" }, { name: "Kirana", role: "tokoh dalam gim Pamali: The Hungry Witch" }],
+    acts: [
+      "Kisah Calon Arang dan asal kepercayaan tentang leak.",
+      "Pantangan dan sesajen canang sari dalam kehidupan sehari-hari di Bali.",
+      "Cara gim Pamali menafsirkan ulang mitos leak untuk pemain masa kini.",
+    ],
+    heritage: "Kisah Calon Arang masih dipentaskan sebagai tari dan drama di Bali, lengkap dengan tokoh Rangda.",
+    sources: ["R. Ng. Poerbatjaraka, De Calon-Arang (1926)"],
     moral: "Menjaga tradisi, penghormatan sesajen canang, dan nasihat orang tua.",
     numerasiFacts: [
       "Rilis Steam: 1 Oktober 2020 (DLC ke-3 / Cerita ke-4)",
@@ -2627,7 +2759,16 @@ export const FOLKLORE_STORIES: FolkloreStory[] = [
     oralSource: "Cerita Rakyat Batak Toba, Sumatera Utara",
     accentColor: "#0F766E",
     summary:
-      "Kisah Toba, Putri Ikan Mas, dan Samosir dipadukan dengan fakta kaldera supervulkan Danau Toba (±1.130 km²).",
+      "Toba menikahi Putri Ikan Mas dengan janji tidak akan menyebut asal-usul istrinya. Saat janji itu dilanggar, hujan deras menenggelamkan lembah menjadi Danau Toba. Secara geologi, danau ini adalah kaldera letusan gunung api sekitar 74.000 tahun lalu.",
+    setting: "Lembah dan sungai pegunungan di tanah Batak, Sumatera Utara.",
+    characters: [{ name: "Toba", role: "nelayan yang menikahi Putri Ikan Mas" }, { name: "Putri Ikan Mas", role: "ikan yang berubah menjadi perempuan" }, { name: "Samosir", role: "anak mereka" }],
+    acts: [
+      "Toba berjanji tidak akan pernah mengungkit asal-usul istrinya.",
+      "Dalam keadaan marah, Toba melanggar janji itu.",
+      "Hujan deras membanjiri lembah menjadi danau, dan Samosir menjadi pulaunya.",
+    ],
+    heritage: "Kaldera Toba ditetapkan UNESCO sebagai Global Geopark pada 2020. Rumah adat Batak masih berdiri di tepi danau dan di Pulau Samosir.",
+    sources: ["UNESCO Global Geoparks: Toba Caldera (2020)"],
     moral: "Menjaga amanah dan mengendalikan amarah.",
     numerasiFacts: [
       "Letusan supervulkan: ±74.000 tahun lalu",

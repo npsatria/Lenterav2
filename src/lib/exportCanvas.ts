@@ -3,6 +3,7 @@ import { getStickerDef, stickerToDataUri } from "../data/stickers";
 import { getDocPages, PAGE_PRESETS } from "./geometry";
 import { resolveCanvasFontFamily, waitForCanvasFonts } from "./typography";
 import { buildBubbleSvgMarkup } from "../components/SpeechBubbleSvg";
+import { bubbleTextPadX } from "./bubbleShape";
 import type { StudioDocument, StudioLayer, StudioPage } from "../types/studio";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -135,7 +136,7 @@ async function renderLayerToCanvas(
     const img = await loadImage(stickerToDataUri(svg));
     ctx.drawImage(img, 0, 0, layer.w, layer.h);
 
-    const padX = layer.bubbleStyle === "shout" ? 26 : 16;
+    const padX = bubbleTextPadX(layer.bubbleStyle);
     const tailOffsetTop =
       layer.tailDir === "tl" || layer.tailDir === "tr" ? 14 : 0;
     const tailOffsetBot =

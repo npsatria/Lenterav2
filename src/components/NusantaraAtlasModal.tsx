@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Compass, Feather, MapPin, Sparkles, X } from "lucide-react";
 import {
   FOLKLORE_STORIES,
@@ -8,6 +8,9 @@ import {
   type NusantaraIsland,
 } from "../data/folklore";
 import type { CustomStoryInput } from "../lib/studioReducer";
+import { PANEL_LAYOUT_META } from "../lib/geometry";
+import type { ImageLayer } from "../types/studio";
+import { NusantaraMap, REGION_LABELS } from "./NusantaraMap";
 
 interface NusantaraAtlasModalProps {
   open: boolean;
@@ -18,15 +21,33 @@ interface NusantaraAtlasModalProps {
   onCreateCustomStory: (input: CustomStoryInput) => void;
 }
 
-const ISLAND_LABELS: Record<NusantaraIsland | "all", string> = {
-  all: "Semua Wilayah",
-  sumatera: "Sumatera",
-  "jawa-bali": "Jawa & Bali",
-  "nusa-tenggara": "Nusa Tenggara",
-  kalimantan: "Kalimantan",
-  sulawesi: "Sulawesi",
-  "maluku-papua": "Maluku & Papua",
-};
+interface TemplateInfo {
+  cover?: string;
+  images: string[];
+  pages: { title: string; layout: string; panels: number }[];
+}
+
+// Built from each story's starter document, so the atlas always matches the studio.
+function buildTemplateInfo(story: FolkloreStory): TemplateInfo {
+  const pages = story.buildStarterDoc().pages ?? [];
+  const images = pages.flatMap((p) =>
+    p.layers
+      .filter((l): l is ImageLayer => l.type === "image")
+      .sort((x, y) => x.y - y.y || x.x - y.x)
+      .map((l) => l.src)
+  );
+  return {
+    cover: images[0],
+    images,
+    pages: pages.map((p) => ({
+      title: p.title,
+      layout: PANEL_LAYOUT_META.find((m) => m.id === p.layoutId)?.label ?? p.layoutId,
+      panels: p.panels.length,
+    })),
+  };
+}
+
+const ACT_LABELS = ["Awal", "Konflik", "Akhir"];
 
 export function NusantaraAtlasModal({
   open,
@@ -40,6 +61,14 @@ export function NusantaraAtlasModal({
   const [mode, setMode] = useState<"atlas" | "custom">(initialMode);
   const [islandFilter, setIslandFilter] = useState<NusantaraIsland | "all">("all");
   const [previewId, setPreviewId] = useState<string>(activeStoryId);
+  const templates = useMemo(
+    () =>
+      Object.fromEntries(FOLKLORE_STORIES.map((s) => [s.id, buildTemplateInfo(s)])) as Record<
+        string,
+        TemplateInfo
+      >,
+    []
+  );
 
   const [customForm, setCustomForm] = useState<CustomStoryInput>({
     title: "",
@@ -76,8 +105,9 @@ export function NusantaraAtlasModal({
     filtered[0] ??
     FOLKLORE_STORIES[0];
 
-  function handleSelectIsland(island: NusantaraIsland) {
+  function handleSelectIsland(island: NusantaraIsland | "all") {
     setIslandFilter(island);
+    if (island === "all") return;
     const firstMatch = FOLKLORE_STORIES.find((s) => s.island === island);
     if (firstMatch) setPreviewId(firstMatch.id);
   }
@@ -89,8 +119,10 @@ export function NusantaraAtlasModal({
     onClose();
   }
 
-  const countByIsland = (island: NusantaraIsland) =>
-    FOLKLORE_STORIES.filter((s) => s.island === island).length;
+  const info = templates[selectedStory.id];
+  const covers = Object.fromEntries(
+    Object.entries(templates).map(([id, t]) => [id, t.cover])
+  );
 
   return (
     <dialog
@@ -158,146 +190,73 @@ export function NusantaraAtlasModal({
 
       {mode === "atlas" ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row">
-          {/* Left: Interactive Archipelago Map + List */}
+          {/* Left: map + story list */}
           <div className="flex flex-col border-b border-[#E5E0D8] md:w-[55%] md:border-r md:border-b-0">
             <div className="border-b border-[#E5E0D8] bg-[#ECE7DD] p-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#5C574F]">
-                  Pilih pulau untuk menyaring cerita
-                </span>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[#5C574F]">
+                  {islandFilter === "all"
+                    ? "Klik pulau untuk memperbesar, atau titik untuk membuka cerita."
+                    : `${REGION_LABELS[islandFilter]}: ${filtered.length} cerita`}
+                </p>
                 <button
                   type="button"
-                  onClick={() => setIslandFilter("all")}
-                  className={`rounded-sm border px-2.5 py-1 text-xs font-semibold ${
-                    islandFilter === "all"
-                      ? "border-[#171717] bg-[#171717] text-[#FAF8F4]"
-                      : "border-[#E5E0D8] bg-[#FAF8F4] text-[#5C574F] hover:text-[#171717]"
-                  }`}
+                  onClick={() => handleSelectIsland("all")}
+                  disabled={islandFilter === "all"}
+                  className="rounded-sm border border-[#171717] bg-[#FAF8F4] px-2.5 py-1 text-xs font-semibold text-[#171717] hover:bg-white disabled:border-[#E5E0D8] disabled:text-[#5C574F]"
                 >
-                  Semua ({FOLKLORE_STORIES.length})
+                  {islandFilter === "all"
+                    ? `${FOLKLORE_STORIES.length} cerita`
+                    : "Lihat seluruh peta"}
                 </button>
               </div>
 
-              <svg
-                viewBox="0 0 640 230"
-                className="h-44 w-full rounded-sm border border-[#E5E0D8] bg-[#E3ECF0]"
-                role="img"
-                aria-label="Peta wilayah Nusantara"
-              >
-                <path
-                  d="M0 76 H640 M0 152 H640 M160 0 V230 M320 0 V230 M480 0 V230"
-                  stroke="#CBD7DE"
-                  strokeWidth="1"
-                  strokeDasharray="3 3"
-                />
+              <NusantaraMap
+                stories={FOLKLORE_STORIES}
+                covers={covers}
+                activeRegion={islandFilter}
+                selectedStoryId={selectedStory.id}
+                onSelectRegion={handleSelectIsland}
+                onSelectStory={setPreviewId}
+              />
 
-                {/* Sumatera */}
-                <g onClick={() => handleSelectIsland("sumatera")} className="cursor-pointer">
-                  <path
-                    d="M30 38 L88 64 L138 124 L116 144 L62 100 L22 60 Z"
-                    fill={islandFilter === "sumatera" ? "#1B4D3E" : "#C9C0AF"}
-                    stroke="#171717"
-                    strokeWidth="2"
-                    className="transition hover:fill-[#2B6855]"
-                  />
-                  <circle cx="80" cy="94" r="5" fill="#FAF8F4" stroke="#171717" strokeWidth="1.5" />
-                  <text x="80" y="160" textAnchor="middle" fontSize="11" fontWeight="700" fill="#171717">
-                    Sumatera ({countByIsland("sumatera")})
-                  </text>
-                </g>
-
-                {/* Jawa & Bali */}
-                <g onClick={() => handleSelectIsland("jawa-bali")} className="cursor-pointer">
-                  <path
-                    d="M132 152 L252 160 L276 168 L248 178 L136 170 Z"
-                    fill={islandFilter === "jawa-bali" ? "#1B4D3E" : "#C9C0AF"}
-                    stroke="#171717"
-                    strokeWidth="2"
-                    className="transition hover:fill-[#2B6855]"
-                  />
-                  <circle cx="206" cy="166" r="5" fill="#FAF8F4" stroke="#171717" strokeWidth="1.5" />
-                  <text x="200" y="196" textAnchor="middle" fontSize="11" fontWeight="700" fill="#171717">
-                    Jawa &amp; Bali ({countByIsland("jawa-bali")})
-                  </text>
-                </g>
-
-                {/* Nusa Tenggara */}
-                <g onClick={() => handleSelectIsland("nusa-tenggara")} className="cursor-pointer">
-                  <path
-                    d="M286 168 L342 172 L398 166 L418 178 L368 186 L288 180 Z"
-                    fill={islandFilter === "nusa-tenggara" ? "#1B4D3E" : "#B83B24"}
-                    stroke="#171717"
-                    strokeWidth="2"
-                    className="transition hover:opacity-90"
-                  />
-                  <circle cx="348" cy="176" r="5" fill="#FAF8F4" stroke="#171717" strokeWidth="1.5" />
-                  <text x="352" y="206" textAnchor="middle" fontSize="11" fontWeight="700" fill="#B83B24">
-                    Nusa Tenggara ({countByIsland("nusa-tenggara")} Langka)
-                  </text>
-                </g>
-
-                {/* Kalimantan */}
-                <g onClick={() => handleSelectIsland("kalimantan")} className="cursor-pointer">
-                  <path
-                    d="M188 54 L262 36 L294 74 L280 120 L206 124 L182 94 Z"
-                    fill={islandFilter === "kalimantan" ? "#1B4D3E" : "#B83B24"}
-                    stroke="#171717"
-                    strokeWidth="2"
-                    className="transition hover:opacity-90"
-                  />
-                  <circle cx="254" cy="84" r="5.5" fill="#FAF8F4" stroke="#171717" strokeWidth="1.5" />
-                  <text x="240" y="26" textAnchor="middle" fontSize="11" fontWeight="700" fill="#B83B24">
-                    Kalimantan ({countByIsland("kalimantan")} Langka)
-                  </text>
-                </g>
-
-                {/* Sulawesi */}
-                <g onClick={() => handleSelectIsland("sulawesi")} className="cursor-pointer">
-                  <path
-                    d="M338 58 L396 52 L402 70 L364 76 L380 102 L366 130 L342 124 L346 94 L330 80 Z"
-                    fill={islandFilter === "sulawesi" ? "#1B4D3E" : "#B83B24"}
-                    stroke="#171717"
-                    strokeWidth="2"
-                    className="transition hover:opacity-90"
-                  />
-                  <circle cx="384" cy="62" r="5.5" fill="#FAF8F4" stroke="#171717" strokeWidth="1.5" />
-                  <text x="370" y="40" textAnchor="middle" fontSize="11" fontWeight="700" fill="#B83B24">
-                    Sulawesi ({countByIsland("sulawesi")} Langka)
-                  </text>
-                </g>
-
-                {/* Maluku & Papua */}
-                <g onClick={() => handleSelectIsland("maluku-papua")} className="cursor-pointer">
-                  <path
-                    d="M440 84 L464 76 L468 112 L444 118 Z M496 76 L562 84 L616 124 L614 156 L546 140 L494 114 Z"
-                    fill={islandFilter === "maluku-papua" ? "#1B4D3E" : "#B83B24"}
-                    stroke="#171717"
-                    strokeWidth="2"
-                    className="transition hover:opacity-90"
-                  />
-                  <circle cx="456" cy="96" r="5" fill="#FAF8F4" stroke="#171717" strokeWidth="1.5" />
-                  <circle cx="548" cy="112" r="5.5" fill="#FAF8F4" stroke="#171717" strokeWidth="1.5" />
-                  <text x="536" y="64" textAnchor="middle" fontSize="11" fontWeight="700" fill="#B83B24">
-                    Maluku &amp; Papua ({countByIsland("maluku-papua")} Langka)
-                  </text>
-                </g>
-              </svg>
+              <p className="mt-2 flex items-center gap-3 text-[11px] text-[#5C574F]">
+                <span className="flex items-center gap-1">
+                  <span className="inline-block h-2.5 w-2.5 rounded-full border border-[#171717] bg-[#B83B24]" />
+                  Cerita langka
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="inline-block h-2.5 w-2.5 rounded-full border border-[#171717] bg-[#1B4D3E]" />
+                  Cerita klasik
+                </span>
+              </p>
             </div>
 
-            {/* Story Roster */}
+            {/* Story list */}
             <div className="flex-1 divide-y divide-[#E5E0D8] overflow-y-auto">
               {filtered.map((story) => {
                 const isSelected = story.id === selectedStory.id;
+                const cover = templates[story.id]?.cover;
                 return (
                   <button
                     key={story.id}
                     type="button"
                     onClick={() => setPreviewId(story.id)}
-                    className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition ${
+                    aria-current={isSelected}
+                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition ${
                       isSelected ? "bg-[#E7E0D3]" : "hover:bg-[#F5F1E8]"
                     }`}
                   >
-                    <div className="min-w-0">
+                    {cover ? (
+                      <img
+                        src={cover}
+                        alt=""
+                        className="h-11 w-[4.5rem] shrink-0 rounded-xs border border-[#171717] object-cover"
+                      />
+                    ) : (
+                      <span className="h-11 w-[4.5rem] shrink-0 rounded-xs border border-[#E5E0D8] bg-[#F1ECE2]" />
+                    )}
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-sm font-bold text-[#171717]">
                           {story.title}
@@ -313,19 +272,24 @@ export function NusantaraAtlasModal({
                         {story.region}
                       </p>
                     </div>
-                    <span className="shrink-0 text-xs font-semibold text-[#1B4D3E]">
-                      {ISLAND_LABELS[story.island]}
-                    </span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Right: Selected Story Dossier */}
-          <div className="flex flex-1 flex-col justify-between overflow-y-auto p-5">
-            <div className="space-y-4">
-              <div>
+          {/* Right: story detail */}
+          <div className="flex flex-1 flex-col justify-between overflow-y-auto">
+            <article className="space-y-5 p-5">
+              {info?.cover && (
+                <img
+                  src={info.cover}
+                  alt={`Ilustrasi pembuka ${selectedStory.title}`}
+                  className="max-h-80 w-full rounded-sm border-2 border-[#171717] bg-[#ECE7DD] object-contain"
+                />
+              )}
+
+              <header>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-xs border border-[#E5E0D8] bg-[#F1ECE2] px-2 py-0.5 text-xs font-semibold text-[#171717]">
                     {selectedStory.region}
@@ -337,60 +301,123 @@ export function NusantaraAtlasModal({
                         : "bg-[#1B4D3E]/12 text-[#1B4D3E]"
                     }`}
                   >
-                    {selectedStory.rarity === "langka"
-                      ? "Cerita langka"
-                      : "Cerita klasik"}
+                    {selectedStory.rarity === "langka" ? "Cerita langka" : "Cerita klasik"}
                   </span>
                 </div>
-
                 <h2 className="mt-2 font-display text-2xl font-bold text-[#171717]">
                   {selectedStory.title}
                 </h2>
                 <p className="font-subtitle mt-1 text-xs text-[#5C574F]">
-                  Sumber budaya: {selectedStory.oralSource}
+                  Dituturkan dalam {selectedStory.oralSource}
                 </p>
-              </div>
+              </header>
 
               <p className="measure-prose text-sm leading-relaxed text-[#2C2A26]">
                 {selectedStory.summary}
               </p>
 
-              <div className="border-t border-[#E5E0D8] pt-3">
-                <h3 className="text-xs font-bold text-[#1B4D3E]">
-                  Fakta numerasi
-                </h3>
+              <section className="border-t border-[#E5E0D8] pt-3">
+                <h3 className="text-xs font-bold text-[#171717]">Siapa saja dan di mana</h3>
+                <dl className="mt-1.5 space-y-1 text-xs">
+                  {selectedStory.characters.map((c) => (
+                    <div key={c.name} className="flex gap-2">
+                      <dt className="shrink-0 font-bold text-[#171717]">{c.name}</dt>
+                      <dd className="text-[#5C574F]">{c.role}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-2 text-xs leading-relaxed text-[#2C2A26]">
+                  {selectedStory.setting}
+                </p>
+              </section>
+
+              <section className="border-t border-[#E5E0D8] pt-3">
+                <h3 className="text-xs font-bold text-[#171717]">Jalan ceritanya</h3>
+                <ol className="mt-2 space-y-2">
+                  {selectedStory.acts.map((act, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      {info?.images[i] ? (
+                        <img
+                          src={info.images[i]}
+                          alt=""
+                          className="h-12 w-20 shrink-0 rounded-xs border border-[#171717] object-cover"
+                        />
+                      ) : (
+                        <span className="h-12 w-20 shrink-0 rounded-xs border border-[#E5E0D8] bg-[#F1ECE2]" />
+                      )}
+                      <p className="text-xs leading-relaxed text-[#2C2A26]">
+                        <span className="font-bold text-[#B83B24]">{ACT_LABELS[i]}. </span>
+                        {act}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              {info && info.pages.length > 0 && (
+                <section className="border-t border-[#E5E0D8] pt-3">
+                  <h3 className="text-xs font-bold text-[#171717]">Yang terbuka di studio</h3>
+                  <p className="mt-1 text-xs text-[#5C574F]">
+                    {info.pages.length} halaman A4, {info.images.length} ilustrasi siap diedit.
+                  </p>
+                  <ul className="mt-1.5 space-y-1 text-xs text-[#2C2A26]">
+                    {info.pages.map((p, i) => (
+                      <li key={i}>
+                        Halaman {i + 1}: {p.title} ({p.layout}, {p.panels} panel)
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              <section className="border-t border-[#E5E0D8] pt-3">
+                <h3 className="text-xs font-bold text-[#171717]">Jejaknya hari ini</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
+                  {selectedStory.heritage}
+                </p>
+                {selectedStory.sources.length > 0 ? (
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-[#5C574F]">
+                    {selectedStory.sources.map((src) => (
+                      <li key={src}>{src}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1.5 text-xs text-[#5C574F]">
+                    Belum ada rujukan tertulis yang kami cek. Minta guru memeriksa versi cerita ini.
+                  </p>
+                )}
+              </section>
+
+              <section className="border-t border-[#E5E0D8] pt-3">
+                <h3 className="text-xs font-bold text-[#1B4D3E]">Angka dalam cerita</h3>
                 <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[#2C2A26]">
                   {selectedStory.numerasiFacts.map((fact, idx) => (
                     <li key={idx}>{fact}</li>
                   ))}
                 </ul>
-              </div>
+              </section>
 
               {selectedStory.glossary.length > 0 && (
-                <div className="border-t border-[#E5E0D8] pt-3">
-                  <h3 className="text-xs font-bold text-[#171717]">
-                    Glosarium lokal
-                  </h3>
+                <section className="border-t border-[#E5E0D8] pt-3">
+                  <h3 className="text-xs font-bold text-[#171717]">Kata-kata daerah</h3>
                   <dl className="mt-1.5 space-y-1.5 text-xs">
                     {selectedStory.glossary.map((g) => (
                       <div key={g.term} className="flex gap-2">
-                        <dt className="shrink-0 font-bold text-[#171717]">
-                          {g.term}:
-                        </dt>
+                        <dt className="shrink-0 font-bold text-[#171717]">{g.term}</dt>
                         <dd className="text-[#5C574F]">{g.meaning}</dd>
                       </div>
                     ))}
                   </dl>
-                </div>
+                </section>
               )}
 
               <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3 text-xs">
-                <span className="font-bold text-[#171717]">Tantangan literasi: </span>
+                <span className="font-bold text-[#171717]">Coba tulis: </span>
                 <span className="text-[#2C2A26]">{selectedStory.literasiPrompt}</span>
               </div>
-            </div>
+            </article>
 
-            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#E5E0D8] pt-4">
+            <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-[#E5E0D8] bg-[#FAF8F4] px-5 py-3">
               <button
                 type="button"
                 onClick={onClose}
