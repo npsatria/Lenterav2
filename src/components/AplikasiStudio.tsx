@@ -36,7 +36,6 @@ import {
 import type { BubbleStyle, StudioDocument } from "../types/tipeStudio";
 import { CanvasStage } from "./KanvasEditor";
 import { LeftSidebar } from "./PanelKiri";
-import { LenteraLogo } from "./LogoLentera";
 import { NusantaraAtlasModal } from "./ModalAtlasNusantara";
 import { RightInspector, type RightInspectorTab } from "./PanelKanan";
 import { RplShowcaseModal } from "./ModalCatatanTeknis";
@@ -51,17 +50,9 @@ import {
   resetStudioGuide,
   shouldAutoShowStudioGuide,
 } from "../lib/alurAwal";
-import {
-  applyFontPreset,
-  DEFAULT_FONT_PRESET,
-  FONT_PRESETS,
-  normalizeFontPresetKey,
-  type FontPresetKey,
-} from "../lib/pilihanFont";
 import { WelcomeScreen } from "./LayarAwal";
 
 const STORAGE_KEY = "lentera-studio-doc-v1";
-const FONT_KEY = "lentera-studio-font";
 
 export function StudioApp() {
   const [history, dispatch] = useReducer(
@@ -70,9 +61,6 @@ export function StudioApp() {
     createInitialHistory
   );
   const [view, setView] = useState<"welcome" | "studio">("welcome");
-  const [fontPreset, setFontPreset] = useState<FontPresetKey>(
-    DEFAULT_FONT_PRESET
-  );
   const [hasConsented, setHasConsented] = useState(false);
   const [savedDraft, setSavedDraft] = useState<StudioDocument | null>(null);
 
@@ -105,12 +93,6 @@ export function StudioApp() {
 
   useEffect(() => {
     try {
-      const resolvedFont = normalizeFontPresetKey(
-        localStorage.getItem(FONT_KEY)
-      );
-      setFontPreset(resolvedFont);
-      applyFontPreset(resolvedFont);
-
       const consented = readConsentStatus();
       setHasConsented(consented);
 
@@ -165,16 +147,6 @@ export function StudioApp() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedId, view, exportSheetOpen]);
-
-  function handleFontChange(next: FontPresetKey) {
-    setFontPreset(next);
-    applyFontPreset(next);
-    try {
-      localStorage.setItem(FONT_KEY, next);
-    } catch {
-      // ignore
-    }
-  }
 
   function handleConsentChange(checked: boolean) {
     setHasConsented(checked);
@@ -349,8 +321,6 @@ export function StudioApp() {
     <>
       {view === "welcome" ? (
         <WelcomeScreen
-          fontPreset={fontPreset}
-          onChangeFont={handleFontChange}
           hasConsented={hasConsented}
           onConsentChange={handleConsentChange}
           savedDraftInfo={savedDraftInfo}
@@ -394,7 +364,6 @@ export function StudioApp() {
                 className="flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-white/70" strokeWidth={1.75} aria-hidden="true" />
-                <LenteraLogo variant="mark" tone="dark" size={18} />
                 <span className="hidden sm:inline">Awal</span>
               </button>
 
@@ -810,28 +779,6 @@ export function StudioApp() {
               </section>
 
               <section className="space-y-2 border-t border-white/11 pt-4">
-                <label className="block">
-                  <span className="text-xs font-semibold text-[#FAFAFA]">
-                    Kombinasi tipografi komik
-                  </span>
-                  <select
-                    aria-label="Pilih kombinasi Google Font"
-                    value={fontPreset}
-                    onChange={(e) =>
-                      handleFontChange(e.target.value as FontPresetKey)
-                    }
-                    className="mt-1.5 min-h-[40px] w-full cursor-pointer rounded-xl border border-white/15 bg-[#171717] px-3 py-2 text-xs font-medium text-[#FAFAFA]"
-                  >
-                    {Object.entries(FONT_PRESETS).map(([key, val]) => (
-                      <option key={key} value={key}>
-                        {val.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </section>
-
-              <section className="space-y-2 border-t border-white/11 pt-4">
                 <h3 className="text-xs font-semibold text-[#FAFAFA]">
                   Berkas proyek &amp; utilitas
                 </h3>
@@ -911,7 +858,6 @@ export function StudioApp() {
         open={showReaderModal}
         onClose={() => setShowReaderModal(false)}
         doc={doc}
-        fontPreset={fontPreset}
       />
 
       <RplShowcaseModal

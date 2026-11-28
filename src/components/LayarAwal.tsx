@@ -1,24 +1,24 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
   Compass,
   Feather,
   FileDown,
+  Flame,
   Layers,
+  RefreshCw,
   Sparkles,
   Volume2,
 } from "lucide-react";
 import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
-import { FONT_PRESETS, type FontPresetKey } from "../lib/pilihanFont";
 import FlexCarousel, { type FlexCarouselItem } from "./FlexCarousel";
-import { LenteraLogo } from "./LogoLentera";
 
 interface WelcomeScreenProps {
-  fontPreset: FontPresetKey;
-  onChangeFont: (key: FontPresetKey) => void;
+  fontPreset?: string;
+  onChangeFont?: (key: never) => void;
   hasConsented: boolean;
   onConsentChange: (checked: boolean) => void;
   savedDraftInfo: { title: string; storyId: string; pageCount: number } | null;
@@ -29,6 +29,14 @@ interface WelcomeScreenProps {
   onSkipToStudio: () => void;
   onSelectStoryTemplate?: (storyId: string) => void;
 }
+
+const NAV_ITEMS = [
+  { id: "pratinjau", label: "Pratinjau" },
+  { id: "template-cerita", label: "Template" },
+  { id: "tanya-jawab", label: "Tanya Jawab" },
+] as const;
+
+type NavSectionId = (typeof NAV_ITEMS)[number]["id"];
 
 const TIMUN_MAS_ITEMS: FlexCarouselItem[] = [
   {
@@ -109,9 +117,55 @@ const FAQ_ITEMS = [
   },
 ];
 
+function StoryCardImage({ src, alt }: { src: string; alt: string }) {
+  const [retryCount, setRetryCount] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  const effectiveSrc = retryCount > 0 ? `${src}?r=${retryCount}` : src;
+
+  if (failed) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#171717] px-4 text-center text-xs text-white/60">
+        <BookOpen className="h-4 w-4 text-white/50" strokeWidth={1.75} aria-hidden="true" />
+        <button
+          type="button"
+          onClick={() => {
+            setFailed(false);
+            setRetryCount((c) => c + 1);
+          }}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.14]"
+        >
+          <RefreshCw className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+          <span>Muat ulang gambar</span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      key={effectiveSrc}
+      src={effectiveSrc}
+      alt={alt}
+      loading="eager"
+      decoding="async"
+      onError={() => {
+        if (retryCount < 1) {
+          setRetryCount((c) => c + 1);
+        } else {
+          setFailed(true);
+        }
+      }}
+      className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+    />
+  );
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 export function WelcomeScreen({
-  fontPreset,
-  onChangeFont,
   hasConsented,
   onConsentChange,
   savedDraftInfo,
@@ -123,10 +177,21 @@ export function WelcomeScreen({
   onSelectStoryTemplate,
 }: WelcomeScreenProps) {
   const resumeDialogRef = useRef<HTMLDialogElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Partial<Record<NavSectionId, HTMLAnchorElement | null>>>({});
+  const scrollAnimRef = useRef<number | null>(null);
+
   const [dismissedDraftModal, setDismissedDraftModal] = useState(false);
   const [templateFilter, setTemplateFilter] = useState<
     "all" | "langka" | "klasik"
   >("all");
+  const [activeSection, setActiveSection] = useState<NavSectionId | null>(null);
+  const [hoveredSection, setHoveredSection] = useState<NavSectionId | null>(null);
+  const [pillStyle, setPillStyle] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  }>({ left: 0, width: 0, visible: false });
 
   const showDraftDialog = Boolean(
     savedDraftInfo && hasConsented && !dismissedDraftModal
@@ -141,6 +206,129 @@ export function WelcomeScreen({
       dialog.close();
     }
   }, [showDraftDialog]);
+
+  // Pantau seksi aktif saat scroll agar indikator pill navbar ikut berpindah halus
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) =>
+      document.getElementById(item.id)
+    ).filter((el): el is HTMLElement => Boolean(el));
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (window.scrollY < 260) {
+          setActiveSection(null);
+          return;
+        }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setActiveSection(visible[0].target.id as NavSectionId);
+        }
+      },
+      {
+        rootMargin: "-20% 0px -55% 0px",
+        threshold: [0.15, 0.4, 0.7],
+      }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+
+    const handleScrollTop = () => {
+      if (window.scrollY < 260) {
+        setActiveSection(null);
+      }
+    };
+    window.addEventListener("scroll", handleScrollTop, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleScrollTop);
+    };
+  }, []);
+
+  const syncPillPosition = useCallback((targetId: NavSectionId | null) => {
+    const navEl = navRef.current;
+    if (!targetId || !navEl) {
+      setPillStyle((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const linkEl = linkRefs.current[targetId];
+    if (!linkEl) return;
+
+    const navRect = navEl.getBoundingClientRect();
+    const linkRect = linkEl.getBoundingClientRect();
+    setPillStyle({
+      left: linkRect.left - navRect.left,
+      width: linkRect.width,
+      visible: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    const targetId = hoveredSection ?? activeSection;
+    const raf = requestAnimationFrame(() => syncPillPosition(targetId));
+    return () => cancelAnimationFrame(raf);
+  }, [activeSection, hoveredSection, syncPillPosition]);
+
+  useEffect(() => {
+    const onResize = () => syncPillPosition(hoveredSection ?? activeSection);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [activeSection, hoveredSection, syncPillPosition]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollAnimRef.current !== null) {
+        cancelAnimationFrame(scrollAnimRef.current);
+      }
+    };
+  }, []);
+
+  function smoothScrollToY(targetY: number) {
+    if (scrollAnimRef.current !== null) {
+      cancelAnimationFrame(scrollAnimRef.current);
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      window.scrollTo({ top: targetY, behavior: "auto" });
+      return;
+    }
+
+    const startY = window.scrollY;
+    const diff = targetY - startY;
+    if (Math.abs(diff) < 2) return;
+
+    const duration = 560;
+    const startTime = performance.now();
+
+    function step(now: number) {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      window.scrollTo(0, startY + diff * easeInOutCubic(progress));
+      if (progress < 1) {
+        scrollAnimRef.current = requestAnimationFrame(step);
+      } else {
+        scrollAnimRef.current = null;
+      }
+    }
+
+    scrollAnimRef.current = requestAnimationFrame(step);
+  }
+
+  function handleNavClick(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    id: NavSectionId
+  ) {
+    e.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    setActiveSection(id);
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 72);
+    smoothScrollToY(top);
+    window.history.replaceState(null, "", `#${id}`);
+  }
 
   const curatedStories = useMemo(() => {
     const filtered =
@@ -167,54 +355,74 @@ export function WelcomeScreen({
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-[#FAFAFA]">
-      {/* Sticky Frosted Header (Jakob's Law: 64px nav bar ala Pryzm) */}
-      <header className="sticky top-0 z-30 border-b border-white/11 bg-[#171717]/85 backdrop-blur-md">
+      {/* Header Kaca Redup dengan Sliding Pill Nav Halus */}
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.07] bg-gradient-to-b from-black/85 via-black/55 to-black/25 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-7">
-            <LenteraLogo variant="lockup" tone="dark" size={30} />
-            <nav
-              aria-label="Navigasi halaman awal"
-              className="hidden items-center gap-6 text-xs font-medium text-white/60 md:flex"
+          <div className="flex items-center gap-6">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection(null);
+                smoothScrollToY(0);
+              }}
+              className="inline-flex cursor-pointer items-center gap-2.5 rounded-lg py-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
             >
-              <a
-                href="#pratinjau"
-                className="transition-colors hover:text-[#FAFAFA]"
-              >
-                Pratinjau
-              </a>
-              <a
-                href="#template-cerita"
-                className="transition-colors hover:text-[#FAFAFA]"
-              >
-                Template
-              </a>
-              <a
-                href="#tanya-jawab"
-                className="transition-colors hover:text-[#FAFAFA]"
-              >
-                Tanya Jawab
-              </a>
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.08]">
+                <Flame
+                  className="h-4 w-4 text-[#FCBB00]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                LENTERA
+              </span>
+            </button>
+
+            <nav
+              ref={navRef}
+              aria-label="Navigasi halaman awal"
+              onMouseLeave={() => setHoveredSection(null)}
+              className="relative hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 md:flex"
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translateX(${pillStyle.left}px)`,
+                  width: `${pillStyle.width}px`,
+                  opacity: pillStyle.visible ? 1 : 0,
+                }}
+                className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/[0.12] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              />
+              {NAV_ITEMS.map((item) => {
+                const isActive = (hoveredSection ?? activeSection) === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    ref={(el) => {
+                      linkRefs.current[item.id] = el;
+                    }}
+                    href={`#${item.id}`}
+                    onMouseEnter={() => setHoveredSection(item.id)}
+                    onFocus={() => setHoveredSection(item.id)}
+                    onBlur={() => setHoveredSection(null)}
+                    onClick={(e) => handleNavClick(e, item.id)}
+                    className={`relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5] ${
+                      isActive ? "text-[#FAFAFA]" : "text-white/60 hover:text-[#FAFAFA]"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <select
-              aria-label="Pilih kombinasi Google Font komik"
-              value={fontPreset}
-              onChange={(e) => onChangeFont(e.target.value as FontPresetKey)}
-              className="min-h-[40px] max-w-[170px] cursor-pointer rounded-full border border-white/15 bg-[#141414] px-3.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5] sm:max-w-none"
-            >
-              {Object.entries(FONT_PRESETS).map(([key, val]) => (
-                <option key={key} value={key}>
-                  {val.label}
-                </option>
-              ))}
-            </select>
-
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onSkipToStudio}
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-white/18 bg-white/[0.12] px-3 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
             >
               <span>Buka studio</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -224,101 +432,117 @@ export function WelcomeScreen({
       </header>
 
       <main className="flex-1">
-        {/* Section 1 — Opsi A: Cinema Hero Pryzm (Karya visual di atas + Split Anchor bawah) */}
-        <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-col justify-between gap-8 px-4 pt-6 pb-14 sm:px-6">
-          {/* Showcase Komik */}
-          <div className="overflow-hidden rounded-2xl border border-white/11 bg-[#141414] shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
-            <div className="relative h-[330px] w-full sm:h-[400px] lg:h-[440px]">
-              <FlexCarousel
-                items={TIMUN_MAS_ITEMS}
-                preset="liquid"
-                cardHeight={0.56}
-                radius={10}
-                gap={16}
-                fit="landscape"
-                autoplay
-                interval={4.5}
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/11 bg-[#171717] px-4 py-2.5 text-xs text-white/60">
-              <span className="font-medium text-[#FAFAFA]">
-                Pratinjau Komik: Timun Mas
-              </span>
-              <span className="font-ui-mono text-[11px]">
-                Geser atau klik panel untuk memperbesar
-              </span>
-            </div>
+        {/* Section 1 — Welcome Screen Full-Bleed 100svh (60-30-10 & Visual Scanning Funnel) */}
+        <section className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-black pt-16">
+          {/* 60% Dominan: Stage Karya Komik Melayang Langsung di Ruang Hitam */}
+          <div className="relative h-[44svh] min-h-[300px] w-full flex-1 sm:h-[54svh] lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-[210px] lg:h-auto">
+            <FlexCarousel
+              items={TIMUN_MAS_ITEMS}
+              preset="liquid"
+              cardHeight={0.72}
+              radius={12}
+              gap={20}
+              fit="landscape"
+              captions={false}
+              autoplay
+              interval={4.5}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/70 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black via-black/60 to-transparent"
+            />
           </div>
 
-          {/* Bottom Split Anchor (Kiri H1, Kanan Subtitle + 2 Pill CTA >= 48px) */}
-          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141414] px-3.5 py-1.5 text-xs font-medium text-[#FAFAFA]">
-                <Sparkles className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  {FOLKLORE_STORIES.length} cerita rakyat · 8 kisah langka Nusantara
+          {/* 30% Scrim + 10% Fokus Puncak (H1 #FAFAFA + 1 CTA Solid #E5E5E5) */}
+          <div className="relative z-20 w-full bg-gradient-to-t from-black via-black/95 to-transparent pt-8 pb-10 sm:pt-12 sm:pb-14">
+            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+              <div className="mb-4 flex items-center justify-between gap-3 text-[11px] text-white/45">
+                <span className="font-ui-mono">
+                  Pratinjau: Timun Mas · Jawa Tengah
+                </span>
+                <span className="hidden sm:inline">
+                  Geser atau klik panel untuk memperbesar
                 </span>
               </div>
 
-              <h1
-                style={{
-                  fontSize: "clamp(2rem, 1.3rem + 2vw, 3.15rem)",
-                  lineHeight: 1.08,
-                }}
-                className="font-heading font-semibold text-[#FAFAFA]"
-              >
-                Tulis ulang cerita rakyat jadi komik.
-              </h1>
-            </div>
+              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
+                {/* Fokus #1: Announcement Pill Tenang + H1 48px */}
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/11 bg-[#141414]/80 px-3 py-1 text-xs font-medium text-white/65 backdrop-blur-sm">
+                    <Sparkles
+                      className="h-3.5 w-3.5 text-white/60"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {FOLKLORE_STORIES.length} cerita rakyat · 8 kisah langka Nusantara
+                    </span>
+                  </div>
 
-            <div className="space-y-4">
-              <p className="max-w-[48ch] text-sm leading-relaxed text-white/60 sm:text-base">
-                Susun panel, balon dialog, dan fakta numerasi Nusantara di ruang
-                kerja minimalis, lalu unduh PDF cetak atau dengarkan di browser.
-              </p>
+                  <h1 className="font-heading max-w-[16ch] text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.02em] text-[#FAFAFA] sm:text-[3rem]">
+                    Tulis ulang cerita rakyat jadi komik.
+                  </h1>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onOpenAtlas}
-                  className="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#E5E5E5] px-5 py-2.5 text-sm font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
-                >
-                  <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Buka atlas cerita</span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
+                {/* Fokus #2: Subjudul 2-Baris + 1 CTA Primer (#E5E5E5) + 1 CTA Sekunder Kaca */}
+                <div className="space-y-4">
+                  <p className="max-w-[36ch] text-sm leading-relaxed font-normal text-white/60">
+                    Susun panel, dialog, dan fakta numerasi Nusantara, lalu unduh
+                    PDF cetak atau dengarkan di browser.
+                  </p>
 
-                <button
-                  type="button"
-                  onClick={onOpenCustomWizard}
-                  className="inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-[#141414] px-5 py-2.5 text-sm font-semibold text-[#FAFAFA] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
-                >
-                  <Feather className="h-4 w-4 text-[#FCBB00]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Tulis cerita daerah</span>
-                </button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={onOpenAtlas}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-[13px] font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                    >
+                      <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Buka atlas cerita</span>
+                      <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={onOpenCustomWizard}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-[#FAFAFA] backdrop-blur-xs transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                    >
+                      <Feather
+                        className="h-4 w-4 text-white/75"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span>Tulis cerita daerah</span>
+                    </button>
+                  </div>
+
+                  {!hasConsented && (
+                    <label className="flex cursor-pointer items-start gap-2 text-[11px] text-white/45 transition-colors hover:text-white/65">
+                      <input
+                        type="checkbox"
+                        checked={hasConsented}
+                        onChange={(e) => onConsentChange(e.target.checked)}
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer accent-[#E5E5E5]"
+                      />
+                      <span className="leading-relaxed">
+                        Simpan draf saya di browser ini tanpa login. Cukup centang sekali.
+                      </span>
+                    </label>
+                  )}
+                </div>
               </div>
-
-              {!hasConsented && (
-                <label className="flex cursor-pointer items-start gap-2.5 text-xs text-white/60">
-                  <input
-                    type="checkbox"
-                    checked={hasConsented}
-                    onChange={(e) => onConsentChange(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#E5E5E5]"
-                  />
-                  <span className="leading-relaxed">
-                    Simpan draf saya di browser ini tanpa login. Cukup centang sekali.
-                  </span>
-                </label>
-              )}
             </div>
           </div>
         </section>
 
-        {/* Section 2 — Studio Preview Frame (Adaptasi Pryzm Try the Studio) */}
+        {/* Section 2 — Studio Preview Frame */}
         <section
           id="pratinjau"
-          className="border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
+          className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -333,7 +557,7 @@ export function WelcomeScreen({
               <button
                 type="button"
                 onClick={onSkipToStudio}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 text-sm font-medium text-[#FAFAFA] transition-opacity hover:opacity-75"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 text-sm font-medium text-white/80 transition-colors hover:text-[#FAFAFA]"
               >
                 <span>Masuk ke Studio</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -350,8 +574,8 @@ export function WelcomeScreen({
                     LENTERA Studio · Kanvas ISO A4
                   </span>
                 </div>
-                <span className="hidden items-center gap-1.5 text-xs font-medium text-[#00D294] sm:inline-flex">
-                  <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden items-center gap-1.5 text-xs font-medium text-white/70 sm:inline-flex">
+                  <Volume2 className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
                   Pembaca suara aktif
                 </span>
               </div>
@@ -362,11 +586,11 @@ export function WelcomeScreen({
                   return (
                     <div key={item.step} className="space-y-3 p-6">
                       <div className="flex items-center justify-between">
-                        <span className="font-ui-mono rounded-full bg-[#262626] px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA]">
+                        <span className="font-ui-mono rounded-md bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-white/70">
                           {item.step}
                         </span>
                         <Icon
-                          className="h-4 w-4 text-white/60"
+                          className="h-4 w-4 text-white/55"
                           strokeWidth={1.75}
                           aria-hidden="true"
                         />
@@ -385,10 +609,10 @@ export function WelcomeScreen({
           </div>
         </section>
 
-        {/* Section 3 — Galeri Template Cerita (Adaptasi Pryzm Remix Gallery) */}
+        {/* Section 3 — Galeri Template Cerita (Pustaka Cerita) */}
         <section
           id="template-cerita"
-          className="border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
+          className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -401,11 +625,10 @@ export function WelcomeScreen({
                 </h2>
               </div>
 
-              {/* Filter Pill 3 Pilihan (Hick's Law) */}
               <div
                 role="tablist"
                 aria-label="Filter template cerita"
-                className="inline-flex rounded-full bg-[#262626] p-1"
+                className="inline-flex rounded-full border border-white/11 bg-[#171717] p-1"
               >
                 {(
                   [
@@ -420,7 +643,7 @@ export function WelcomeScreen({
                     role="tab"
                     aria-selected={templateFilter === key}
                     onClick={() => setTemplateFilter(key)}
-                    className={`min-h-[36px] cursor-pointer rounded-full px-4 text-xs font-medium transition-colors ${
+                    className={`min-h-[34px] cursor-pointer rounded-full px-4 text-xs font-medium transition-colors ${
                       templateFilter === key
                         ? "bg-[#E5E5E5] font-semibold text-[#171717]"
                         : "text-white/60 hover:text-[#FAFAFA]"
@@ -439,17 +662,12 @@ export function WelcomeScreen({
                 );
                 return (
                   <article
-                    key={story.id}
+                    key={`${templateFilter}-${story.id}`}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-white/11 bg-[#141414] transition-colors hover:border-white/25"
                   >
                     <div className="relative h-44 w-full overflow-hidden border-b border-white/11 bg-[#171717]">
                       {thumb ? (
-                        <img
-                          src={thumb.src}
-                          alt={thumb.label}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
+                        <StoryCardImage src={thumb.src} alt={thumb.label} />
                       ) : (
                         <div className="flex h-full items-center justify-center gap-2 px-4 text-center text-xs text-white/60">
                           <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -460,7 +678,7 @@ export function WelcomeScreen({
                         className={`font-ui-mono absolute top-3 right-3 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
                           story.rarity === "langka"
                             ? "bg-[#FCBB00] text-[#171717]"
-                            : "bg-[#171717]/85 text-[#FAFAFA] backdrop-blur-xs"
+                            : "bg-black/75 text-[#FAFAFA] backdrop-blur-xs"
                         }`}
                       >
                         {story.rarity === "langka" ? "Langka" : "Klasik"}
@@ -469,7 +687,7 @@ export function WelcomeScreen({
 
                     <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                       <div className="space-y-1.5">
-                        <p className="text-xs font-medium text-white/60">
+                        <p className="text-xs font-medium text-white/55">
                           {story.region}
                         </p>
                         <h3 className="font-heading text-lg font-semibold text-[#FAFAFA]">
@@ -483,7 +701,7 @@ export function WelcomeScreen({
                       <button
                         type="button"
                         onClick={() => handleUseTemplate(story.id)}
-                        className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#171717] px-4 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#E5E5E5] hover:text-[#171717]"
+                        className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#E5E5E5] hover:font-semibold hover:text-[#171717]"
                       >
                         <span>Pakai template</span>
                         <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -498,9 +716,9 @@ export function WelcomeScreen({
               <button
                 type="button"
                 onClick={onOpenAtlas}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-[#141414] px-6 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#262626]"
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
               >
-                <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <Compass className="h-4 w-4 text-white/75" strokeWidth={1.75} aria-hidden="true" />
                 <span>
                   Lihat seluruh {FOLKLORE_STORIES.length} cerita di Atlas Nusantara
                 </span>
@@ -512,7 +730,7 @@ export function WelcomeScreen({
         {/* Section 4 — FAQ 2 Kolom Sticky & Pre-Footer CTA */}
         <section
           id="tanya-jawab"
-          className="border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
+          className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
@@ -555,7 +773,7 @@ export function WelcomeScreen({
               <button
                 type="button"
                 onClick={onOpenAtlas}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#E5E5E5] px-6 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
               >
                 <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Buka atlas cerita</span>
@@ -563,7 +781,7 @@ export function WelcomeScreen({
               <button
                 type="button"
                 onClick={onSkipToStudio}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-[#141414] px-6 text-xs font-semibold text-[#FAFAFA] transition-colors hover:bg-[#262626]"
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
               >
                 <span>Buka studio</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -573,12 +791,8 @@ export function WelcomeScreen({
         </section>
       </main>
 
-      <footer className="border-t border-white/11 bg-black px-4 py-6 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-xs text-white/60">
-          <span>LENTERA Studio · Literasi, Numerasi, Terampil Berkarya</span>
-          <span className="font-ui-mono">Berjalan di browser · Tanpa login</span>
-        </div>
-      </footer>
+      {/* Footer: White Space Kosong */}
+      <footer aria-hidden="true" className="h-28 bg-black sm:h-36" />
 
       {/* Native <dialog> Popup for Returning User with Saved Draft */}
       <dialog
@@ -610,7 +824,7 @@ export function WelcomeScreen({
                   setDismissedDraftModal(true);
                   onDiscardDraft();
                 }}
-                className="min-h-[40px] cursor-pointer rounded-full border border-white/15 bg-[#171717] px-4 py-2 text-xs font-medium text-white/80 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                className="min-h-[40px] cursor-pointer rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/[0.12] hover:text-[#FAFAFA]"
               >
                 Mulai cerita baru
               </button>
@@ -621,7 +835,7 @@ export function WelcomeScreen({
                   setDismissedDraftModal(true);
                   onResumeDraft();
                 }}
-                className="min-h-[40px] cursor-pointer rounded-full bg-[#E5E5E5] px-4 py-2 text-xs font-semibold text-[#171717] hover:opacity-90"
+                className="min-h-[40px] cursor-pointer rounded-lg bg-[#E5E5E5] px-4 py-2 text-xs font-semibold text-[#171717] hover:opacity-90"
               >
                 Lanjutkan draf
               </button>

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-:root {
+:root,
+:root[data-theme="dark"],
+.dark {
   color-scheme: dark;
 
   /* Pryzm.design UI Shell Tokens */
@@ -20,6 +22,7 @@
 
   /* Token Kanvas & Aset Komik Nusantara */
   --desk: #000000;
+  --desk-dot: rgba(255, 255, 255, 0.1);
   --surface: #171717;
   --surface-card: #141414;
   --surface-alt: #262626;
@@ -27,6 +30,10 @@
   --border-strong: rgba(255, 255, 255, 0.18);
   --ink: #171717;
   --muted: rgba(255, 255, 255, 0.6);
+  --backdrop: rgba(0, 0, 0, 0.72);
+  --scrollbar-track: #141414;
+  --scrollbar-thumb: #333333;
+  --scrollbar-thumb-hover: #525252;
   --primary: #1b4d3e;
   --seal: #b83b24;
   --accent-gold: #d49a2a;
@@ -35,16 +42,69 @@
   --accent-wood: #9a3412;
   --accent-forest: #2d6a4f;
 
-  /* UI Pryzm Typography */
+  /* System Font Default Tunggal: Poppins + Inter + Geist Mono */
   --font-heading: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-ui-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ui-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-heading);
+  --font-subtitle: var(--font-ui);
+  --font-body: var(--font-ui);
+  --font-mono: var(--font-ui-mono);
+}
 
-  /* Opsi 1 Default Komik Kanvas: Fraunces + Newsreader + Plus Jakarta Sans + JetBrains Mono */
-  --font-display: "Fraunces", Georgia, serif;
-  --font-subtitle: "Newsreader", Georgia, serif;
-  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+:root[data-theme="light"],
+.light {
+  color-scheme: light;
+  --pryzm-bg: #faf8f4;
+  --pryzm-card: #ffffff;
+  --pryzm-surface: #f4f1ea;
+  --pryzm-muted: #e8e3d9;
+  --pryzm-fg: #171717;
+  --pryzm-fg-muted: #5c574f;
+  --pryzm-primary: #171717;
+  --pryzm-primary-fg: #fafafa;
+  --pryzm-border: rgba(23, 23, 23, 0.12);
+  --pryzm-input: rgba(23, 23, 23, 0.18);
+  --desk: #ece7dd;
+  --desk-dot: rgba(23, 23, 23, 0.12);
+  --surface: #f4f1ea;
+  --surface-card: #ffffff;
+  --surface-alt: #e8e3d9;
+  --border: rgba(23, 23, 23, 0.12);
+  --border-strong: rgba(23, 23, 23, 0.22);
+  --muted: #5c574f;
+  --backdrop: rgba(23, 23, 23, 0.45);
+  --scrollbar-track: #f4f1ea;
+  --scrollbar-thumb: #c8c1b4;
+  --scrollbar-thumb-hover: #9e9688;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not(.dark) {
+    color-scheme: light;
+    --pryzm-bg: #faf8f4;
+    --pryzm-card: #ffffff;
+    --pryzm-surface: #f4f1ea;
+    --pryzm-muted: #e8e3d9;
+    --pryzm-fg: #171717;
+    --pryzm-fg-muted: #5c574f;
+    --pryzm-primary: #171717;
+    --pryzm-primary-fg: #fafafa;
+    --pryzm-border: rgba(23, 23, 23, 0.12);
+    --pryzm-input: rgba(23, 23, 23, 0.18);
+    --desk: #ece7dd;
+    --desk-dot: rgba(23, 23, 23, 0.12);
+    --surface: #f4f1ea;
+    --surface-card: #ffffff;
+    --surface-alt: #e8e3d9;
+    --border: rgba(23, 23, 23, 0.12);
+    --border-strong: rgba(23, 23, 23, 0.22);
+    --muted: #5c574f;
+    --backdrop: rgba(23, 23, 23, 0.45);
+    --scrollbar-track: #f4f1ea;
+    --scrollbar-thumb: #c8c1b4;
+    --scrollbar-thumb-hover: #9e9688;
+  }
 }
 
 body {
@@ -104,8 +164,8 @@ li {
 }
 
 .studio-desk {
-  background-color: #000000;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-color: var(--desk);
+  background-image: radial-gradient(var(--desk-dot) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -115,7 +175,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.72);
+  background-color: var(--backdrop);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -136,14 +196,106 @@ dialog::backdrop {
 }
 
 ::-webkit-scrollbar-track {
-  background: #141414;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333333;
+  background: var(--scrollbar-thumb);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #525252;
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* shortcut: override kelas gelap hardcoded; pindahkan komponen ke CSS variable saat refactor UI */
+:root[data-theme="light"] .bg-black,
+.light .bg-black {
+  background-color: var(--pryzm-bg);
+}
+:root[data-theme="light"] .bg-\[\#141414\],
+.light .bg-\[\#141414\] {
+  background-color: var(--pryzm-card);
+}
+:root[data-theme="light"] .bg-\[\#171717\],
+.light .bg-\[\#171717\] {
+  background-color: var(--pryzm-surface);
+}
+:root[data-theme="light"] .bg-\[\#171717\]\/85,
+.light .bg-\[\#171717\]\/85 {
+  background-color: color-mix(in srgb, var(--pryzm-surface) 85%, transparent);
+}
+:root[data-theme="light"] .bg-\[\#262626\],
+.light .bg-\[\#262626\] {
+  background-color: var(--pryzm-muted);
+}
+:root[data-theme="light"] .text-\[\#FAFAFA\],
+.light .text-\[\#FAFAFA\] {
+  color: var(--pryzm-fg);
+}
+:root[data-theme="light"] .text-white\/60,
+.light .text-white\/60 {
+  color: var(--pryzm-fg-muted);
+}
+:root[data-theme="light"] .text-white\/80,
+.light .text-white\/80 {
+  color: color-mix(in srgb, var(--pryzm-fg) 80%, transparent);
+}
+:root[data-theme="light"] .border-white\/11,
+.light .border-white\/11 {
+  border-color: var(--pryzm-border);
+}
+:root[data-theme="light"] .border-white\/15,
+.light .border-white\/15,
+:root[data-theme="light"] .border-white\/18,
+.light .border-white\/18 {
+  border-color: var(--border-strong);
+}
+:root[data-theme="light"] .bg-\[\#E5E5E5\],
+.light .bg-\[\#E5E5E5\] {
+  background-color: var(--pryzm-primary);
+}
+:root[data-theme="light"] .bg-\[\#E5E5E5\].text-\[\#171717\],
+.light .bg-\[\#E5E5E5\].text-\[\#171717\] {
+  color: var(--pryzm-primary-fg);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not(.dark) .bg-black {
+    background-color: var(--pryzm-bg);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .bg-\[\#141414\] {
+    background-color: var(--pryzm-card);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .bg-\[\#171717\] {
+    background-color: var(--pryzm-surface);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .bg-\[\#171717\]\/85 {
+    background-color: color-mix(in srgb, var(--pryzm-surface) 85%, transparent);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .bg-\[\#262626\] {
+    background-color: var(--pryzm-muted);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .text-\[\#FAFAFA\] {
+    color: var(--pryzm-fg);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .text-white\/60 {
+    color: var(--pryzm-fg-muted);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .text-white\/80 {
+    color: color-mix(in srgb, var(--pryzm-fg) 80%, transparent);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .border-white\/11 {
+    border-color: var(--pryzm-border);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .border-white\/15,
+  :root:not([data-theme="dark"]):not(.dark) .border-white\/18 {
+    border-color: var(--border-strong);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .bg-\[\#E5E5E5\] {
+    background-color: var(--pryzm-primary);
+  }
+  :root:not([data-theme="dark"]):not(.dark) .bg-\[\#E5E5E5\].text-\[\#171717\] {
+    color: var(--pryzm-primary-fg);
+  }
 }

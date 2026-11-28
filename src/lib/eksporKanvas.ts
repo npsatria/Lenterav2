@@ -1,10 +1,21 @@
 import { jsPDF } from "jspdf";
 import { getStickerDef, stickerToDataUri } from "../data/stiker";
 import { getDocPages, PAGE_PRESETS } from "./hitunganKanvas";
-import { resolveCanvasFontFamily, waitForCanvasFonts } from "./pilihanFont";
 import { buildBubbleSvgMarkup } from "../components/BalonDialogSvg";
 import { bubbleTextPadX } from "./bentukBalon";
-import type { StudioDocument, StudioLayer, StudioPage } from "../types/tipeStudio";
+import type {
+  StudioDocument,
+  StudioLayer,
+  StudioPage,
+  TextFontFamily,
+} from "../types/tipeStudio";
+
+const CANVAS_FONT_MAP: Record<TextFontFamily, string> = {
+  display: '"Poppins", ui-sans-serif, system-ui, sans-serif',
+  subtitle: '"Inter", ui-sans-serif, system-ui, sans-serif',
+  sans: '"Inter", ui-sans-serif, system-ui, sans-serif',
+  mono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+};
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -144,7 +155,7 @@ async function renderLayerToCanvas(
     const availH = Math.max(16, layer.h - tailOffsetTop - tailOffsetBot);
 
     ctx.fillStyle = layer.textColor;
-    ctx.font = `700 ${layer.fontSize}px ${resolveCanvasFontFamily("sans")}`;
+    ctx.font = `700 ${layer.fontSize}px ${CANVAS_FONT_MAP.sans}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const lines = wrapLines(ctx, layer.text, Math.max(24, layer.w - padX * 2));
@@ -160,7 +171,7 @@ async function renderLayerToCanvas(
       drawRoundedRect(ctx, 0, 0, layer.w, layer.h, 4);
       ctx.fill();
     }
-    const fontFamily = resolveCanvasFontFamily(layer.fontFamily);
+    const fontFamily = CANVAS_FONT_MAP[layer.fontFamily] ?? CANVAS_FONT_MAP.sans;
     const textVal = layer.uppercase ? layer.text.toUpperCase() : layer.text;
     ctx.fillStyle = layer.color;
     ctx.font = `${layer.fontWeight} ${layer.fontSize}px ${fontFamily}`;
@@ -192,7 +203,9 @@ export async function renderPageToCanvas(
   pageNumber?: number,
   totalPages?: number
 ): Promise<HTMLCanvasElement> {
-  await waitForCanvasFonts();
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    await document.fonts.ready;
+  }
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(doc.width * scale);
   canvas.height = Math.round(doc.height * scale);
@@ -226,7 +239,7 @@ export async function renderPageToCanvas(
   // Footer imprint bar
   ctx.save();
   ctx.fillStyle = "#57534E";
-  ctx.font = `600 10px ${resolveCanvasFontFamily("mono")}`;
+  ctx.font = `600 10px ${CANVAS_FONT_MAP.mono}`;
   ctx.textAlign = "right";
   const pageTag =
     pageNumber && totalPages && totalPages > 1
