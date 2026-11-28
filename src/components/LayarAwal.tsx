@@ -381,9 +381,9 @@ const LIGHT_RAYS_FRAGMENT_SHADER = `
 
     float intensity = clamp(r1 * 0.52 + r2 * 0.28 + r3 * 0.28, 0.0, 1.0);
     float verticalFade = smoothstep(0.06, 0.96, uv.y);
-    float alpha = clamp(intensity * verticalFade * 0.24, 0.0, 0.24);
+    float alpha = clamp(intensity * verticalFade * 0.36, 0.0, 0.36);
     vec3 color = vec3(0.95, 0.96, 1.0);
-    gl_FragColor = vec4(color, alpha);
+    gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
 
@@ -410,35 +410,35 @@ const THREADS_FRAGMENT_SHADER = `
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 uv = vUv;
     float edgeFade = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x);
-    float vertFade = smoothstep(0.0, 0.18, uv.y) * smoothstep(1.0, 0.8, uv.y);
-    float mousePull = (0.5 - uMouse.y) * 0.15;
+    float vertFade = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.82, uv.y);
+    float mousePull = (0.5 - uMouse.y) * 0.16;
     float mouseShift = (uMouse.x - 0.5) * 1.5;
     float acc = 0.0;
 
     for (int i = 0; i < 20; i++) {
       float fi = float(i);
       float p = fi / 19.0;
-      float amp = 0.055 + p * 0.075 + abs(uMouse.y - 0.5) * 0.055;
+      float amp = 0.055 + p * 0.08 + abs(uMouse.y - 0.5) * 0.06;
       float freq = 2.4 + p * 1.4;
       float speed = uTime * (0.22 + p * 0.08);
       float n = waveNoise(uv.x * freq + speed + fi * 0.45 + mouseShift);
       float s = sin(uv.x * (3.2 + p * 2.1) - uTime * 0.35 + fi * 0.35);
-      float yLine = 0.44 + (p - 0.5) * 0.44 + (n * 0.7 + s * 0.3) * amp + mousePull * (0.4 + p);
+      float yLine = 0.45 + (p - 0.5) * 0.56 + (n * 0.7 + s * 0.3) * amp + mousePull * (0.4 + p);
       float dist = abs(uv.y - yLine);
-      float thickness = 0.0028 + p * 0.0014;
-      float line = smoothstep(thickness, 0.0, dist);
+      float thickness = 0.0045 + p * 0.0022;
+      float line = smoothstep(thickness, 0.0, dist) + smoothstep(thickness * 4.5, 0.0, dist) * 0.28;
       acc += line * (0.35 + 0.65 * (1.0 - abs(p - 0.5) * 1.4));
     }
 
     vec2 horizonCenter = vec2((uv.x - 0.5 - (uMouse.x - 0.5) * 0.14) * aspect * 0.55, uv.y - 0.28);
-    float auroraBand = exp(-dot(horizonCenter, horizonCenter) * 4.2);
+    float auroraBand = exp(-dot(horizonCenter, horizonCenter) * 4.0);
     float silkRipple = 0.55 + 0.45 * sin(uv.x * 5.0 - uTime * 0.45 + uv.y * 2.5);
-    float centerCalm = mix(0.68, 1.0, smoothstep(0.0, 0.45, abs(uv.y - 0.56)));
+    float centerCalm = mix(0.55, 1.0, smoothstep(0.0, 0.42, abs(uv.y - 0.54)));
 
-    float combined = (acc * 0.2 + auroraBand * silkRipple * 0.16) * edgeFade * vertFade * centerCalm;
-    float alpha = clamp(combined, 0.0, 0.26);
+    float combined = (acc * 0.24 + auroraBand * silkRipple * 0.24) * edgeFade * vertFade * centerCalm;
+    float alpha = clamp(combined, 0.0, 0.58);
     vec3 color = vec3(0.95, 0.96, 1.0);
-    gl_FragColor = vec4(color, alpha);
+    gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
 
@@ -473,11 +473,13 @@ function useFullscreenShader(
       renderer = new Renderer({
         dpr: Math.min(window.devicePixelRatio || 1, 2),
         alpha: true,
+        premultipliedAlpha: true,
         antialias: false,
         powerPreference: "low-power",
       });
 
       const gl = renderer.gl;
+      gl.clearColor(0, 0, 0, 0);
       const canvas = gl.canvas as HTMLCanvasElement;
       canvas.style.display = "block";
       canvas.style.width = "100%";
@@ -496,7 +498,7 @@ function useFullscreenShader(
         vertex: FULLSCREEN_VERTEX_SHADER,
         fragment: fragmentShader,
         uniforms,
-        transparent: true,
+        transparent: false,
         depthTest: false,
         depthWrite: false,
       });
@@ -1734,11 +1736,11 @@ export function WelcomeScreen({
         <Threads className="pointer-events-none absolute inset-0 z-20 mix-blend-screen" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-20 bg-gradient-to-b from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-12 bg-gradient-to-b from-black to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-20 bg-gradient-to-t from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-12 bg-gradient-to-t from-black to-transparent"
         />
       </footer>
 
