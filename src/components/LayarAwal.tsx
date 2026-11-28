@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -407,29 +407,36 @@ const THREADS_FRAGMENT_SHADER = `
   }
 
   void main() {
+    float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 uv = vUv;
     float edgeFade = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x);
-    float vertFade = smoothstep(0.0, 0.2, uv.y) * smoothstep(1.0, 0.78, uv.y);
-    float mousePull = (0.5 - uMouse.y) * 0.16;
-    float mouseShift = (uMouse.x - 0.5) * 1.6;
+    float vertFade = smoothstep(0.0, 0.18, uv.y) * smoothstep(1.0, 0.8, uv.y);
+    float mousePull = (0.5 - uMouse.y) * 0.15;
+    float mouseShift = (uMouse.x - 0.5) * 1.5;
     float acc = 0.0;
 
     for (int i = 0; i < 20; i++) {
       float fi = float(i);
       float p = fi / 19.0;
-      float amp = 0.055 + p * 0.075 + abs(uMouse.y - 0.5) * 0.06;
+      float amp = 0.055 + p * 0.075 + abs(uMouse.y - 0.5) * 0.055;
       float freq = 2.4 + p * 1.4;
       float speed = uTime * (0.22 + p * 0.08);
       float n = waveNoise(uv.x * freq + speed + fi * 0.45 + mouseShift);
       float s = sin(uv.x * (3.2 + p * 2.1) - uTime * 0.35 + fi * 0.35);
-      float yLine = 0.5 + (p - 0.5) * 0.42 + (n * 0.7 + s * 0.3) * amp + mousePull * (0.4 + p);
+      float yLine = 0.44 + (p - 0.5) * 0.44 + (n * 0.7 + s * 0.3) * amp + mousePull * (0.4 + p);
       float dist = abs(uv.y - yLine);
       float thickness = 0.0028 + p * 0.0014;
       float line = smoothstep(thickness, 0.0, dist);
       acc += line * (0.35 + 0.65 * (1.0 - abs(p - 0.5) * 1.4));
     }
 
-    float alpha = clamp(acc * edgeFade * vertFade * 0.2, 0.0, 0.24);
+    vec2 horizonCenter = vec2((uv.x - 0.5 - (uMouse.x - 0.5) * 0.14) * aspect * 0.55, uv.y - 0.28);
+    float auroraBand = exp(-dot(horizonCenter, horizonCenter) * 4.2);
+    float silkRipple = 0.55 + 0.45 * sin(uv.x * 5.0 - uTime * 0.45 + uv.y * 2.5);
+    float centerCalm = mix(0.68, 1.0, smoothstep(0.0, 0.45, abs(uv.y - 0.56)));
+
+    float combined = (acc * 0.2 + auroraBand * silkRipple * 0.16) * edgeFade * vertFade * centerCalm;
+    float alpha = clamp(combined, 0.0, 0.26);
     vec3 color = vec3(0.95, 0.96, 1.0);
     gl_FragColor = vec4(color, alpha);
   }
@@ -767,174 +774,6 @@ function ClickSpark({
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-function TextPressure({
-  text = "LENTERA",
-  className = "",
-}: {
-  text?: string;
-  className?: string;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const chars = useMemo(() => text.split(""), [text]);
-  const [pointer, setPointer] = useState<{ x: number; active: boolean }>({
-    x: 0.5,
-    active: false,
-  });
-
-  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    setPointer({ x: ratio, active: true });
-  }
-
-  return (
-    <div
-      ref={containerRef}
-      role="img"
-      aria-label={text}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={() => setPointer((prev) => ({ ...prev, active: false }))}
-      className={`font-heading flex w-full items-center justify-between overflow-hidden px-1 py-2 text-[clamp(3.25rem,13vw,9.25rem)] leading-[0.86] font-semibold tracking-[-0.04em] uppercase select-none ${className}`}
-    >
-      {chars.map((char, idx) => {
-        const charCenter = (idx + 0.5) / chars.length;
-        const dist = Math.abs(pointer.x - charCenter);
-        const influence = pointer.active ? Math.max(0, 1 - dist * 2.8) : 0;
-        const opacity = 0.14 + influence * 0.74;
-        const scaleY = 1 + influence * 0.08;
-        const scaleX = 1 + influence * 0.04;
-
-        return (
-          <span
-            key={`${char}-${idx}`}
-            aria-hidden="true"
-            style={{
-              opacity,
-              transform: `scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`,
-            }}
-            className="inline-block origin-bottom text-[#FAFAFA] transition-[transform,opacity] duration-200 ease-out will-change-transform"
-          >
-            {char}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-function CurvedLoop({ className = "" }: { className?: string }) {
-  const pathId = useId();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const textPathRef = useRef<SVGTextPathElement>(null);
-  const offsetRef = useRef(0);
-  const isDraggingRef = useRef(false);
-  const lastXRef = useRef(0);
-
-  useEffect(() => {
-    const wrapper = wrapperRef.current;
-    const textPath = textPathRef.current;
-    if (!wrapper || !textPath) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      textPath.setAttribute("startOffset", "0%");
-      return;
-    }
-
-    let rafId: number | null = null;
-    let isVisible = false;
-
-    const tick = () => {
-      if (!isVisible) {
-        rafId = null;
-        return;
-      }
-      if (!isDraggingRef.current) {
-        offsetRef.current -= 0.032;
-        if (offsetRef.current <= -50) {
-          offsetRef.current += 50;
-        }
-        textPath.setAttribute("startOffset", `${offsetRef.current.toFixed(3)}%`);
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = Boolean(entry?.isIntersecting);
-        if (isVisible && rafId === null) {
-          rafId = requestAnimationFrame(tick);
-        } else if (!isVisible && rafId !== null) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(wrapper);
-
-    return () => {
-      observer.disconnect();
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    isDraggingRef.current = true;
-    lastXRef.current = e.clientX;
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-
-  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!isDraggingRef.current || !textPathRef.current) return;
-    const delta = e.clientX - lastXRef.current;
-    lastXRef.current = e.clientX;
-    offsetRef.current += delta * 0.04;
-    if (offsetRef.current <= -50) offsetRef.current += 50;
-    if (offsetRef.current > 0) offsetRef.current -= 50;
-    textPathRef.current.setAttribute(
-      "startOffset",
-      `${offsetRef.current.toFixed(3)}%`
-    );
-  }
-
-  function stopDragging() {
-    isDraggingRef.current = false;
-  }
-
-  const loopText =
-    "LENTERA · LITERASI · NUMERASI · KARYA NUSANTARA · ".repeat(6);
-
-  return (
-    <div
-      ref={wrapperRef}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={stopDragging}
-      onPointerCancel={stopDragging}
-      className={`w-full cursor-grab overflow-hidden select-none active:cursor-grabbing ${className}`}
-    >
-      <svg
-        viewBox="0 0 1200 54"
-        className="h-11 w-full overflow-visible sm:h-14"
-        aria-hidden="true"
-      >
-        <defs>
-          <path id={pathId} d="M -60,42 Q 600,6 1260,42" fill="none" />
-        </defs>
-        <text className="font-ui-mono fill-white/32 text-[11px] font-medium tracking-[0.26em] uppercase">
-          <textPath ref={textPathRef} href={`#${pathId}`} startOffset="0%">
-            {loopText}
-          </textPath>
-        </text>
-      </svg>
     </div>
   );
 }
@@ -1857,9 +1696,11 @@ export function WelcomeScreen({
             </ClickSpark>
           </AnimatedContent>
         </section>
+      </main>
 
-        {/* Pre-Footer CTA */}
-        <section className="border-t border-white/11 px-4 py-20 sm:px-6">
+      {/* Footer + CTA Penutup Menyatu (Background React Bits Aurora/Silk + Threads pada layer atas blok CTA) */}
+      <footer className="relative overflow-hidden border-t border-white/11 bg-black px-4 pt-24 pb-28 sm:px-6 sm:pt-28 sm:pb-36">
+        <div className="relative z-10">
           <AnimatedContent className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
             <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-4xl">
               Komik daerah berikutnya siap dibuat.
@@ -1888,25 +1729,17 @@ export function WelcomeScreen({
               </button>
             </div>
           </AnimatedContent>
-        </section>
-      </main>
-
-      {/* Footer: Threads WebGL + CurvedLoop + TextPressure (Minimalis Kreatif) */}
-      <footer className="relative overflow-hidden border-t border-white/11 bg-black pt-10 pb-8 sm:pt-14 sm:pb-10">
-        <Threads className="pointer-events-none absolute inset-0 z-0" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-16 bg-gradient-to-b from-black to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-black to-transparent"
-        />
-
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 sm:gap-5 sm:px-6">
-          <CurvedLoop />
-          <TextPressure text="LENTERA" />
         </div>
+
+        <Threads className="pointer-events-none absolute inset-0 z-20 mix-blend-screen" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-20 bg-gradient-to-b from-black to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-20 bg-gradient-to-t from-black to-transparent"
+        />
       </footer>
 
       {/* Native <dialog> Popup for Returning User with Saved Draft */}
