@@ -17,12 +17,12 @@ import {
   Sticker,
   X,
 } from "lucide-react";
-import { FOLKLORE_STORIES } from "../data/folklore";
+import { FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import type {
   BubbleStyle,
   LenteraMissionStatus,
   StudioDocument,
-} from "../types/studio";
+} from "../types/tipeStudio";
 
 export type GuideTab = "saran" | "tour";
 

@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Compass, Feather } from "lucide-react";
-import { FONT_PRESETS, type FontPresetKey } from "../lib/typography";
-import { LenteraLogo } from "./LenteraLogo";
+import { FONT_PRESETS, type FontPresetKey } from "../lib/pilihanFont";
+import FlexCarousel, { type FlexCarouselItem } from "./FlexCarousel";
+import { LenteraLogo } from "./LogoLentera";
 
 interface WelcomeScreenProps {
   fontPreset: FontPresetKey;
@@ -20,8 +21,45 @@ interface WelcomeScreenProps {
 
 const PANEL =
   "relative overflow-hidden rounded-md border-[3px] border-[#171717] bg-[#FFFDF8]";
-const BUBBLE =
-  "absolute max-w-[85%] border-[#171717] text-xs font-bold leading-snug text-[#171717]";
+
+const TIMUN_MAS_ITEMS: FlexCarouselItem[] = [
+  {
+    src: "/assets/folklore/timun-1.webp",
+    alt: "Mbok Sirni berdoa di kebun agar dikaruniai seorang anak",
+    title: "Doa Mbok Sirni",
+    subtitle: "Awal mula Timun Mas · Jawa Tengah",
+  },
+  {
+    src: "/assets/folklore/timun-2.webp",
+    alt: "Timun emas raksasa bersinar terbelah dan melahirkan bayi perempuan",
+    title: "Lahir dari Timun",
+    subtitle: "Hadiah mentimun emas yang dijaga",
+  },
+  {
+    src: "/assets/folklore/timun-3.webp",
+    alt: "Timun Mas berlari sambil menebar biji mentimun, Buto Ijo sibuk melahap mentimun di kebun",
+    title: "Empat Pusaka Timun Mas",
+    subtitle: "Ibu memberi Timun Mas empat bekal.",
+  },
+  {
+    src: "/assets/folklore/timun-4.webp",
+    alt: "Timun Mas melempar jarum, Buto Ijo terjepit di hutan bambu berduri",
+    title: "Hutan Bambu",
+    subtitle: "Hutan bambu, tahan dia!",
+  },
+  {
+    src: "/assets/folklore/timun-5.webp",
+    alt: "Timun Mas menebar garam di pantai, Buto Ijo tenggelam di lautan",
+    title: "Lautan Garam",
+    subtitle: "Garam, jadilah lautan!",
+  },
+  {
+    src: "/assets/folklore/timun-6.webp",
+    alt: "Buto Ijo tenggelam di lautan lumpur mendidih setelah terasi dilempar",
+    title: "Lumpur Terasi",
+    subtitle: "Pusaka terakhir melumpuhkan Buto Ijo",
+  },
+];
 
 export function WelcomeScreen({
   fontPreset,
@@ -153,50 +191,28 @@ export function WelcomeScreen({
             </p>
           </section>
 
-          <figure className={`${PANEL} sm:col-span-2 lg:row-start-1`}>
-            <img
-              src="/assets/folklore/timun-3.webp"
-              alt="Timun Mas berlari sambil menebar biji mentimun, Buto Ijo sibuk melahap mentimun di kebun"
-              width={960}
-              height={540}
-              className="aspect-video w-full object-cover"
-            />
-            <figcaption
-              className="border-t-[2.5px] border-[#171717] bg-[#FFFDF8] px-2.5 py-1.5 text-xs font-bold leading-snug text-[#171717] sm:absolute sm:right-2.5 sm:top-2.5 sm:max-w-[85%] sm:rounded-sm sm:border-[2.5px]"
-            >
-              Ibu memberi Timun Mas empat bekal.
-            </figcaption>
-          </figure>
-
-          <figure className={`${PANEL} lg:row-start-2`}>
-            <img
-              src="/assets/folklore/timun-4.webp"
-              alt="Timun Mas melempar jarum, Buto Ijo terjepit di hutan bambu berduri"
-              width={960}
-              height={540}
-              className="aspect-video w-full object-cover"
-            />
-            <figcaption
-              className={`${BUBBLE} bottom-2 left-2 rounded-2xl border-[3px] bg-white px-3 py-1.5`}
-            >
-              Hutan bambu, tahan dia!
-            </figcaption>
-          </figure>
-
-          <figure className={`${PANEL} lg:row-start-2`}>
-            <img
-              src="/assets/folklore/timun-5.webp"
-              alt="Timun Mas menebar garam di pantai, Buto Ijo tenggelam di lautan"
-              width={960}
-              height={540}
-              className="aspect-video w-full object-cover"
-            />
-            <figcaption
-              className={`${BUBBLE} bottom-2 right-2 rounded-2xl border-[3px] bg-white px-3 py-1.5`}
-            >
-              Garam, jadilah lautan!
-            </figcaption>
-          </figure>
+          <div
+            className={`${PANEL} flex flex-col sm:col-span-2 lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:row-start-1`}
+          >
+            <div className="relative h-[360px] w-full flex-1 sm:h-[420px] lg:min-h-[480px]">
+              <FlexCarousel
+                items={TIMUN_MAS_ITEMS}
+                preset="liquid"
+                cardHeight={0.56}
+                radius={8}
+                gap={16}
+                fit="landscape"
+                autoplay
+                interval={4.5}
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t-[2.5px] border-[#171717] bg-[#FFFDF8] px-3.5 py-2 text-xs text-[#5C574F]">
+              <span className="font-bold text-[#171717]">
+                Pratinjau Komik: Timun Mas
+              </span>
+              <span>Geser, gulir, atau klik panel untuk memperbesar</span>
+            </div>
+          </div>
         </div>
       </main>
 

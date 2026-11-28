@@ -4,8 +4,8 @@ import type {
   StudioDocument,
   StudioLayer,
   StudioPage,
-} from "../types/studio";
-import { buildPanelsForLayout } from "../lib/geometry";
+} from "../types/tipeStudio";
+import { buildPanelsForLayout } from "../lib/hitunganKanvas";
 
 export type NusantaraIsland =
   | "sumatera"

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bubbleTextPadX, shoutPolygonPoints } from "../src/lib/bubbleShape.ts";
+import { bubbleTextPadX, shoutPolygonPoints } from "../src/lib/bentukBalon.ts";
 
 // Text box as rendered in the canvas: full width minus horizontal padding,
 // centered vertically, tall enough for 2 lines of 13px text (all template shouts).

@@ -7,7 +7,7 @@ import {
   resolveCanvasFontFamily,
   waitForCanvasFonts,
   type FontPresetKey,
-} from "../src/lib/typography.ts";
+} from "../src/lib/pilihanFont.ts";
 
 test("all Google Font presets define valid display, subtitle, body, and mono stacks", () => {
   const keys = Object.keys(FONT_PRESETS) as FontPresetKey[];

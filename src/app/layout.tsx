@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import "./gayaGlobal.css";
 
 export const metadata: Metadata = {
   title: "LENTERA Studio: Editor komik cerita rakyat Nusantara",

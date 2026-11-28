@@ -1,5 +1,5 @@
-import type { BubbleStyle, TailDirection } from "../types/studio";
-import { shoutPolygonPoints } from "../lib/bubbleShape";
+import type { BubbleStyle, TailDirection } from "../types/tipeStudio";
+import { shoutPolygonPoints } from "../lib/bentukBalon";
 
 export function buildBubbleSvgMarkup(
   style: BubbleStyle,

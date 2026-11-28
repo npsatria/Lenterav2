@@ -7,8 +7,8 @@ import {
   getDocPages,
   PAGE_PRESETS,
   snapValue,
-} from "../src/lib/geometry.ts";
-import type { StudioDocument } from "../src/types/studio.ts";
+} from "../src/lib/hitunganKanvas.ts";
+import type { StudioDocument } from "../src/types/tipeStudio.ts";
 
 test("buildPanelsForLayout produces expected panel counts and stays within safe margin", () => {
   const cases = [

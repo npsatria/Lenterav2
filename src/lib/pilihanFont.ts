@@ -1,4 +1,4 @@
-import type { TextFontFamily } from "../types/studio";
+import type { TextFontFamily } from "../types/tipeStudio";
 
 export type FontPresetKey =
   | "editorial-nusantara"

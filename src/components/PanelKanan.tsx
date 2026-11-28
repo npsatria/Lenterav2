@@ -14,14 +14,14 @@ import {
   Trash2,
   Unlock,
 } from "lucide-react";
-import { computeStudioMetrics, evaluateLenteraMissions } from "../lib/geometry";
+import { computeStudioMetrics, evaluateLenteraMissions } from "../lib/hitunganKanvas";
 import type {
   BubbleStyle,
   StudioDocument,
   StudioLayer,
   TailDirection,
   TextFontFamily,
-} from "../types/studio";
+} from "../types/tipeStudio";
 
 interface RightInspectorProps {
   doc: StudioDocument;

@@ -7,7 +7,7 @@ import type {
   StudioDocument,
   StudioMetrics,
   StudioPage,
-} from "../types/studio";
+} from "../types/tipeStudio";
 
 export const PAGE_PRESETS: Record<PagePresetId, PagePreset> = {
   "a4-portrait": {

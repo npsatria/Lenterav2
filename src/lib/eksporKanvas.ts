@@ -1,10 +1,10 @@
 import { jsPDF } from "jspdf";
-import { getStickerDef, stickerToDataUri } from "../data/stickers";
-import { getDocPages, PAGE_PRESETS } from "./geometry";
-import { resolveCanvasFontFamily, waitForCanvasFonts } from "./typography";
-import { buildBubbleSvgMarkup } from "../components/SpeechBubbleSvg";
-import { bubbleTextPadX } from "./bubbleShape";
-import type { StudioDocument, StudioLayer, StudioPage } from "../types/studio";
+import { getStickerDef, stickerToDataUri } from "../data/stiker";
+import { getDocPages, PAGE_PRESETS } from "./hitunganKanvas";
+import { resolveCanvasFontFamily, waitForCanvasFonts } from "./pilihanFont";
+import { buildBubbleSvgMarkup } from "../components/BalonDialogSvg";
+import { bubbleTextPadX } from "./bentukBalon";
+import type { StudioDocument, StudioLayer, StudioPage } from "../types/tipeStudio";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

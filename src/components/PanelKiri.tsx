@@ -10,16 +10,16 @@ import {
   Type,
   Upload,
 } from "lucide-react";
-import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/folklore";
-import { STICKER_CATALOG } from "../data/stickers";
-import { PAGE_PRESETS, PANEL_LAYOUT_META } from "../lib/geometry";
+import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
+import { STICKER_CATALOG } from "../data/stiker";
+import { PAGE_PRESETS, PANEL_LAYOUT_META } from "../lib/hitunganKanvas";
 import type {
   BubbleStyle,
   NewStudioLayer,
   PagePresetId,
   PanelLayoutId,
   StudioDocument,
-} from "../types/studio";
+} from "../types/tipeStudio";
 
 type LeftTab = "cerita" | "panel" | "aset" | "teks";
 

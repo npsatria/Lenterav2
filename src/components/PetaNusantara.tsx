@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import type { FolkloreStory, NusantaraIsland } from "../data/folklore";
+import type { FolkloreStory, NusantaraIsland } from "../data/ceritaRakyat";
 import {
   NUSANTARA_MAP_SIZE,
   NUSANTARA_REGIONS,
   STORY_PINS,
-} from "../data/nusantaraMap";
+} from "../data/dataPetaNusantara";
 
 type ViewBox = [number, number, number, number];
 

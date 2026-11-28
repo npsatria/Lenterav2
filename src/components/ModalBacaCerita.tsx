@@ -10,10 +10,10 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { FOLKLORE_STORIES } from "../data/folklore";
-import { renderPageToCanvas } from "../lib/exportCanvas";
-import { evaluateLenteraMissions, getDocPages } from "../lib/geometry";
-import type { BubbleLayer, StudioDocument, StudioPage } from "../types/studio";
+import { FOLKLORE_STORIES } from "../data/ceritaRakyat";
+import { renderPageToCanvas } from "../lib/eksporKanvas";
+import { evaluateLenteraMissions, getDocPages } from "../lib/hitunganKanvas";
+import type { BubbleLayer, StudioDocument, StudioPage } from "../types/tipeStudio";
 
 interface StoryReaderModalProps {
   open: boolean;

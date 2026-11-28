@@ -15,7 +15,7 @@ import {
   shouldAutoShowStudioGuide,
   type OnboardingEnv,
   type StorageLike,
-} from "../src/lib/onboarding.ts";
+} from "../src/lib/alurAwal.ts";
 
 function createMockStorage(initial: Record<string, string> = {}): StorageLike & {
   data: Map<string, string>;

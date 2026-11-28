@@ -6,11 +6,11 @@ import {
   FOLKLORE_STORIES,
   type FolkloreStory,
   type NusantaraIsland,
-} from "../data/folklore";
-import type { CustomStoryInput } from "../lib/studioReducer";
-import { PANEL_LAYOUT_META } from "../lib/geometry";
-import type { ImageLayer } from "../types/studio";
-import { NusantaraMap, REGION_LABELS } from "./NusantaraMap";
+} from "../data/ceritaRakyat";
+import type { CustomStoryInput } from "../lib/pengelolaState";
+import { PANEL_LAYOUT_META } from "../lib/hitunganKanvas";
+import type { ImageLayer } from "../types/tipeStudio";
+import { NusantaraMap, REGION_LABELS } from "./PetaNusantara";
 
 interface NusantaraAtlasModalProps {
   open: boolean;

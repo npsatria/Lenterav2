@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { getStickerDef } from "../data/stickers";
-import { clamp, snapValue } from "../lib/geometry";
-import type { StudioDocument, StudioLayer } from "../types/studio";
-import { SpeechBubbleSvg } from "./SpeechBubbleSvg";
-import { bubbleTextPadX } from "../lib/bubbleShape";
+import { getStickerDef } from "../data/stiker";
+import { clamp, snapValue } from "../lib/hitunganKanvas";
+import type { StudioDocument, StudioLayer } from "../types/tipeStudio";
+import { SpeechBubbleSvg } from "./BalonDialogSvg";
+import { bubbleTextPadX } from "../lib/bentukBalon";
 
 interface CanvasStageProps {
   doc: StudioDocument;

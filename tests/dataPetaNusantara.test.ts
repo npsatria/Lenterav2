@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { NUSANTARA_REGIONS, STORY_PINS } from "../src/data/nusantaraMap.ts";
+import { NUSANTARA_REGIONS, STORY_PINS } from "../src/data/dataPetaNusantara.ts";
 
-// island per story, copied from FOLKLORE_STORIES in src/data/folklore.ts
+// island per story, copied from FOLKLORE_STORIES in src/data/ceritaRakyat.ts
 const STORY_ISLAND: Record<string, keyof typeof NUSANTARA_REGIONS> = {
   "biwar-naga": "maluku-papua",
   "pesut-mahakam": "kalimantan",

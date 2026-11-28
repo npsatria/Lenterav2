@@ -1,4 +1,4 @@
-import type { BubbleStyle } from "../types/studio";
+import type { BubbleStyle } from "../types/tipeStudio";
 
 // Spike depth of the shout burst, in px. Text padding must clear it.
 const SHOUT_SPIKE = 12;

@@ -24,23 +24,23 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { exportDocumentAsPdf, exportDocumentAsPng } from "../lib/exportCanvas";
-import { evaluateLenteraMissions, getDocPages } from "../lib/geometry";
+import { exportDocumentAsPdf, exportDocumentAsPng } from "../lib/eksporKanvas";
+import { evaluateLenteraMissions, getDocPages } from "../lib/hitunganKanvas";
 import {
   createInitialDocument,
   createInitialHistory,
   normalizeDocument,
   studioReducer,
-} from "../lib/studioReducer";
-import type { BubbleStyle, StudioDocument } from "../types/studio";
-import { CanvasStage } from "./CanvasStage";
-import { LeftSidebar } from "./LeftSidebar";
-import { LenteraLogo } from "./LenteraLogo";
-import { NusantaraAtlasModal } from "./NusantaraAtlasModal";
-import { RightInspector } from "./RightInspector";
-import { RplShowcaseModal } from "./RplShowcaseModal";
-import { StoryReaderModal } from "./StoryReaderModal";
-import { StudioGuideAssistant, type GuideTab } from "./StudioGuideAssistant";
+} from "../lib/pengelolaState";
+import type { BubbleStyle, StudioDocument } from "../types/tipeStudio";
+import { CanvasStage } from "./KanvasEditor";
+import { LeftSidebar } from "./PanelKiri";
+import { LenteraLogo } from "./LogoLentera";
+import { NusantaraAtlasModal } from "./ModalAtlasNusantara";
+import { RightInspector } from "./PanelKanan";
+import { RplShowcaseModal } from "./ModalCatatanTeknis";
+import { StoryReaderModal } from "./ModalBacaCerita";
+import { StudioGuideAssistant, type GuideTab } from "./PanduanStudio";
 import {
   cleanupStaleOnboardingState,
   persistConsentStatus,
@@ -49,15 +49,15 @@ import {
   recordGuideSkip,
   resetStudioGuide,
   shouldAutoShowStudioGuide,
-} from "../lib/onboarding";
+} from "../lib/alurAwal";
 import {
   applyFontPreset,
   DEFAULT_FONT_PRESET,
   FONT_PRESETS,
   normalizeFontPresetKey,
   type FontPresetKey,
-} from "../lib/typography";
-import { WelcomeScreen } from "./WelcomeScreen";
+} from "../lib/pilihanFont";
+import { WelcomeScreen } from "./LayarAwal";
 
 const STORAGE_KEY = "lentera-studio-doc-v1";
 const FONT_KEY = "lentera-studio-font";

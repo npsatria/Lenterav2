@@ -2,8 +2,8 @@
 
 import React, { useEffect, useRef } from "react";
 import { Code2, Cpu, Layers, Ruler, X } from "lucide-react";
-import { computeStudioMetrics, getDocPages } from "../lib/geometry";
-import type { StudioDocument } from "../types/studio";
+import { computeStudioMetrics, getDocPages } from "../lib/hitunganKanvas";
+import type { StudioDocument } from "../types/tipeStudio";
 
 interface RplShowcaseModalProps {
   open: boolean;

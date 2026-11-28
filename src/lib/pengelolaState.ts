@@ -1,5 +1,5 @@
-import { buildCustomStoryDoc, FOLKLORE_STORIES } from "../data/folklore";
-import { buildPanelsForLayout, clamp, getDocPages, PAGE_PRESETS } from "./geometry";
+import { buildCustomStoryDoc, FOLKLORE_STORIES } from "../data/ceritaRakyat";
+import { buildPanelsForLayout, clamp, getDocPages, PAGE_PRESETS } from "./hitunganKanvas";
 import type {
   NewStudioLayer,
   PagePresetId,
@@ -7,7 +7,7 @@ import type {
   StudioDocument,
   StudioLayer,
   StudioPage,
-} from "../types/studio";
+} from "../types/tipeStudio";
 
 export interface HistoryState {
   past: StudioDocument[];
