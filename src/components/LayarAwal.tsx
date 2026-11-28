@@ -13,6 +13,7 @@ import {
   Sparkles,
   Volume2,
 } from "lucide-react";
+import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import FlexCarousel, { type FlexCarouselItem } from "./FlexCarousel";
 
@@ -37,6 +38,14 @@ const NAV_ITEMS = [
 ] as const;
 
 type NavSectionId = (typeof NAV_ITEMS)[number]["id"];
+
+const TEMPLATE_FILTERS = [
+  { id: "all", label: "Semua" },
+  { id: "langka", label: "Kisah Langka" },
+  { id: "klasik", label: "Cerita Klasik" },
+] as const;
+
+type TemplateFilterId = (typeof TEMPLATE_FILTERS)[number]["id"];
 
 const TIMUN_MAS_ITEMS: FlexCarouselItem[] = [
   {
@@ -117,6 +126,413 @@ const FAQ_ITEMS = [
   },
 ];
 
+/* --------------------------------------------------------------------------
+ * React Bits (reactbits.dev) — Komponen Zero-Dependency bergaya Pryzm Dark
+ * -------------------------------------------------------------------------- */
+
+function BlurText({
+  text,
+  className = "",
+  delayStepMs = 55,
+}: {
+  text: string;
+  className?: string;
+  delayStepMs?: number;
+}) {
+  const words = useMemo(() => text.split(" "), [text]);
+
+  return (
+    <span className={className}>
+      {words.map((word, index) => (
+        <React.Fragment key={`${word}-${index}`}>
+          <span
+            style={{ animationDelay: `${index * delayStepMs}ms` }}
+            className="rb-blur-word inline-block will-change-[filter,transform,opacity]"
+          >
+            {word}
+          </span>
+          {index < words.length - 1 ? " " : ""}
+        </React.Fragment>
+      ))}
+    </span>
+  );
+}
+
+function ShinyText({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
+  return <span className={`rb-shiny-text ${className}`}>{text}</span>;
+}
+
+function Magnet({
+  children,
+  strength = 0.22,
+  maxOffset = 5,
+  className = "",
+}: {
+  children: React.ReactNode;
+  strength?: number;
+  maxOffset?: number;
+  className?: string;
+}) {
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+    setOffset({
+      x: Math.max(-maxOffset, Math.min(maxOffset, dx)),
+      y: Math.max(-maxOffset, Math.min(maxOffset, dy)),
+    });
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setOffset({ x: 0, y: 0 })}
+      style={{
+        transform: `translate3d(${offset.x.toFixed(2)}px, ${offset.y.toFixed(2)}px, 0)`,
+      }}
+      className={`inline-block transition-transform duration-300 ease-out will-change-transform ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function SpotlightCard({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [spot, setSpot] = useState({ x: 0, y: 0, opacity: 0 });
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    setSpot({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      opacity: 1,
+    });
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setSpot((prev) => ({ ...prev, opacity: 0 }))}
+      className={`relative overflow-hidden ${className}`}
+    >
+      <div
+        aria-hidden="true"
+        style={{
+          opacity: spot.opacity,
+          background: `radial-gradient(320px circle at ${spot.x}px ${spot.y}px, rgba(255, 255, 255, 0.07), transparent 65%)`,
+        }}
+        className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
+      />
+      {children}
+    </div>
+  );
+}
+
+function AnimatedContent({
+  children,
+  delayMs = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delayMs?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delayMs}ms` }}
+      className={`transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
+        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function StarBorder({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative inline-flex overflow-hidden rounded-lg p-[1px] ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className="rb-star-ring pointer-events-none absolute inset-[-100%] opacity-60"
+      />
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+}
+
+function LightRays({ className = "" }: { className?: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let renderer: Renderer | null = null;
+    let rafId: number | null = null;
+    let isVisible = true;
+    let resizeObserver: ResizeObserver | null = null;
+    let intersectionObserver: IntersectionObserver | null = null;
+
+    const targetMouse = { x: 0.5, y: 0.5 };
+    const smoothMouse = { x: 0.5, y: 0.5 };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      targetMouse.x = Math.max(0, Math.min(1, e.clientX / window.innerWidth));
+      targetMouse.y = Math.max(0, Math.min(1, e.clientY / window.innerHeight));
+    };
+
+    try {
+      renderer = new Renderer({
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        alpha: true,
+        antialias: false,
+        powerPreference: "low-power",
+      });
+
+      const gl = renderer.gl;
+      const canvas = gl.canvas as HTMLCanvasElement;
+      canvas.style.display = "block";
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+      container.style.background = "none";
+      container.appendChild(canvas);
+
+      const geometry = new Triangle(gl);
+      const uniforms = {
+        uTime: { value: 0 },
+        uResolution: { value: [1, 1] as [number, number] },
+        uMouse: { value: [0.5, 0.5] as [number, number] },
+      };
+
+      const vertex = `
+        attribute vec2 uv;
+        attribute vec2 position;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position, 0.0, 1.0);
+        }
+      `;
+
+      const fragment = `
+        precision highp float;
+
+        uniform float uTime;
+        uniform vec2 uResolution;
+        uniform vec2 uMouse;
+        varying vec2 vUv;
+
+        float rayStrength(
+          vec2 raySource,
+          vec2 rayDir,
+          vec2 coord,
+          float seedA,
+          float seedB,
+          float speed
+        ) {
+          vec2 toCoord = coord - raySource;
+          float dist = length(toCoord);
+          if (dist < 0.0001) return 0.0;
+          vec2 dir = toCoord / dist;
+          float cosAngle = dot(dir, rayDir);
+          float base = pow(max(cosAngle, 0.0), 4.2);
+          float waveA = 0.5 + 0.5 * sin(cosAngle * seedA + uTime * speed);
+          float waveB = 0.5 + 0.5 * cos(-cosAngle * seedB + uTime * speed * 0.72);
+          float pulse = clamp(0.42 + 0.58 * (waveA * 0.6 + waveB * 0.4), 0.0, 1.0);
+          float falloff = smoothstep(1.38, 0.06, dist);
+          return base * pulse * falloff;
+        }
+
+        void main() {
+          float aspect = uResolution.x / max(uResolution.y, 1.0);
+          vec2 uv = vUv;
+          vec2 coord = vec2((uv.x - 0.5) * aspect, uv.y);
+
+          vec2 origin = vec2((uMouse.x - 0.5) * 0.14 * aspect, 1.08);
+          vec2 aim = vec2((uMouse.x - 0.5) * 0.24 * aspect, -0.35);
+          vec2 rayDir = normalize(aim - origin);
+
+          float r1 = rayStrength(origin, rayDir, coord, 22.0, 14.0, 0.9);
+          float r2 = rayStrength(
+            origin,
+            normalize(rayDir + vec2(0.11, 0.0)),
+            coord,
+            17.0,
+            26.0,
+            1.15
+          );
+          float r3 = rayStrength(
+            origin,
+            normalize(rayDir - vec2(0.11, 0.0)),
+            coord,
+            29.0,
+            19.0,
+            0.75
+          );
+
+          float intensity = clamp(r1 * 0.52 + r2 * 0.28 + r3 * 0.28, 0.0, 1.0);
+          float verticalFade = smoothstep(0.06, 0.96, uv.y);
+          float alpha = clamp(intensity * verticalFade * 0.24, 0.0, 0.24);
+          vec3 color = vec3(0.95, 0.96, 1.0);
+          gl_FragColor = vec4(color, alpha);
+        }
+      `;
+
+      const program = new Program(gl, {
+        vertex,
+        fragment,
+        uniforms,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      });
+
+      const mesh = new Mesh(gl, { geometry, program });
+
+      const updateSize = () => {
+        if (!renderer) return;
+        const width = Math.max(1, container.clientWidth);
+        const height = Math.max(1, container.clientHeight);
+        renderer.setSize(width, height);
+        uniforms.uResolution.value[0] = width * renderer.dpr;
+        uniforms.uResolution.value[1] = height * renderer.dpr;
+      };
+
+      updateSize();
+
+      const renderFrame = (timeMs: number) => {
+        if (!renderer) return;
+        smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.07;
+        smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.07;
+        uniforms.uTime.value = prefersReducedMotion ? 0 : timeMs * 0.001;
+        uniforms.uMouse.value[0] = smoothMouse.x;
+        uniforms.uMouse.value[1] = smoothMouse.y;
+        renderer.render({ scene: mesh });
+      };
+
+      if (prefersReducedMotion) {
+        renderFrame(0);
+      } else {
+        window.addEventListener("pointermove", handlePointerMove, {
+          passive: true,
+        });
+
+        const loop = (timeMs: number) => {
+          if (!isVisible) {
+            rafId = null;
+            return;
+          }
+          renderFrame(timeMs);
+          rafId = requestAnimationFrame(loop);
+        };
+
+        intersectionObserver = new IntersectionObserver(
+          ([entry]) => {
+            isVisible = Boolean(entry?.isIntersecting);
+            if (isVisible && rafId === null) {
+              rafId = requestAnimationFrame(loop);
+            } else if (!isVisible && rafId !== null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          },
+          { threshold: 0.02 }
+        );
+        intersectionObserver.observe(container);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(updateSize);
+        resizeObserver.observe(container);
+      }
+      window.addEventListener("resize", updateSize);
+
+      return () => {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        resizeObserver?.disconnect();
+        intersectionObserver?.disconnect();
+        window.removeEventListener("resize", updateSize);
+        window.removeEventListener("pointermove", handlePointerMove);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        if (canvas.parentNode === container) {
+          container.removeChild(canvas);
+        }
+      };
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      style={{
+        background:
+          "radial-gradient(60% 45% at 50% 24%, rgba(255, 255, 255, 0.065), transparent 72%)",
+      }}
+      className={className}
+    />
+  );
+}
+
 function StoryCardImage({ src, alt }: { src: string; alt: string }) {
   const [retryCount, setRetryCount] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -143,21 +559,35 @@ function StoryCardImage({ src, alt }: { src: string; alt: string }) {
   }
 
   return (
-    <img
-      key={effectiveSrc}
-      src={effectiveSrc}
-      alt={alt}
-      loading="eager"
-      decoding="async"
-      onError={() => {
-        if (retryCount < 1) {
-          setRetryCount((c) => c + 1);
-        } else {
-          setFailed(true);
-        }
-      }}
-      className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-    />
+    <>
+      <img
+        src={effectiveSrc}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-xl brightness-75"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-black/25"
+      />
+      <img
+        key={effectiveSrc}
+        src={effectiveSrc}
+        alt={alt}
+        loading="eager"
+        decoding="async"
+        onError={() => {
+          if (retryCount < 1) {
+            setRetryCount((c) => c + 1);
+          } else {
+            setFailed(true);
+          }
+        }}
+        className="relative z-10 h-full w-full object-contain p-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+      />
+    </>
   );
 }
 
@@ -179,12 +609,25 @@ export function WelcomeScreen({
   const resumeDialogRef = useRef<HTMLDialogElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Partial<Record<NavSectionId, HTMLAnchorElement | null>>>({});
+  const filterNavRef = useRef<HTMLDivElement>(null);
+  const filterBtnRefs = useRef<
+    Partial<Record<TemplateFilterId, HTMLButtonElement | null>>
+  >({});
   const scrollAnimRef = useRef<number | null>(null);
 
   const [dismissedDraftModal, setDismissedDraftModal] = useState(false);
-  const [templateFilter, setTemplateFilter] = useState<
-    "all" | "langka" | "klasik"
-  >("all");
+  const [templateFilter, setTemplateFilter] = useState<TemplateFilterId>("all");
+  const [hoveredFilter, setHoveredFilter] = useState<TemplateFilterId | null>(null);
+  const [activeFilterPill, setActiveFilterPill] = useState<{
+    left: number;
+    width: number;
+    ready: boolean;
+  }>({ left: 0, width: 0, ready: false });
+  const [hoverFilterPill, setHoverFilterPill] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  }>({ left: 0, width: 0, visible: false });
   const [activeSection, setActiveSection] = useState<NavSectionId | null>(null);
   const [hoveredSection, setHoveredSection] = useState<NavSectionId | null>(null);
   const [pillStyle, setPillStyle] = useState<{
@@ -207,7 +650,7 @@ export function WelcomeScreen({
     }
   }, [showDraftDialog]);
 
-  // Pantau seksi aktif saat scroll agar indikator pill navbar ikut berpindah halus
+  // Pantau seksi aktif saat scroll agar indikator PillNav ikut berpindah halus
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) =>
       document.getElementById(item.id)
@@ -278,6 +721,67 @@ export function WelcomeScreen({
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [activeSection, hoveredSection, syncPillPosition]);
+
+  const syncFilterPills = useCallback(
+    (activeId: TemplateFilterId, hoverId: TemplateFilterId | null) => {
+      const container = filterNavRef.current;
+      if (!container) return;
+      const containerRect = container.getBoundingClientRect();
+
+      const activeBtn = filterBtnRefs.current[activeId];
+      if (activeBtn) {
+        const btnRect = activeBtn.getBoundingClientRect();
+        setActiveFilterPill({
+          left: btnRect.left - containerRect.left,
+          width: btnRect.width,
+          ready: true,
+        });
+      }
+
+      if (hoverId && hoverId !== activeId) {
+        const hoverBtn = filterBtnRefs.current[hoverId];
+        if (hoverBtn) {
+          const hoverRect = hoverBtn.getBoundingClientRect();
+          setHoverFilterPill({
+            left: hoverRect.left - containerRect.left,
+            width: hoverRect.width,
+            visible: true,
+          });
+          return;
+        }
+      }
+      setHoverFilterPill((prev) =>
+        prev.visible ? { ...prev, visible: false } : prev
+      );
+    },
+    []
+  );
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() =>
+      syncFilterPills(templateFilter, hoveredFilter)
+    );
+    return () => cancelAnimationFrame(raf);
+  }, [templateFilter, hoveredFilter, syncFilterPills]);
+
+  useEffect(() => {
+    const onResize = () => syncFilterPills(templateFilter, hoveredFilter);
+    window.addEventListener("resize", onResize);
+
+    let cancelled = false;
+    if (typeof document !== "undefined" && "fonts" in document) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) {
+          syncFilterPills(templateFilter, hoveredFilter);
+        }
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", onResize);
+    };
+  }, [templateFilter, hoveredFilter, syncFilterPills]);
 
   useEffect(() => {
     return () => {
@@ -355,7 +859,72 @@ export function WelcomeScreen({
 
   return (
     <div className="flex min-h-screen flex-col bg-black text-[#FAFAFA]">
-      {/* Header Kaca Redup dengan Sliding Pill Nav Halus */}
+      <style>{`
+        @keyframes rb-blur-in {
+          0% {
+            opacity: 0;
+            filter: blur(8px);
+            transform: translateY(8px);
+          }
+          100% {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+          }
+        }
+        .rb-blur-word {
+          animation: rb-blur-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes rb-shiny {
+          0% { background-position: 120% 0; }
+          100% { background-position: -120% 0; }
+        }
+        .rb-shiny-text {
+          color: rgba(255, 255, 255, 0.7);
+          background-image: linear-gradient(
+            110deg,
+            rgba(255, 255, 255, 0.58) 38%,
+            rgba(255, 255, 255, 0.98) 50%,
+            rgba(255, 255, 255, 0.58) 62%
+          );
+          background-size: 220% 100%;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: rb-shiny 4.5s linear infinite;
+        }
+        @keyframes rb-star-sweep {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        .rb-star-ring {
+          background: conic-gradient(
+            from 0deg,
+            transparent 0deg,
+            rgba(255, 255, 255, 0.55) 45deg,
+            transparent 95deg,
+            transparent 360deg
+          );
+          animation: rb-star-sweep 5s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .rb-blur-word {
+            animation: none;
+            opacity: 1;
+            filter: none;
+            transform: none;
+          }
+          .rb-shiny-text {
+            animation: none;
+            -webkit-text-fill-color: rgba(255, 255, 255, 0.72);
+          }
+          .rb-star-ring {
+            animation: none;
+          }
+        }
+      `}</style>
+
+      {/* Header Kaca Redup dengan PillNav Halus */}
       <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.07] bg-gradient-to-b from-black/85 via-black/55 to-black/25 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-6">
@@ -432,10 +1001,13 @@ export function WelcomeScreen({
       </header>
 
       <main className="flex-1">
-        {/* Section 1 — Welcome Screen Full-Bleed 100svh (60-30-10 & Visual Scanning Funnel) */}
+        {/* Section 1 — Welcome Screen Full-Bleed 100svh (LightRays WebGL + 60-30-10 + React Bits) */}
         <section className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-black pt-16">
+          {/* LightRays WebGL monokrom halus di ruang hitam 60% */}
+          <LightRays className="pointer-events-none absolute inset-0 z-0" />
+
           {/* 60% Dominan: Stage Karya Komik Melayang Langsung di Ruang Hitam */}
-          <div className="relative h-[44svh] min-h-[300px] w-full flex-1 sm:h-[54svh] lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-[210px] lg:h-auto">
+          <div className="relative z-10 h-[44svh] min-h-[300px] w-full flex-1 sm:h-[54svh] lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-[210px] lg:h-auto">
             <FlexCarousel
               items={TIMUN_MAS_ITEMS}
               preset="liquid"
@@ -457,7 +1029,7 @@ export function WelcomeScreen({
             />
           </div>
 
-          {/* 30% Scrim + 10% Fokus Puncak (H1 #FAFAFA + 1 CTA Solid #E5E5E5) */}
+          {/* 30% Scrim + 10% Fokus Puncak */}
           <div className="relative z-20 w-full bg-gradient-to-t from-black via-black/95 to-transparent pt-8 pb-10 sm:pt-12 sm:pb-14">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
               <div className="mb-4 flex items-center justify-between gap-3 text-[11px] text-white/45">
@@ -470,25 +1042,25 @@ export function WelcomeScreen({
               </div>
 
               <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
-                {/* Fokus #1: Announcement Pill Tenang + H1 48px */}
+                {/* Fokus #1: ShinyText Pill + BlurText H1 48px */}
                 <div className="space-y-4">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/11 bg-[#141414]/80 px-3 py-1 text-xs font-medium text-white/65 backdrop-blur-sm">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/11 bg-[#141414]/80 px-3 py-1 text-xs font-medium backdrop-blur-sm">
                     <Sparkles
                       className="h-3.5 w-3.5 text-white/60"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
-                    <span>
-                      {FOLKLORE_STORIES.length} cerita rakyat · 8 kisah langka Nusantara
-                    </span>
+                    <ShinyText
+                      text={`${FOLKLORE_STORIES.length} cerita rakyat · 8 kisah langka Nusantara`}
+                    />
                   </div>
 
                   <h1 className="font-heading max-w-[16ch] text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.02em] text-[#FAFAFA] sm:text-[3rem]">
-                    Tulis ulang cerita rakyat jadi komik.
+                    <BlurText text="Tulis ulang cerita rakyat jadi komik." />
                   </h1>
                 </div>
 
-                {/* Fokus #2: Subjudul 2-Baris + 1 CTA Primer (#E5E5E5) + 1 CTA Sekunder Kaca */}
+                {/* Fokus #2: Subjudul 2-Baris + Magnet Primary CTA (#E5E5E5) + Secondary Glass CTA */}
                 <div className="space-y-4">
                   <p className="max-w-[36ch] text-sm leading-relaxed font-normal text-white/60">
                     Susun panel, dialog, dan fakta numerasi Nusantara, lalu unduh
@@ -496,15 +1068,17 @@ export function WelcomeScreen({
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                      type="button"
-                      onClick={onOpenAtlas}
-                      className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-[13px] font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
-                    >
-                      <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Buka atlas cerita</span>
-                      <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </button>
+                    <Magnet>
+                      <button
+                        type="button"
+                        onClick={onOpenAtlas}
+                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-[13px] font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                      >
+                        <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Buka atlas cerita</span>
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </Magnet>
 
                     <button
                       type="button"
@@ -539,12 +1113,12 @@ export function WelcomeScreen({
           </div>
         </section>
 
-        {/* Section 2 — Studio Preview Frame */}
+        {/* Section 2 — Studio Preview Frame (AnimatedContent + SpotlightCard) */}
         <section
           id="pratinjau"
           className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
-          <div className="mx-auto max-w-6xl space-y-8">
+          <AnimatedContent className="mx-auto max-w-6xl space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-2">
                 <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
@@ -584,7 +1158,7 @@ export function WelcomeScreen({
                 {WORKFLOW_STEPS.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.step} className="space-y-3 p-6">
+                    <SpotlightCard key={item.step} className="space-y-3 p-6">
                       <div className="flex items-center justify-between">
                         <span className="font-ui-mono rounded-md bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-white/70">
                           {item.step}
@@ -601,20 +1175,20 @@ export function WelcomeScreen({
                       <p className="text-sm leading-relaxed text-white/60">
                         {item.desc}
                       </p>
-                    </div>
+                    </SpotlightCard>
                   );
                 })}
               </div>
             </div>
-          </div>
+          </AnimatedContent>
         </section>
 
-        {/* Section 3 — Galeri Template Cerita (Pustaka Cerita) */}
+        {/* Section 3 — Galeri Template Cerita (AnimatedContent + SpotlightCard) */}
         <section
           id="template-cerita"
           className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
-          <div className="mx-auto max-w-6xl space-y-8">
+          <AnimatedContent className="mx-auto max-w-6xl space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-2">
                 <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
@@ -626,32 +1200,55 @@ export function WelcomeScreen({
               </div>
 
               <div
+                ref={filterNavRef}
                 role="tablist"
                 aria-label="Filter template cerita"
-                className="inline-flex rounded-full border border-white/11 bg-[#171717] p-1"
+                onMouseLeave={() => setHoveredFilter(null)}
+                className="relative inline-flex rounded-full border border-white/11 bg-[#171717] p-1"
               >
-                {(
-                  [
-                    ["all", "Semua"],
-                    ["langka", "Kisah Langka"],
-                    ["klasik", "Cerita Klasik"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={templateFilter === key}
-                    onClick={() => setTemplateFilter(key)}
-                    className={`min-h-[34px] cursor-pointer rounded-full px-4 text-xs font-medium transition-colors ${
-                      templateFilter === key
-                        ? "bg-[#E5E5E5] font-semibold text-[#171717]"
-                        : "text-white/60 hover:text-[#FAFAFA]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    transform: `translateX(${hoverFilterPill.left}px)`,
+                    width: `${hoverFilterPill.width}px`,
+                    opacity: hoverFilterPill.visible ? 1 : 0,
+                  }}
+                  className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/[0.08] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    transform: `translateX(${activeFilterPill.left}px)`,
+                    width: `${activeFilterPill.width}px`,
+                    opacity: activeFilterPill.ready ? 1 : 0,
+                  }}
+                  className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[#E5E5E5] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                />
+                {TEMPLATE_FILTERS.map((item) => {
+                  const isActive = templateFilter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      ref={(el) => {
+                        filterBtnRefs.current[item.id] = el;
+                      }}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onMouseEnter={() => setHoveredFilter(item.id)}
+                      onFocus={() => setHoveredFilter(item.id)}
+                      onBlur={() => setHoveredFilter(null)}
+                      onClick={() => setTemplateFilter(item.id)}
+                      className={`relative z-10 min-h-[34px] cursor-pointer rounded-full px-4 text-xs transition-colors duration-200 ${
+                        isActive
+                          ? "font-semibold text-[#171717]"
+                          : "font-medium text-white/60 hover:text-[#FAFAFA]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -661,53 +1258,55 @@ export function WelcomeScreen({
                   (img) => img.storyId === story.id
                 );
                 return (
-                  <article
+                  <SpotlightCard
                     key={`${templateFilter}-${story.id}`}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-white/11 bg-[#141414] transition-colors hover:border-white/25"
+                    className="group flex flex-col rounded-2xl border border-white/11 bg-[#141414] transition-colors hover:border-white/25"
                   >
-                    <div className="relative h-44 w-full overflow-hidden border-b border-white/11 bg-[#171717]">
-                      {thumb ? (
-                        <StoryCardImage src={thumb.src} alt={thumb.label} />
-                      ) : (
-                        <div className="flex h-full items-center justify-center gap-2 px-4 text-center text-xs text-white/60">
-                          <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Siap disusun di kanvas</span>
-                        </div>
-                      )}
-                      <span
-                        className={`font-ui-mono absolute top-3 right-3 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
-                          story.rarity === "langka"
-                            ? "bg-[#FCBB00] text-[#171717]"
-                            : "bg-black/75 text-[#FAFAFA] backdrop-blur-xs"
-                        }`}
-                      >
-                        {story.rarity === "langka" ? "Langka" : "Klasik"}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                      <div className="space-y-1.5">
-                        <p className="text-xs font-medium text-white/55">
-                          {story.region}
-                        </p>
-                        <h3 className="font-heading text-lg font-semibold text-[#FAFAFA]">
-                          {story.title}
-                        </h3>
-                        <p className="line-clamp-2 text-xs leading-relaxed text-white/60">
-                          {story.summary}
-                        </p>
+                    <article className="flex flex-1 flex-col">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/11 bg-[#0D0D0D]">
+                        {thumb ? (
+                          <StoryCardImage src={thumb.src} alt={thumb.label} />
+                        ) : (
+                          <div className="flex h-full items-center justify-center gap-2 px-4 text-center text-xs text-white/60">
+                            <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Siap disusun di kanvas</span>
+                          </div>
+                        )}
+                        <span
+                          className={`font-ui-mono absolute top-3 right-3 z-20 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                            story.rarity === "langka"
+                              ? "bg-[#FCBB00] text-[#171717]"
+                              : "bg-black/75 text-[#FAFAFA] backdrop-blur-xs"
+                          }`}
+                        >
+                          {story.rarity === "langka" ? "Langka" : "Klasik"}
+                        </span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleUseTemplate(story.id)}
-                        className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#E5E5E5] hover:font-semibold hover:text-[#171717]"
-                      >
-                        <span>Pakai template</span>
-                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
+                      <div className="relative z-20 flex flex-1 flex-col justify-between gap-4 p-5">
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-medium text-white/55">
+                            {story.region}
+                          </p>
+                          <h3 className="font-heading text-lg font-semibold text-[#FAFAFA]">
+                            {story.title}
+                          </h3>
+                          <p className="line-clamp-2 text-xs leading-relaxed text-white/60">
+                            {story.summary}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleUseTemplate(story.id)}
+                          className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#E5E5E5] hover:font-semibold hover:text-[#171717]"
+                        >
+                          <span>Pakai template</span>
+                          <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </article>
+                  </SpotlightCard>
                 );
               })}
             </div>
@@ -724,15 +1323,15 @@ export function WelcomeScreen({
                 </span>
               </button>
             </div>
-          </div>
+          </AnimatedContent>
         </section>
 
-        {/* Section 4 — FAQ 2 Kolom Sticky & Pre-Footer CTA */}
+        {/* Section 4 — FAQ 2 Kolom Sticky & Pre-Footer CTA (AnimatedContent + StarBorder) */}
         <section
           id="tanya-jawab"
           className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+          <AnimatedContent className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
               <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
                 Tanya Jawab
@@ -757,12 +1356,12 @@ export function WelcomeScreen({
                 </div>
               ))}
             </dl>
-          </div>
+          </AnimatedContent>
         </section>
 
         {/* Pre-Footer CTA */}
         <section className="border-t border-white/11 px-4 py-20 sm:px-6">
-          <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+          <AnimatedContent className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
             <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-4xl">
               Komik daerah berikutnya siap dibuat.
             </h2>
@@ -770,14 +1369,16 @@ export function WelcomeScreen({
               Pilih kisah dari peta Nusantara atau langsung masuk ke kanvas studio.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={onOpenAtlas}
-                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
-              >
-                <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                <span>Buka atlas cerita</span>
-              </button>
+              <StarBorder>
+                <button
+                  type="button"
+                  onClick={onOpenAtlas}
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[7px] bg-[#E5E5E5] px-5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                >
+                  <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Buka atlas cerita</span>
+                </button>
+              </StarBorder>
               <button
                 type="button"
                 onClick={onSkipToStudio}
@@ -787,7 +1388,7 @@ export function WelcomeScreen({
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
-          </div>
+          </AnimatedContent>
         </section>
       </main>
 
