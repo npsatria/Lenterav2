@@ -2,13 +2,22 @@
 
 import React, { useState } from "react";
 import {
+  AlignLeft,
   BookOpen,
+  ChevronDown,
+  Cloud,
   Compass,
   Grid2x2,
   ImagePlus,
+  MessageCircle,
   MessageSquarePlus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  SlidersHorizontal,
   Type,
   Upload,
+  X,
+  Zap,
 } from "lucide-react";
 import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import { STICKER_CATALOG } from "../data/stiker";
@@ -22,8 +31,11 @@ import type {
 } from "../types/tipeStudio";
 
 type LeftTab = "cerita" | "panel" | "aset" | "teks";
+type AssetSubTab = "ilustrasi" | "stiker" | "unggah";
 
 interface LeftSidebarProps {
+  open: boolean;
+  onToggleOpen: (next: boolean) => void;
   doc: StudioDocument;
   onOpenAtlas: () => void;
   onLoadStory: (storyId: string) => void;
@@ -49,7 +61,70 @@ const BG_SWATCHES = [
   { label: "Tinta Malam", hex: "#1C1917" },
 ];
 
+function PanelLayoutThumbnail({ layoutId }: { layoutId: PanelLayoutId }) {
+  const stroke = "currentColor";
+  if (layoutId === "single-poster") {
+    return (
+      <svg viewBox="0 0 36 44" className="h-9 w-7 shrink-0" fill="none">
+        <rect x="3" y="3" width="30" height="38" rx="2" stroke={stroke} strokeWidth="2" />
+      </svg>
+    );
+  }
+  if (layoutId === "strip-3") {
+    return (
+      <svg viewBox="0 0 36 44" className="h-9 w-7 shrink-0" fill="none">
+        <rect x="3" y="3" width="30" height="10" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="3" y="17" width="30" height="10" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="3" y="31" width="30" height="10" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  if (layoutId === "grid-2x2") {
+    return (
+      <svg viewBox="0 0 36 44" className="h-9 w-7 shrink-0" fill="none">
+        <rect x="3" y="3" width="13.5" height="17" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="19.5" y="3" width="13.5" height="17" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="3" y="24" width="13.5" height="17" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="19.5" y="24" width="13.5" height="17" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  if (layoutId === "comic-4") {
+    return (
+      <svg viewBox="0 0 36 44" className="h-9 w-7 shrink-0" fill="none">
+        <rect x="3" y="3" width="30" height="12" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="3" y="18" width="13.5" height="11" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="19.5" y="18" width="13.5" height="11" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="3" y="32" width="30" height="9" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  if (layoutId === "asymmetric-5") {
+    return (
+      <svg viewBox="0 0 36 44" className="h-9 w-7 shrink-0" fill="none">
+        <rect x="3" y="3" width="19" height="13" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="25" y="3" width="8" height="13" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="3" y="19" width="13.5" height="11" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="19.5" y="19" width="13.5" height="11" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+        <rect x="3" y="33" width="30" height="8" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 36 44" className="h-9 w-7 shrink-0" fill="none">
+      <rect x="3" y="3" width="13.5" height="10.5" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      <rect x="19.5" y="3" width="13.5" height="10.5" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      <rect x="3" y="16.5" width="13.5" height="10.5" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      <rect x="19.5" y="16.5" width="13.5" height="10.5" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      <rect x="3" y="30" width="13.5" height="11" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+      <rect x="19.5" y="30" width="13.5" height="11" rx="1.5" stroke={stroke} strokeWidth="1.8" />
+    </svg>
+  );
+}
+
 export function LeftSidebar({
+  open,
+  onToggleOpen,
   doc,
   onOpenAtlas,
   onLoadStory,
@@ -59,12 +134,23 @@ export function LeftSidebar({
   onAddLayer,
 }: LeftSidebarProps) {
   const [tab, setTab] = useState<LeftTab>("cerita");
+  const [assetSubTab, setAssetSubTab] = useState<AssetSubTab>("ilustrasi");
+  const [precisionOpen, setPrecisionOpen] = useState(false);
   const [assetFilter, setAssetFilter] = useState<string>("all");
 
   function uid(prefix: string) {
     return `${prefix}-${Date.now().toString(36)}-${Math.random()
       .toString(36)
       .slice(2, 6)}`;
+  }
+
+  function handleRailClick(nextTab: LeftTab) {
+    if (open && tab === nextTab) {
+      onToggleOpen(false);
+      return;
+    }
+    setTab(nextTab);
+    onToggleOpen(true);
   }
 
   function addImageAsset(src: string, name: string) {
@@ -128,29 +214,29 @@ export function LeftSidebar({
         label: "Balon Bicara",
         text: "Tulis dialog tokoh di sini.",
         fill: "#FFFFFF",
-        textCol: "#161614",
-        stroke: "#161614",
+        textCol: "#171717",
+        stroke: "#171717",
       },
       thought: {
         label: "Balon Pikiran",
         text: "Apa yang harus kulakukan sekarang?",
-        fill: "#FFFFFF",
-        textCol: "#161614",
-        stroke: "#161614",
+        fill: "#FAF8F4",
+        textCol: "#171717",
+        stroke: "#171717",
       },
       shout: {
         label: "Balon Teriak",
         text: "Awas! Bahaya mendekat!",
         fill: "#FEF08A",
         textCol: "#B83B24",
-        stroke: "#161614",
+        stroke: "#171717",
       },
       narration: {
         label: "Kotak Narasi",
         text: "Tulis narasi adegan atau keterangan tempat.",
         fill: "#F1ECE2",
-        textCol: "#161614",
-        stroke: "#161614",
+        textCol: "#171717",
+        stroke: "#171717",
       },
     };
     const d = defaults[style];
@@ -194,7 +280,7 @@ export function LeftSidebar({
         fontFamily: "display",
         fontSize: 28,
         fontWeight: 800,
-        color: "#161614",
+        color: "#171717",
         bgColor: "transparent",
         align: "left",
         uppercase: true,
@@ -260,7 +346,7 @@ export function LeftSidebar({
         fontFamily: "sans",
         fontSize: 13,
         fontWeight: 700,
-        color: "#161614",
+        color: "#171717",
         bgColor: "#EAE3D2",
         align: "center",
         uppercase: false,
@@ -283,422 +369,581 @@ export function LeftSidebar({
     label: FOLKLORE_STORIES.find((s) => s.id === sid)?.title ?? sid,
   }));
 
-  const tabs: { id: LeftTab; label: string; icon: React.ReactNode }[] = [
-    { id: "cerita", label: "Cerita", icon: <BookOpen className="h-3.5 w-3.5" /> },
-    { id: "panel", label: "Panel", icon: <Grid2x2 className="h-3.5 w-3.5" /> },
-    { id: "aset", label: "Aset", icon: <ImagePlus className="h-3.5 w-3.5" /> },
-    { id: "teks", label: "Dialog", icon: <MessageSquarePlus className="h-3.5 w-3.5" /> },
+  const tabs: {
+    id: LeftTab;
+    label: string;
+    heading: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: "cerita",
+      label: "Cerita",
+      heading: "Pustaka Cerita",
+      icon: <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+    },
+    {
+      id: "panel",
+      label: "Panel",
+      heading: "Susunan Panel",
+      icon: <Grid2x2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+    },
+    {
+      id: "aset",
+      label: "Aset",
+      heading: "Ilustrasi & Stiker",
+      icon: <ImagePlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+    },
+    {
+      id: "teks",
+      label: "Dialog",
+      heading: "Balon & Teks",
+      icon: <MessageSquarePlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+    },
   ];
 
-  return (
-    <aside className="flex w-72 shrink-0 flex-col border-r border-[#E5E0D8] bg-[#FAF8F4]">
-      {/* Tab Bar */}
-      <div className="grid grid-cols-4 border-b border-[#E5E0D8] bg-[#F1ECE2]">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`min-block-size-[3rem] flex flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition ${
-              tab === t.id
-                ? "border-b-2 border-[#1B4D3E] bg-[#FAF8F4] text-[#1B4D3E]"
-                : "text-[#5C574F] hover:text-[#171717]"
-            }`}
-          >
-            {t.icon}
-            {t.label}
-          </button>
-        ))}
-      </div>
+  const activeTabMeta = tabs.find((t) => t.id === tab)!;
 
-      {/* Tab Body */}
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        {tab === "cerita" && (
-          <>
+  return (
+    <aside className="flex shrink-0 border-r border-white/11 bg-[#141414] text-[#FAFAFA]">
+      {/* Icon Rail Permanen 56px (Jakob's Law & Fitts's Law) */}
+      <nav
+        aria-label="Alat penyusun komik"
+        className="flex w-14 shrink-0 flex-col justify-between border-r border-white/11 bg-[#171717] py-2"
+      >
+        <div className="space-y-1 px-1">
+          {tabs.map((t) => {
+            const isSelected = open && tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => handleRailClick(t.id)}
+                aria-label={t.heading}
+                aria-pressed={isSelected}
+                title={t.heading}
+                className={`relative flex min-h-[48px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[10px] font-medium transition-colors ${
+                  isSelected
+                    ? "bg-[#262626] font-semibold text-[#FAFAFA]"
+                    : "text-white/60 hover:bg-[#262626]/60 hover:text-[#FAFAFA]"
+                }`}
+              >
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-[#E5E5E5]"
+                  />
+                )}
+                {t.icon}
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="px-1">
+          <button
+            type="button"
+            onClick={() => onToggleOpen(!open)}
+            aria-label={open ? "Ciutkan panel alat" : "Bentangkan panel alat"}
+            title={open ? "Ciutkan laci alat" : "Bentangkan laci alat"}
+            className="flex min-h-[40px] w-full cursor-pointer items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-[#262626] hover:text-[#FAFAFA]"
+          >
+            {open ? (
+              <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </nav>
+
+      {/* Expandable Dark Drawer */}
+      {open && (
+        <div className="flex w-72 shrink-0 flex-col bg-[#141414]">
+          <div className="flex h-11 shrink-0 items-center justify-between border-b border-white/11 px-4">
+            <h2 className="font-heading text-sm font-semibold text-[#FAFAFA]">
+              {activeTabMeta.heading}
+            </h2>
             <button
               type="button"
-              onClick={onOpenAtlas}
-              className="flex w-full items-center justify-center gap-2 rounded-sm border border-[#161614] bg-[#1B4D3E] px-3 py-2 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31] transition"
+              onClick={() => onToggleOpen(false)}
+              aria-label="Tutup laci alat"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/60 transition-colors hover:bg-[#262626] hover:text-[#FAFAFA]"
             >
-              <Compass className="h-4 w-4" />
-              Buka peta &amp; tambah cerita daerah
+              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
+          </div>
 
-            {activeStory && (
-              <div className="space-y-2 border-b border-[#D4CCC0] pb-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#1B4D3E]">
-                    Konteks Aktif ({activeStory.region})
-                  </span>
-                  {activeStory.rarity === "langka" && (
-                    <span className="rounded-xs bg-[#B83B24] px-1.5 py-0.5 text-[10px] font-bold text-[#FAF8F4]">
-                      Langka
-                    </span>
-                  )}
+          <div className="flex-1 space-y-4 overflow-y-auto p-4">
+            {tab === "cerita" && (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenAtlas}
+                  className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#E5E5E5] px-4 py-2 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                >
+                  <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Buka peta &amp; tambah cerita</span>
+                </button>
+
+                {activeStory && (
+                  <div className="space-y-2.5 border-b border-white/11 pb-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#00D294]">
+                        {activeStory.region}
+                      </span>
+                      {activeStory.rarity === "langka" && (
+                        <span className="font-ui-mono rounded-full bg-[#FCBB00] px-2 py-0.5 text-[10px] font-semibold text-[#171717]">
+                          LANGKA
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs leading-relaxed text-white/80">
+                      <strong className="text-[#FAFAFA]">Tantangan literasi:</strong>{" "}
+                      {activeStory.literasiPrompt}
+                    </p>
+                    <div className="rounded-xl border border-white/11 bg-[#171717] p-3 text-[11px] text-white/70">
+                      <div className="font-semibold text-[#FAFAFA]">Fakta numerasi:</div>
+                      <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                        {activeStory.numerasiFacts.map((f, i) => (
+                          <li key={i}>{f}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                    Pustaka cepat ({FOLKLORE_STORIES.length} cerita)
+                  </h3>
+                  <div className="mt-2 divide-y divide-white/11 border-y border-white/11">
+                    {FOLKLORE_STORIES.map((story) => {
+                      const active = story.id === doc.storyId;
+                      return (
+                        <div
+                          key={story.id}
+                          className={`py-2.5 transition ${
+                            active ? "-mx-2 rounded-lg bg-[#171717] px-2" : ""
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-heading text-xs font-semibold text-[#FAFAFA]">
+                              {story.title}
+                            </span>
+                            {story.rarity === "langka" && (
+                              <span className="font-ui-mono shrink-0 rounded-full bg-[#FCBB00]/20 px-2 py-0.5 text-[10px] font-semibold text-[#FCBB00]">
+                                Langka
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-white/60">
+                            {story.region}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => onLoadStory(story.id)}
+                            className="mt-1.5 min-h-[28px] cursor-pointer text-[11px] font-semibold text-[#00D294] hover:underline"
+                          >
+                            {active ? "Muat ulang template" : "Gunakan template ini"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-                <p className="text-xs leading-relaxed text-[#2C2A26]">
-                  <strong>Tantangan literasi:</strong> {activeStory.literasiPrompt}
-                </p>
-                <div className="rounded-sm border border-[#D4CCC0] bg-[#F1ECE2] p-2.5 text-[11px] text-[#2C2A26]">
-                  <div className="font-bold text-[#161614]">Fakta numerasi:</div>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                    {activeStory.numerasiFacts.map((f, i) => (
-                      <li key={i}>{f}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              </>
             )}
 
-            <div>
-              <h2 className="text-xs font-bold text-[#161614]">
-                Pustaka cepat ({FOLKLORE_STORIES.length} cerita)
-              </h2>
-              <div className="mt-2 divide-y divide-[#E4DDD0] border-y border-[#E4DDD0]">
-                {FOLKLORE_STORIES.map((story) => {
-                  const active = story.id === doc.storyId;
-                  return (
-                    <div
-                      key={story.id}
-                      className={`py-2.5 transition ${
-                        active ? "bg-[#F1ECE2] px-2 -mx-2 rounded-xs" : ""
+            {tab === "panel" && (
+              <>
+                <div>
+                  <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                    Ukuran &amp; rasio halaman
+                  </h3>
+                  <div className="mt-2 space-y-1.5">
+                    {Object.values(PAGE_PRESETS).map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => onSetPreset(preset.id)}
+                        className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition ${
+                          doc.presetId === preset.id
+                            ? "border-[#E5E5E5] bg-[#262626] font-semibold text-[#FAFAFA]"
+                            : "border-white/11 bg-[#171717] text-white/80 hover:bg-[#262626]"
+                        }`}
+                      >
+                        <span>{preset.label}</span>
+                        <span className="font-ui-mono text-[10px] text-white/60">
+                          {preset.width}×{preset.height}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-white/11 pt-3">
+                  <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                    Susunan panel komik
+                  </h3>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {PANEL_LAYOUT_META.map((lay) => {
+                      const active = doc.layoutId === lay.id;
+                      return (
+                        <button
+                          key={lay.id}
+                          type="button"
+                          onClick={() => onSetLayout(lay.id)}
+                          className={`flex min-h-[56px] cursor-pointer items-center gap-2 rounded-xl border p-2 text-left text-xs transition ${
+                            active
+                              ? "border-[#E5E5E5] bg-[#262626] text-[#FAFAFA]"
+                              : "border-white/11 bg-[#171717] text-white/80 hover:bg-[#262626]"
+                          }`}
+                        >
+                          <PanelLayoutThumbnail layoutId={lay.id} />
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold leading-tight">
+                              {lay.label}
+                            </div>
+                            <div className="font-ui-mono mt-0.5 text-[10px] text-white/60">
+                              {lay.count} panel
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="border-t border-white/11 pt-3">
+                  <h3 className="text-xs font-semibold text-[#FAFAFA]">Warna kertas</h3>
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    {BG_SWATCHES.map((sw) => (
+                      <button
+                        key={sw.hex}
+                        type="button"
+                        onClick={() => onUpdateMeta({ background: sw.hex })}
+                        className={`flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] transition ${
+                          doc.background === sw.hex
+                            ? "border-[#E5E5E5] bg-[#262626] font-semibold text-[#FAFAFA]"
+                            : "border-white/11 bg-[#171717] text-white/75 hover:bg-[#262626]"
+                        }`}
+                      >
+                        <span
+                          style={{ backgroundColor: sw.hex }}
+                          className="h-3 w-3 shrink-0 rounded-full border border-white/30"
+                        />
+                        <span className="truncate">{sw.label.split(" ")[0]}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Hick's Law: Pengaturan presisi terlipat default */}
+                <div className="border-t border-white/11 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setPrecisionOpen((v) => !v)}
+                    aria-expanded={precisionOpen}
+                    className="flex min-h-[38px] w-full cursor-pointer items-center justify-between rounded-xl border border-white/11 bg-[#171717] px-3 py-1.5 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626]"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <SlidersHorizontal
+                        className="h-3.5 w-3.5 text-white/60"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      Pengaturan presisi
+                    </span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 text-white/60 transition-transform ${
+                        precisionOpen ? "rotate-180" : ""
+                      }`}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {precisionOpen && (
+                    <div className="mt-2.5 space-y-3 rounded-xl border border-white/11 bg-[#171717] p-3">
+                      <div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-white/60">Skala grid</span>
+                          <span className="font-ui-mono font-semibold text-[#FAFAFA]">
+                            {doc.gridSize}px
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={8}
+                          max={32}
+                          step={4}
+                          value={doc.gridSize}
+                          onChange={(e) =>
+                            onUpdateMeta({ gridSize: Number(e.target.value) })
+                          }
+                          className="mt-1 w-full accent-[#E5E5E5]"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-white/60">Jarak panel</span>
+                          <span className="font-ui-mono font-semibold text-[#FAFAFA]">
+                            {doc.gutter}px
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={6}
+                          max={28}
+                          step={2}
+                          value={doc.gutter}
+                          onChange={(e) =>
+                            onUpdateMeta({ gutter: Number(e.target.value) })
+                          }
+                          className="mt-1 w-full accent-[#E5E5E5]"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-white/60">Margin aman cetak</span>
+                          <span className="font-ui-mono font-semibold text-[#FAFAFA]">
+                            {doc.safeMargin}px
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={20}
+                          max={64}
+                          step={4}
+                          value={doc.safeMargin}
+                          onChange={(e) =>
+                            onUpdateMeta({ safeMargin: Number(e.target.value) })
+                          }
+                          className="mt-1 w-full accent-[#E5E5E5]"
+                        />
+                      </div>
+
+                      <label className="flex cursor-pointer items-center justify-between text-xs text-[#FAFAFA]">
+                        <span>Aktifkan snap ke grid</span>
+                        <input
+                          type="checkbox"
+                          checked={doc.snapToGrid}
+                          onChange={(e) =>
+                            onUpdateMeta({ snapToGrid: e.target.checked })
+                          }
+                          className="h-4 w-4 accent-[#E5E5E5]"
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {tab === "aset" && (
+              <>
+                <div
+                  role="tablist"
+                  aria-label="Kategori aset visual"
+                  className="grid grid-cols-3 gap-1 rounded-full bg-[#262626] p-1"
+                >
+                  {(
+                    [
+                      ["ilustrasi", "Ilustrasi"],
+                      ["stiker", "Stiker"],
+                      ["unggah", "Unggah"],
+                    ] as const
+                  ).map(([subId, subLabel]) => (
+                    <button
+                      key={subId}
+                      type="button"
+                      role="tab"
+                      aria-selected={assetSubTab === subId}
+                      onClick={() => setAssetSubTab(subId)}
+                      className={`min-h-[34px] cursor-pointer rounded-full text-xs font-medium transition ${
+                        assetSubTab === subId
+                          ? "bg-[#E5E5E5] font-semibold text-[#171717]"
+                          : "text-white/60 hover:text-[#FAFAFA]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-xs font-bold text-[#161614]">
-                          {story.title}
-                        </span>
-                        {story.rarity === "langka" && (
-                          <span className="shrink-0 rounded-xs bg-[#B83B24]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#B83B24]">
-                            Langka
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-[#635E55]">
-                        {story.region}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => onLoadStory(story.id)}
-                        className="mt-1.5 text-[11px] font-bold text-[#1B4D3E] hover:underline"
-                      >
-                        {active ? "Muat ulang template" : "Gunakan template ini"}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </>
-        )}
-
-        {tab === "panel" && (
-          <>
-            <div>
-              <h2 className="text-xs font-bold text-[#161614]">
-                Ukuran &amp; rasio halaman
-              </h2>
-              <div className="mt-2 space-y-1.5">
-                {Object.values(PAGE_PRESETS).map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => onSetPreset(preset.id)}
-                    className={`flex w-full items-center justify-between rounded-sm border px-3 py-2 text-left text-xs transition ${
-                      doc.presetId === preset.id
-                        ? "border-[#1B4D3E] bg-[#1B4D3E]/10 font-bold text-[#1B4D3E]"
-                        : "border-[#D4CCC0] bg-white text-[#161614] hover:bg-[#F1ECE2]"
-                    }`}
-                  >
-                    <span>{preset.label}</span>
-                    <span className="font-mono text-[10px] tabular-nums text-[#635E55]">
-                      {preset.width}×{preset.height}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-[#E4DDD0] pt-3">
-              <h2 className="text-xs font-bold text-[#161614]">
-                Susunan panel komik
-              </h2>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                {PANEL_LAYOUT_META.map((lay) => (
-                  <button
-                    key={lay.id}
-                    type="button"
-                    onClick={() => onSetLayout(lay.id)}
-                    className={`rounded-sm border p-2 text-left text-xs transition ${
-                      doc.layoutId === lay.id
-                        ? "border-[#1B4D3E] bg-[#1B4D3E]/10 text-[#1B4D3E]"
-                        : "border-[#D4CCC0] bg-white text-[#161614] hover:bg-[#F1ECE2]"
-                    }`}
-                  >
-                    <div className="font-bold">{lay.label}</div>
-                    <div className="font-mono text-[10px] text-[#635E55]">
-                      {lay.count} panel
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-3 border-t border-[#E4DDD0] pt-3">
-              <div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-[#2C2A26]">Skala grid</span>
-                  <span className="font-mono font-bold tabular-nums text-[#1B4D3E]">
-                    {doc.gridSize}px
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={8}
-                  max={32}
-                  step={4}
-                  value={doc.gridSize}
-                  onChange={(e) =>
-                    onUpdateMeta({ gridSize: Number(e.target.value) })
-                  }
-                  className="mt-1 w-full accent-[#1B4D3E]"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-[#2C2A26]">Jarak panel</span>
-                  <span className="font-mono font-bold tabular-nums text-[#1B4D3E]">
-                    {doc.gutter}px
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={6}
-                  max={28}
-                  step={2}
-                  value={doc.gutter}
-                  onChange={(e) =>
-                    onUpdateMeta({ gutter: Number(e.target.value) })
-                  }
-                  className="mt-1 w-full accent-[#1B4D3E]"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs">
-                  <span className="text-[#2C2A26]">Margin aman cetak</span>
-                  <span className="font-mono font-bold tabular-nums text-[#1B4D3E]">
-                    {doc.safeMargin}px
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={20}
-                  max={64}
-                  step={4}
-                  value={doc.safeMargin}
-                  onChange={(e) =>
-                    onUpdateMeta({ safeMargin: Number(e.target.value) })
-                  }
-                  className="mt-1 w-full accent-[#1B4D3E]"
-                />
-              </div>
-
-              <label className="flex items-center justify-between text-xs text-[#161614]">
-                <span>Aktifkan snap ke grid</span>
-                <input
-                  type="checkbox"
-                  checked={doc.snapToGrid}
-                  onChange={(e) =>
-                    onUpdateMeta({ snapToGrid: e.target.checked })
-                  }
-                  className="h-4 w-4 accent-[#1B4D3E]"
-                />
-              </label>
-            </div>
-
-            <div className="border-t border-[#E4DDD0] pt-3">
-              <h2 className="text-xs font-bold text-[#161614]">Warna kertas</h2>
-              <div className="mt-2 grid grid-cols-3 gap-1.5">
-                {BG_SWATCHES.map((sw) => (
-                  <button
-                    key={sw.hex}
-                    type="button"
-                    onClick={() => onUpdateMeta({ background: sw.hex })}
-                    className={`flex items-center gap-1.5 rounded-sm border px-2 py-1.5 text-[11px] ${
-                      doc.background === sw.hex
-                        ? "border-[#161614] bg-[#F1ECE2] font-bold"
-                        : "border-[#D4CCC0] bg-white"
-                    }`}
-                  >
-                    <span
-                      style={{ backgroundColor: sw.hex }}
-                      className="h-3 w-3 shrink-0 rounded-full border border-[#635E55]"
-                    />
-                    <span className="truncate">{sw.label.split(" ")[0]}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-
-        {tab === "aset" && (
-          <>
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-[#1B4D3E] bg-[#1B4D3E]/8 px-3 py-2 text-xs font-bold text-[#1B4D3E] hover:bg-[#1B4D3E]/15">
-              <Upload className="h-4 w-4" />
-              Unggah gambar
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileUpload}
-                className="hidden"
-              />
-            </label>
-
-            <div>
-              <h2 className="text-xs font-bold text-[#161614]">
-                Stiker vektor Nusantara ({STICKER_CATALOG.length})
-              </h2>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                {STICKER_CATALOG.map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => addSticker(st.id)}
-                    className="flex items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white p-1.5 text-left hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
-                  >
-                    <div
-                      className="h-8 w-8 shrink-0 [&>svg]:h-full [&>svg]:w-full"
-                      dangerouslySetInnerHTML={{
-                        __html: st.buildSvg(st.defaultPrimary, st.defaultAccent),
-                      }}
-                    />
-                    <span className="text-[11px] font-semibold leading-tight text-[#161614]">
-                      {st.label}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-[#E4DDD0] pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-bold text-[#161614]">
-                  Ilustrasi cerita ({filteredImages.length})
-                </h2>
-                <select
-                  value={assetFilter}
-                  onChange={(e) => setAssetFilter(e.target.value)}
-                  className="max-w-[140px] rounded-sm border border-[#D4CCC0] bg-white px-1.5 py-0.5 text-[11px] text-[#161614]"
-                >
-                  <option value="all">Semua</option>
-                  {imageStoryOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
+                      {subLabel}
+                    </button>
                   ))}
-                </select>
-              </div>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                {filteredImages.map((img) => (
-                  <button
-                    key={img.id}
-                    type="button"
-                    onClick={() => addImageAsset(img.src, img.label)}
-                    className="group overflow-hidden rounded-sm border border-[#D4CCC0] bg-white text-left hover:border-[#1B4D3E]"
-                  >
-                    <img
-                      src={img.src}
-                      alt={img.label}
-                      loading="lazy"
-                      className="h-20 w-full object-cover transition group-hover:scale-105"
-                    />
-                    <div className="truncate px-2 py-1 text-[10px] font-semibold text-[#2C2A26]">
-                      {img.label}
+                </div>
+
+                {assetSubTab === "ilustrasi" && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                        Adegan ({filteredImages.length})
+                      </h3>
+                      <select
+                        aria-label="Filter ilustrasi berdasarkan cerita"
+                        value={assetFilter}
+                        onChange={(e) => setAssetFilter(e.target.value)}
+                        className="min-h-[32px] max-w-[150px] rounded-full border border-white/15 bg-[#171717] px-2.5 py-1 text-[11px] text-[#FAFAFA]"
+                      >
+                        <option value="all">Semua cerita</option>
+                        {imageStoryOptions.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
+                    <div className="grid grid-cols-2 gap-2">
+                      {filteredImages.map((img) => (
+                        <button
+                          key={img.id}
+                          type="button"
+                          onClick={() => addImageAsset(img.src, img.label)}
+                          className="group cursor-pointer overflow-hidden rounded-xl border border-white/11 bg-[#171717] text-left transition-colors hover:border-white/30"
+                        >
+                          <img
+                            src={img.src}
+                            alt={img.label}
+                            loading="lazy"
+                            className="h-20 w-full object-cover transition group-hover:scale-105"
+                          />
+                          <div className="truncate px-2 py-1.5 text-[10px] font-medium text-[#FAFAFA]">
+                            {img.label}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-        {tab === "teks" && (
-          <>
-            <div>
-              <h2 className="text-xs font-bold text-[#161614]">
-                Balon dialog &amp; narasi
-              </h2>
-              <div className="mt-2 space-y-1.5">
-                {(
-                  [
-                    ["speech", "Balon bicara"],
-                    ["thought", "Balon pikiran"],
-                    ["shout", "Balon teriak"],
-                    ["narration", "Kotak narasi"],
-                  ] as const
-                ).map(([style, label]) => (
-                  <button
-                    key={style}
-                    type="button"
-                    onClick={() => addBubble(style)}
-                    className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
-                  >
-                    <MessageSquarePlus className="h-4 w-4 text-[#1B4D3E]" />
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+                {assetSubTab === "stiker" && (
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                      Stiker vektor Nusantara ({STICKER_CATALOG.length})
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2">
+                      {STICKER_CATALOG.map((st) => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => addSticker(st.id)}
+                          className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-white/11 bg-[#171717] p-2 text-left transition-colors hover:border-white/30 hover:bg-[#262626]"
+                        >
+                          <div
+                            className="h-8 w-8 shrink-0 rounded-md bg-[#FAF8F4] p-0.5 [&>svg]:h-full [&>svg]:w-full"
+                            dangerouslySetInnerHTML={{
+                              __html: st.buildSvg(
+                                st.defaultPrimary,
+                                st.defaultAccent
+                              ),
+                            }}
+                          />
+                          <span className="text-[11px] font-medium leading-tight text-[#FAFAFA]">
+                            {st.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-            <div className="border-t border-[#E4DDD0] pt-3">
-              <h2 className="text-xs font-bold text-[#161614]">
-                Teks poster &amp; catatan
-              </h2>
-              <div className="mt-2 space-y-1.5">
-                <button
-                  type="button"
-                  onClick={() => addText("title")}
-                  className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
-                >
-                  <Type className="h-4 w-4 text-[#1B4D3E]" />
-                  Tambah judul
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addText("subtitle")}
-                  className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
-                >
-                  <Type className="h-4 w-4 text-[#1B4D3E]" />
-                  Tambah sub-judul
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addText("badge")}
-                  className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
-                >
-                  <Type className="h-4 w-4 text-[#B83B24]" />
-                  Tambah pita label
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addText("body")}
-                  className="flex w-full items-center gap-2 rounded-sm border border-[#D4CCC0] bg-white px-3 py-2 text-left text-xs font-semibold text-[#161614] hover:border-[#1B4D3E] hover:bg-[#F1ECE2]"
-                >
-                  <Type className="h-4 w-4 text-[#635E55]" />
-                  Tambah catatan
-                </button>
-              </div>
-            </div>
+                {assetSubTab === "unggah" && (
+                  <div className="space-y-3">
+                    <label className="flex min-h-[128px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/25 bg-[#171717] px-4 py-6 text-center text-xs font-semibold text-[#FAFAFA] transition-colors hover:border-white/45 hover:bg-[#262626]">
+                      <Upload className="h-5 w-5 text-[#E5E5E5]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Pilih gambar dari perangkat</span>
+                      <span className="text-[11px] font-normal text-white/60">
+                        Mendukung PNG, JPG, dan WebP
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                )}
+              </>
+            )}
 
-            <p className="rounded-sm border border-[#D4CCC0] bg-[#F1ECE2] p-3 text-xs text-[#635E55]">
-              Klik ganda teks atau balon di kanvas untuk langsung mengeditnya.
-            </p>
-          </>
-        )}
-      </div>
+            {tab === "teks" && (
+              <>
+                <div>
+                  <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                    Balon dialog &amp; narasi
+                  </h3>
+                  <div className="mt-2 space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => addBubble("speech")}
+                      className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/11 bg-[#171717] px-3 py-2 text-left text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <MessageCircle className="h-4 w-4 text-[#E5E5E5]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Balon bicara</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addBubble("thought")}
+                      className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/11 bg-[#171717] px-3 py-2 text-left text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <Cloud className="h-4 w-4 text-white/75" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Balon pikiran</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addBubble("shout")}
+                      className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/11 bg-[#171717] px-3 py-2 text-left text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <Zap className="h-4 w-4 text-[#FCBB00]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Balon teriak</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addBubble("narration")}
+                      className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/11 bg-[#171717] px-3 py-2 text-left text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <AlignLeft className="h-4 w-4 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Kotak narasi</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-white/11 pt-3">
+                  <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                    Teks poster &amp; catatan
+                  </h3>
+                  <div className="mt-2 space-y-1.5">
+                    {(
+                      [
+                        ["title", "Tambah judul"],
+                        ["subtitle", "Tambah sub-judul"],
+                        ["badge", "Tambah pita label"],
+                        ["body", "Tambah catatan"],
+                      ] as const
+                    ).map(([variant, label]) => (
+                      <button
+                        key={variant}
+                        type="button"
+                        onClick={() => addText(variant)}
+                        className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/11 bg-[#171717] px-3 py-2 text-left text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                      >
+                        <Type className="h-4 w-4 text-white/70" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <p className="rounded-xl border border-white/11 bg-[#171717] p-3 text-xs text-white/60">
+                  Klik ganda teks atau balon di kanvas untuk langsung mengeditnya.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

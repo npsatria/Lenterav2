@@ -2,7 +2,7 @@ import React from "react";
 
 interface LenteraLogoProps {
   variant?: "mark" | "lockup" | "stamp";
-  tone?: "brand" | "mono";
+  tone?: "brand" | "mono" | "dark";
   size?: number;
   className?: string;
 }
@@ -49,8 +49,10 @@ export function LenteraLogo({
   size = 34,
   className = "",
 }: LenteraLogoProps) {
-  const primaryColor = tone === "mono" ? "#171717" : "#1B4D3E";
-  const accentColor = tone === "mono" ? "#171717" : "#D49A2A";
+  const primaryColor =
+    tone === "dark" ? "#FAFAFA" : tone === "mono" ? "#171717" : "#1B4D3E";
+  const accentColor =
+    tone === "dark" ? "#FCBB00" : tone === "mono" ? "#171717" : "#D49A2A";
   const stampFlame = tone === "mono" ? "#FAF8F4" : "#D49A2A";
 
   if (variant === "stamp") {
@@ -70,7 +72,7 @@ export function LenteraLogo({
             cx="60"
             cy="60"
             r="52"
-            fill={primaryColor}
+            fill={tone === "dark" ? "#171717" : primaryColor}
             stroke="#171717"
             strokeWidth="3"
           />
@@ -137,12 +139,20 @@ export function LenteraLogo({
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       {mark}
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.0625rem] font-extrabold leading-none tracking-tight text-[#171717]">
+        <span
+          className={`font-heading text-[1.0625rem] font-semibold leading-none tracking-tight ${
+            tone === "dark" ? "text-[#FAFAFA]" : "text-[#171717]"
+          }`}
+        >
           LENTERA
         </span>
         <span
-          className={`mt-0.5 text-[10.5px] font-semibold leading-none tracking-[0.04em] ${
-            tone === "mono" ? "text-[#5C574F]" : "text-[#1B4D3E]"
+          className={`mt-0.5 text-[10.5px] font-medium leading-none tracking-[0.04em] ${
+            tone === "dark"
+              ? "text-white/60"
+              : tone === "mono"
+              ? "text-[#5C574F]"
+              : "text-[#1B4D3E]"
           }`}
         >
           Studio

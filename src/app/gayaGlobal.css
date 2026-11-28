@@ -1,15 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  --desk: #ece7dd;
-  --surface: #faf8f4;
-  --surface-card: #ffffff;
-  --surface-alt: #f1ece2;
-  --border: #e5e0d8;
-  --border-strong: #d4ccc0;
+  color-scheme: dark;
+
+  /* Pryzm.design UI Shell Tokens */
+  --pryzm-bg: #000000;
+  --pryzm-card: #141414;
+  --pryzm-surface: #171717;
+  --pryzm-muted: #262626;
+  --pryzm-fg: #fafafa;
+  --pryzm-fg-muted: rgba(255, 255, 255, 0.6);
+  --pryzm-primary: #e5e5e5;
+  --pryzm-primary-fg: #171717;
+  --pryzm-border: rgba(255, 255, 255, 0.11);
+  --pryzm-input: rgba(255, 255, 255, 0.15);
+  --pryzm-destructive: #ff6568;
+  --pryzm-emerald: #00d294;
+  --pryzm-amber: #fcbb00;
+
+  /* Token Kanvas & Aset Komik Nusantara */
+  --desk: #000000;
+  --surface: #171717;
+  --surface-card: #141414;
+  --surface-alt: #262626;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --ink: #171717;
-  --muted: #5c574f;
+  --muted: rgba(255, 255, 255, 0.6);
   --primary: #1b4d3e;
   --seal: #b83b24;
   --accent-gold: #d49a2a;
@@ -18,7 +35,12 @@
   --accent-wood: #9a3412;
   --accent-forest: #2d6a4f;
 
-  /* Opsi 1 Default: Fraunces (Judul) + Newsreader (Sub-judul) + Plus Jakarta Sans (Body) + JetBrains Mono */
+  /* UI Pryzm Typography */
+  --font-heading: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-ui-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Opsi 1 Default Komik Kanvas: Fraunces + Newsreader + Plus Jakarta Sans + JetBrains Mono */
   --font-display: "Fraunces", Georgia, serif;
   --font-subtitle: "Newsreader", Georgia, serif;
   --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -26,12 +48,26 @@
 }
 
 body {
-  background-color: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-body);
+  background-color: var(--pryzm-bg);
+  color: var(--pryzm-fg);
+  font-family: var(--font-ui);
   line-height: 1.5;
   overflow-x: hidden;
   text-align: start;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-ui-mono {
+  font-family: var(--font-ui-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .font-display {
@@ -68,8 +104,8 @@ li {
 }
 
 .studio-desk {
-  background-color: var(--desk);
-  background-image: radial-gradient(#d0c7b8 1px, transparent 1px);
+  background-color: #000000;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -79,8 +115,8 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(23, 23, 23, 0.55);
-  backdrop-filter: blur(2px);
+  background-color: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -100,14 +136,14 @@ dialog::backdrop {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--surface-alt);
+  background: #141414;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c8bfb0;
+  background: #333333;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a39784;
+  background: #525252;
 }

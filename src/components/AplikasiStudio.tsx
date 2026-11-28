@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useReducer, useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   Code2,
   Compass,
   Download,
@@ -11,7 +12,6 @@ import {
   FolderOpen,
   Grid,
   HelpCircle,
-  PanelLeft,
   PanelRight,
   Play,
   Plus,
@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Trash2,
   Undo2,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -37,7 +38,7 @@ import { CanvasStage } from "./KanvasEditor";
 import { LeftSidebar } from "./PanelKiri";
 import { LenteraLogo } from "./LogoLentera";
 import { NusantaraAtlasModal } from "./ModalAtlasNusantara";
-import { RightInspector } from "./PanelKanan";
+import { RightInspector, type RightInspectorTab } from "./PanelKanan";
 import { RplShowcaseModal } from "./ModalCatatanTeknis";
 import { StoryReaderModal } from "./ModalBacaCerita";
 import { StudioGuideAssistant, type GuideTab } from "./PanduanStudio";
@@ -77,6 +78,9 @@ export function StudioApp() {
 
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
+  const [rightTab, setRightTab] = useState<RightInspectorTab>("properti");
+  const [exportSheetOpen, setExportSheetOpen] = useState(false);
+
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideTab, setGuideTab] = useState<GuideTab>("saran");
   const [guideDismissedInMemory, setGuideDismissedInMemory] = useState(false);
@@ -154,11 +158,13 @@ export function StudioApp() {
         e.preventDefault();
         dispatch({ type: "DELETE_LAYER", id: selectedId });
         setSelectedId(null);
+      } else if (e.key === "Escape" && exportSheetOpen) {
+        setExportSheetOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedId, view]);
+  }, [selectedId, view, exportSheetOpen]);
 
   function handleFontChange(next: FontPresetKey) {
     setFontPreset(next);
@@ -173,6 +179,13 @@ export function StudioApp() {
   function handleConsentChange(checked: boolean) {
     setHasConsented(checked);
     persistConsentStatus(checked);
+  }
+
+  function handleSelectLayer(id: string | null) {
+    setSelectedId(id);
+    if (id !== null) {
+      setRightTab("properti");
+    }
   }
 
   function enterStudio() {
@@ -235,7 +248,7 @@ export function StudioApp() {
         strokeColor: "#171717",
       },
     });
-    setSelectedId(id);
+    handleSelectLayer(id);
     flashStatus(`${name} dipasang di kanvas.`);
   }
 
@@ -260,7 +273,7 @@ export function StudioApp() {
         accentColor: "#D49A2A",
       },
     });
-    setSelectedId(id);
+    handleSelectLayer(id);
     flashStatus("Stiker dipasang di kanvas.");
   }
 
@@ -279,6 +292,7 @@ export function StudioApp() {
         await exportDocumentAsPdf(doc);
         flashStatus(`PDF (${pages.length} halaman) diunduh.`);
       }
+      setExportSheetOpen(false);
     } catch (err) {
       flashStatus(
         err instanceof Error ? err.message : "Gagal mengekspor dokumen."
@@ -313,6 +327,7 @@ export function StudioApp() {
         }
         dispatch({ type: "SET_DOC", doc: normalizeDocument(parsed) });
         setSelectedId(null);
+        setExportSheetOpen(false);
         flashStatus("File JSON dimuat.");
       } catch {
         flashStatus("Gagal membaca file JSON.");
@@ -358,161 +373,101 @@ export function StudioApp() {
           onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
           onOpenCustomWizard={() => setAtlasModal({ open: true, mode: "custom" })}
           onSkipToStudio={enterStudio}
+          onSelectStoryTemplate={(storyId) => {
+            dispatch({ type: "LOAD_STORY", storyId });
+            setSelectedId(null);
+            enterStudio();
+            flashStatus("Template cerita dimuat ke kanvas.");
+          }}
         />
       ) : (
-        <div className="flex h-screen flex-col overflow-hidden bg-[#ECE7DD] text-[#171717]">
-          {/* Single Clean Top Bar */}
-          <header className="flex min-block-size-[3.25rem] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D8] bg-[#FAF8F4] px-3 py-1.5">
-            <div className="flex items-center gap-2">
+        <div className="flex h-screen flex-col overflow-hidden bg-black text-[#FAFAFA]">
+          {/* Opsi A Topbar 3-Zona Gelap (Hick's Law & Anti-Clipping) */}
+          <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-white/11 bg-[#171717]/90 px-3 backdrop-blur-md">
+            {/* Zona Kiri: Awal + Pengalih Cerita Aktif */}
+            <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setView("welcome")}
                 aria-label="Kembali ke halaman awal"
                 title="Halaman Awal"
-                className="flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E5E0D8] bg-white px-2 py-1 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+                className="flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
               >
-                <ArrowLeft className="h-3.5 w-3.5 text-[#5C574F]" aria-hidden="true" />
-                <LenteraLogo variant="mark" size={22} />
+                <ArrowLeft className="h-3.5 w-3.5 text-white/70" strokeWidth={1.75} aria-hidden="true" />
+                <LenteraLogo variant="mark" tone="dark" size={18} />
                 <span className="hidden sm:inline">Awal</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setLeftOpen((v) => !v)}
-                aria-label={leftOpen ? "Tutup panel alat" : "Buka panel alat"}
-                className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs font-semibold transition ${
-                  leftOpen
-                    ? "border-[#1B4D3E] bg-[#1B4D3E] text-[#FAF8F4]"
-                    : "border-[#E5E0D8] bg-white text-[#171717] hover:bg-[#F1ECE2]"
-                }`}
-              >
-                <PanelLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Alat
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setAtlasModal({ open: true, mode: "atlas" })}
-                className="flex items-center gap-1.5 rounded-sm border border-[#1B4D3E]/40 bg-[#1B4D3E]/8 px-2.5 py-1.5 text-xs font-semibold text-[#1B4D3E] hover:bg-[#1B4D3E] hover:text-[#FAF8F4]"
+                className="flex min-h-[36px] max-w-[230px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626]"
               >
-                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden md:inline">Atlas Nusantara</span>
+                <Compass className="h-3.5 w-3.5 shrink-0 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">{doc.title}</span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/60" strokeWidth={1.75} aria-hidden="true" />
               </button>
-
-              <select
-                aria-label="Pilih kombinasi Google Font"
-                value={fontPreset}
-                onChange={(e) => handleFontChange(e.target.value as FontPresetKey)}
-                className="hidden shrink-0 whitespace-nowrap rounded-sm border border-[#E5E0D8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#171717] xl:block"
-              >
-                {Object.entries(FONT_PRESETS).map(([key, val]) => (
-                  <option key={key} value={key}>
-                    {val.label}
-                  </option>
-                ))}
-              </select>
             </div>
 
-            {/* Center: Accessible on all viewports */}
-            <div className="flex flex-wrap items-center gap-1">
-              <button
-                type="button"
-                disabled={history.past.length === 0}
-                onClick={() => dispatch({ type: "UNDO" })}
-                aria-label="Urungkan"
-                title="Urungkan (Cmd/Ctrl+Z)"
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#171717] hover:bg-[#F1ECE2] disabled:opacity-35"
-              >
-                <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                disabled={history.future.length === 0}
-                onClick={() => dispatch({ type: "REDO" })}
-                aria-label="Ulangi"
-                title="Ulangi (Cmd/Ctrl+Shift+Z)"
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#171717] hover:bg-[#F1ECE2] disabled:opacity-35"
-              >
-                <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-
+            {/* Zona Tengah: Segmented Pill Tampilan & Putar Cerita */}
+            <div className="flex items-center gap-1 rounded-full bg-[#262626] p-1">
               <button
                 type="button"
                 aria-label="Tampilkan atau sembunyikan grid"
+                title="Tampilkan / sembunyikan grid"
                 onClick={() =>
                   dispatch({
                     type: "UPDATE_META",
                     patch: { showGrid: !doc.showGrid },
                   })
                 }
-                className={`rounded-sm border px-2 py-1.5 text-xs font-semibold ${
+                className={`flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition ${
                   doc.showGrid
-                    ? "border-[#1B4D3E] bg-[#1B4D3E]/10 text-[#1B4D3E]"
-                    : "border-[#E5E0D8] bg-white text-[#5C574F]"
+                    ? "bg-[#141414] font-semibold text-[#FAFAFA]"
+                    : "text-white/60 hover:text-[#FAFAFA]"
                 }`}
               >
-                <Grid className="h-3.5 w-3.5" aria-hidden="true" />
+                <Grid className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden lg:inline">Grid</span>
               </button>
 
               <button
                 type="button"
                 aria-label="Tampilkan atau sembunyikan margin aman"
+                title="Tampilkan / sembunyikan margin aman"
                 onClick={() =>
                   dispatch({
                     type: "UPDATE_META",
                     patch: { showSafeMargin: !doc.showSafeMargin },
                   })
                 }
-                className={`rounded-sm border px-2 py-1.5 text-xs font-semibold ${
+                className={`flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition ${
                   doc.showSafeMargin
-                    ? "border-[#B83B24] bg-[#B83B24]/10 text-[#B83B24]"
-                    : "border-[#E5E0D8] bg-white text-[#5C574F]"
+                    ? "bg-[#141414] font-semibold text-[#FCBB00]"
+                    : "text-white/60 hover:text-[#FAFAFA]"
                 }`}
               >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden lg:inline">Margin</span>
               </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setZoom((z) => Math.max(0.35, +(z - 0.1).toFixed(2)))
-                }
-                aria-label="Perkecil kanvas"
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#171717] hover:bg-[#F1ECE2]"
-              >
-                <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <span className="font-mono-num w-10 text-center text-xs text-[#171717]">
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))
-                }
-                aria-label="Perbesar kanvas"
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#171717] hover:bg-[#F1ECE2]"
-              >
-                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Right: Reader, Properties, File & Export */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {statusMsg && (
-                <span className="hidden rounded-sm border border-[#1B4D3E]/30 bg-[#1B4D3E]/10 px-2.5 py-1 text-xs font-semibold text-[#1B4D3E] 2xl:inline-block">
-                  {statusMsg}
-                </span>
-              )}
 
               <button
                 type="button"
                 onClick={() => setShowReaderModal(true)}
-                className="flex items-center gap-1.5 rounded-sm border border-[#171717] bg-[#B83B24] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#9B301C]"
+                className="flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full bg-[#00D294] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
               >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                Putar Cerita
+                <Play className="h-3 w-3 fill-current" strokeWidth={1.75} aria-hidden="true" />
+                <span>Putar Cerita</span>
               </button>
+            </div>
+
+            {/* Zona Kanan: Status Toast, Properti, Panduan & Slide-Over Ekspor */}
+            <div className="flex items-center gap-1.5">
+              {statusMsg && (
+                <span className="hidden rounded-full border border-[#00D294]/35 bg-[#00D294]/12 px-3 py-1 text-xs font-medium text-[#00D294] xl:inline-block">
+                  {statusMsg}
+                </span>
+              )}
 
               <button
                 type="button"
@@ -520,13 +475,13 @@ export function StudioApp() {
                 aria-label={
                   rightOpen ? "Tutup inspektur properti" : "Buka inspektur properti"
                 }
-                className={`flex items-center gap-1 rounded-sm border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
                   rightOpen
-                    ? "border-[#1B4D3E] bg-[#1B4D3E] text-[#FAF8F4]"
-                    : "border-[#E5E0D8] bg-white text-[#171717] hover:bg-[#F1ECE2]"
+                    ? "border-[#E5E5E5] bg-[#262626] font-semibold text-[#FAFAFA]"
+                    : "border-white/15 bg-[#141414] text-white/80 hover:bg-[#262626] hover:text-[#FAFAFA]"
                 }`}
               >
-                <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <PanelRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span className="hidden sm:inline">Properti</span>
               </button>
 
@@ -540,125 +495,205 @@ export function StudioApp() {
                 }}
                 aria-label="Panduan studio"
                 title="Panduan studio"
-                className={`flex items-center gap-1 rounded-sm border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
                   guideOpen
-                    ? "border-[#B83B24] bg-[#B83B24]/10 text-[#B83B24]"
-                    : "border-[#E5E0D8] bg-white text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
+                    ? "border-[#FCBB00]/50 bg-[#FCBB00]/15 text-[#FCBB00]"
+                    : "border-white/15 bg-[#141414] text-white/80 hover:bg-[#262626] hover:text-[#FAFAFA]"
                 }`}
               >
-                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Panduan</span>
+                <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden md:inline">Panduan</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setShowRplModal(true)}
-                aria-label="Info teknis RPL"
-                title="Info teknis RPL"
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
+                onClick={() => setExportSheetOpen(true)}
+                className="flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
               >
-                <Code2 className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSaveJson}
-                aria-label="Simpan proyek JSON"
-                title="Simpan JSON"
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
-              >
-                <Save className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <label
-                aria-label="Muat proyek JSON"
-                title="Muat JSON"
-                className="cursor-pointer rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
-              >
-                <FolderOpen className="h-4 w-4" aria-hidden="true" />
-                <input
-                  type="file"
-                  accept="application/json"
-                  onChange={handleImportJson}
-                  className="hidden"
-                />
-              </label>
-
-              <button
-                type="button"
-                aria-label="Reset templat awal"
-                title="Reset templat"
-                onClick={() => {
-                  dispatch({ type: "SET_DOC", doc: createInitialDocument() });
-                  setSelectedId(null);
-                  flashStatus("Kanvas dikembalikan ke awal.");
-                }}
-                className="rounded-sm border border-[#E5E0D8] bg-white p-1.5 text-[#5C574F] hover:bg-[#F1ECE2] hover:text-[#171717]"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                disabled={exporting !== null}
-                onClick={() => handleExport("png")}
-                className="flex items-center gap-1 rounded-sm border border-[#E5E0D8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2] disabled:opacity-50"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                {exporting === "png" ? "..." : "PNG"}
-              </button>
-              <button
-                type="button"
-                disabled={exporting !== null}
-                onClick={() => handleExport("pdf")}
-                className="flex items-center gap-1.5 rounded-sm bg-[#1B4D3E] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31] disabled:opacity-50"
-              >
-                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                {exporting === "pdf" ? "Proses..." : "PDF"}
+                <FileDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span>Ekspor</span>
               </button>
             </div>
           </header>
 
-          {/* Spacious Main Workspace */}
+          {/* Main Workspace */}
           <div className="relative flex min-h-0 flex-1 overflow-hidden">
-            {leftOpen && (
-              <LeftSidebar
-                doc={doc}
-                onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
-                onLoadStory={(storyId) => {
-                  dispatch({ type: "LOAD_STORY", storyId });
-                  setSelectedId(null);
-                  flashStatus("Templat cerita dimuat.");
-                }}
-                onSetPreset={(presetId) =>
-                  dispatch({ type: "SET_PRESET", presetId })
-                }
-                onSetLayout={(layoutId) =>
-                  dispatch({ type: "SET_LAYOUT", layoutId })
-                }
-                onUpdateMeta={(patch) => dispatch({ type: "UPDATE_META", patch })}
-                onAddLayer={(layer) => {
-                  dispatch({ type: "ADD_LAYER", layer });
-                  setSelectedId(layer.id);
-                }}
-              />
-            )}
-
-            <CanvasStage
+            {/* Icon Rail Permanen + Collapsible Drawer */}
+            <LeftSidebar
+              open={leftOpen}
+              onToggleOpen={setLeftOpen}
               doc={doc}
-              zoom={zoom}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              onUpdateLayer={(id, patch, record) =>
-                dispatch({ type: "UPDATE_LAYER", id, patch, record })
+              onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
+              onLoadStory={(storyId) => {
+                dispatch({ type: "LOAD_STORY", storyId });
+                setSelectedId(null);
+                flashStatus("Templat cerita dimuat.");
+              }}
+              onSetPreset={(presetId) =>
+                dispatch({ type: "SET_PRESET", presetId })
               }
+              onSetLayout={(layoutId) =>
+                dispatch({ type: "SET_LAYOUT", layoutId })
+              }
+              onUpdateMeta={(patch) => dispatch({ type: "UPDATE_META", patch })}
+              onAddLayer={(layer) => {
+                dispatch({ type: "ADD_LAYER", layer });
+                handleSelectLayer(layer.id);
+              }}
             />
+
+            {/* Kanvas + Floating Glass Docks */}
+            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-black">
+              <CanvasStage
+                doc={doc}
+                zoom={zoom}
+                selectedId={selectedId}
+                onSelect={handleSelectLayer}
+                onUpdateLayer={(id, patch, record) =>
+                  dispatch({ type: "UPDATE_LAYER", id, patch, record })
+                }
+              />
+
+              {/* Floating Bottom-Left Glass Dock: Undo, Redo & Zoom (Fitts's Law) */}
+              <div className="pointer-events-none absolute bottom-4 left-4 z-30 hidden md:flex">
+                <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-[#171717]/90 px-2.5 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
+                  <button
+                    type="button"
+                    disabled={history.past.length === 0}
+                    onClick={() => dispatch({ type: "UNDO" })}
+                    aria-label="Urungkan"
+                    title="Urungkan (Cmd/Ctrl+Z)"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={history.future.length === 0}
+                    onClick={() => dispatch({ type: "REDO" })}
+                    aria-label="Ulangi"
+                    title="Ulangi (Cmd/Ctrl+Shift+Z)"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <Redo2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+
+                  <div className="mx-1 h-4 w-px bg-white/15" />
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoom((z) => Math.max(0.35, +(z - 0.1).toFixed(2)))
+                    }
+                    aria-label="Perkecil kanvas"
+                    title="Perkecil"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626]"
+                  >
+                    <ZoomOut className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setZoom(0.62)}
+                    title="Reset zoom ke pas layar (62%)"
+                    className="font-ui-mono min-h-[32px] cursor-pointer rounded-full px-2 text-center text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                  >
+                    {Math.round(zoom * 100)}%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))
+                    }
+                    aria-label="Perbesar kanvas"
+                    title="Perbesar"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626]"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Floating Bottom-Center Page & Mission Glass Dock */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-[#171717]/90 px-3 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
+                  <div className="flex items-center gap-1">
+                    {pages.map((p, idx) => {
+                      const active = idx === activePageIndex;
+                      return (
+                        <div
+                          key={p.id}
+                          className={`flex items-center rounded-full ${
+                            active
+                              ? "bg-[#E5E5E5] font-semibold text-[#171717]"
+                              : "text-white/70 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              dispatch({ type: "SELECT_PAGE", index: idx });
+                              setSelectedId(null);
+                            }}
+                            className="min-h-[32px] cursor-pointer px-3 py-1 text-xs"
+                          >
+                            Hal {idx + 1}
+                          </button>
+                          {pages.length > 1 && active && (
+                            <button
+                              type="button"
+                              aria-label="Hapus halaman aktif"
+                              title="Hapus halaman ini"
+                              onClick={() => {
+                                dispatch({ type: "DELETE_PAGE", index: idx });
+                                setSelectedId(null);
+                              }}
+                              className="flex h-7 w-6 cursor-pointer items-center justify-center pr-1.5 text-[#171717]/70 hover:text-[#B83B24]"
+                            >
+                              <Trash2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      aria-label="Tambah halaman baru"
+                      onClick={() => {
+                        dispatch({ type: "ADD_PAGE" });
+                        setSelectedId(null);
+                        flashStatus("Halaman baru ditambah.");
+                      }}
+                      className="flex min-h-[32px] cursor-pointer items-center gap-1 rounded-full border border-dashed border-white/25 px-2.5 py-1 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <Plus className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Hal</span>
+                    </button>
+                  </div>
+
+                  <div className="h-4 w-px bg-white/15" />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRightTab("misi");
+                      setRightOpen(true);
+                    }}
+                    className="font-ui-mono flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[#00D294] hover:bg-[#262626]"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Misi {doneMissionCount}/4</span>
+                  </button>
+                </div>
+              </div>
+            </div>
 
             {rightOpen && (
               <RightInspector
                 doc={doc}
                 selectedId={selectedId}
-                onSelect={setSelectedId}
+                activeTab={rightTab}
+                onChangeTab={setRightTab}
+                onSelect={handleSelectLayer}
                 onUpdateLayer={(id, patch, record) =>
                   dispatch({ type: "UPDATE_LAYER", id, patch, record })
                 }
@@ -675,79 +710,6 @@ export function StudioApp() {
                 }
               />
             )}
-
-            {/* Floating Bottom-Center Page & Mission Dock */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-4">
-              <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-md border border-[#171717] bg-[#FAF8F4]/95 px-3 py-1.5 text-xs shadow-[4px_4px_0px_rgba(23,23,23,0.18)] backdrop-blur-xs">
-                <div className="flex items-center gap-1">
-                  {pages.map((p, idx) => {
-                    const active = idx === activePageIndex;
-                    return (
-                      <div
-                        key={p.id}
-                        className={`flex items-center rounded-xs border ${
-                          active
-                            ? "border-[#171717] bg-[#F1ECE2] font-bold text-[#171717]"
-                            : "border-transparent text-[#5C574F] hover:bg-[#F1ECE2]/70"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            dispatch({ type: "SELECT_PAGE", index: idx });
-                            setSelectedId(null);
-                          }}
-                          className="px-2 py-1 text-xs"
-                        >
-                          Hal {idx + 1}
-                        </button>
-                        {pages.length > 1 && active && (
-                          <button
-                            type="button"
-                            aria-label="Hapus halaman aktif"
-                            title="Hapus halaman ini"
-                            onClick={() => {
-                              dispatch({ type: "DELETE_PAGE", index: idx });
-                              setSelectedId(null);
-                            }}
-                            className="pr-1.5 text-[#5C574F] hover:text-[#B83B24]"
-                          >
-                            <Trash2 className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    aria-label="Tambah halaman baru"
-                    onClick={() => {
-                      dispatch({ type: "ADD_PAGE" });
-                      setSelectedId(null);
-                      flashStatus("Halaman baru ditambah.");
-                    }}
-                    className="flex items-center gap-1 rounded-xs border border-dashed border-[#A89F91] px-2 py-1 text-xs font-semibold text-[#1B4D3E] hover:bg-[#F1ECE2]"
-                  >
-                    <Plus className="h-3 w-3" aria-hidden="true" />
-                    Hal
-                  </button>
-                </div>
-
-                <div className="h-4 w-px bg-[#E5E0D8]" />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(null);
-                    setRightOpen(true);
-                  }}
-                  className="flex items-center gap-1.5 rounded-xs px-2 py-1 text-xs font-semibold text-[#1B4D3E] hover:bg-[#F1ECE2]"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Misi {doneMissionCount}/4
-                </button>
-              </div>
-            </div>
 
             {/* Always-Accessible Interactive AI Guide Assistant */}
             <StudioGuideAssistant
@@ -768,7 +730,7 @@ export function StudioApp() {
               }}
               onOpenLeft={() => setLeftOpen(true)}
               onOpenRight={() => {
-                setSelectedId(null);
+                setRightTab("misi");
                 setRightOpen(true);
               }}
               onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
@@ -779,6 +741,150 @@ export function StudioApp() {
               onInsertHelperSticker={insertHelperSticker}
             />
           </div>
+        </div>
+      )}
+
+      {/* Opsi A Slide-Over Export & Project Sheet (Pryzm /studio Export Sheet) */}
+      {view === "studio" && exportSheetOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <button
+            type="button"
+            aria-label="Tutup panel ekspor"
+            onClick={() => setExportSheetOpen(false)}
+            className="flex-1 cursor-pointer bg-black/65 backdrop-blur-xs"
+          />
+          <aside
+            aria-label="Panel ekspor dan proyek"
+            className="flex h-full w-[min(92vw,24rem)] flex-col border-l border-white/15 bg-[#141414] text-[#FAFAFA] shadow-[-12px_0_40px_rgba(0,0,0,0.75)]"
+          >
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/11 px-5">
+              <div>
+                <h2 className="font-heading text-base font-semibold text-[#FAFAFA]">
+                  Ekspor &amp; Proyek
+                </h2>
+                <p className="text-[11px] text-white/60">
+                  {doc.title} · {pages.length} halaman
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExportSheetOpen(false)}
+                aria-label="Tutup"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#171717] text-white/70 hover:bg-[#262626] hover:text-[#FAFAFA]"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-5 overflow-y-auto p-5">
+              <section className="space-y-2.5">
+                <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                  Unduh hasil karya
+                </h3>
+                <button
+                  type="button"
+                  disabled={exporting !== null}
+                  onClick={() => handleExport("pdf")}
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#E5E5E5] px-4 py-2.5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 disabled:opacity-50"
+                >
+                  <FileDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    {exporting === "pdf"
+                      ? "Menyiapkan PDF..."
+                      : `Unduh PDF (${pages.length} halaman A4)`}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={exporting !== null}
+                  onClick={() => handleExport("png")}
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-[#171717] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626] disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    {exporting === "png"
+                      ? "Menyiapkan PNG..."
+                      : "Unduh gambar PNG (Resolusi 2×)"}
+                  </span>
+                </button>
+              </section>
+
+              <section className="space-y-2 border-t border-white/11 pt-4">
+                <label className="block">
+                  <span className="text-xs font-semibold text-[#FAFAFA]">
+                    Kombinasi tipografi komik
+                  </span>
+                  <select
+                    aria-label="Pilih kombinasi Google Font"
+                    value={fontPreset}
+                    onChange={(e) =>
+                      handleFontChange(e.target.value as FontPresetKey)
+                    }
+                    className="mt-1.5 min-h-[40px] w-full cursor-pointer rounded-xl border border-white/15 bg-[#171717] px-3 py-2 text-xs font-medium text-[#FAFAFA]"
+                  >
+                    {Object.entries(FONT_PRESETS).map(([key, val]) => (
+                      <option key={key} value={key}>
+                        {val.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </section>
+
+              <section className="space-y-2 border-t border-white/11 pt-4">
+                <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                  Berkas proyek &amp; utilitas
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveJson}
+                    className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#171717] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                  >
+                    <Save className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Simpan JSON</span>
+                  </button>
+
+                  <label className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#171717] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]">
+                    <FolderOpen className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Muat JSON</span>
+                    <input
+                      type="file"
+                      accept="application/json"
+                      onChange={handleImportJson}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    dispatch({ type: "SET_DOC", doc: createInitialDocument() });
+                    setSelectedId(null);
+                    setExportSheetOpen(false);
+                    flashStatus("Kanvas dikembalikan ke awal.");
+                  }}
+                  className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#FF6568]/35 bg-[#FF6568]/10 px-3 text-xs font-medium text-[#FF6568] hover:bg-[#FF6568]/20"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Reset kanvas ke templat awal</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportSheetOpen(false);
+                    setShowRplModal(true);
+                  }}
+                  className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-[#171717] px-3 text-xs font-medium text-white/70 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                >
+                  <Code2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Info teknis RPL &amp; arsitektur</span>
+                </button>
+              </section>
+            </div>
+          </aside>
         </div>
       )}
 
