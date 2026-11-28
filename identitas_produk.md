@@ -141,7 +141,7 @@ Studio juga mempertahankan dua preset alternatif di pemilih font bagi siswa atau
 
 ## 5. Standar Aset & Elemen Visual Studio
 
-Standar aset disatukan mengacu pada gaya **Komik 2D Garis Tinta Konsisten** seperti pada `public/assets/folklore/timun-3.png`.
+Standar aset disatukan mengacu pada gaya **Komik 2D Garis Tinta Konsisten** seperti pada `public/assets/folklore/timun-3.webp`.
 
 ### A. Ilustrasi Cerita (`public/assets/folklore/`)
 

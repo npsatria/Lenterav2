@@ -155,7 +155,7 @@ export function WelcomeScreen({
 
           <figure className={`${PANEL} sm:col-span-2 lg:row-start-1`}>
             <img
-              src="/assets/folklore/timun-3.png"
+              src="/assets/folklore/timun-3.webp"
               alt="Timun Mas berlari sambil menebar biji mentimun, Buto Ijo sibuk melahap mentimun di kebun"
               width={960}
               height={540}
@@ -170,7 +170,7 @@ export function WelcomeScreen({
 
           <figure className={`${PANEL} lg:row-start-2`}>
             <img
-              src="/assets/folklore/timun-4.png"
+              src="/assets/folklore/timun-4.webp"
               alt="Timun Mas melempar jarum, Buto Ijo terjepit di hutan bambu berduri"
               width={960}
               height={540}
@@ -185,7 +185,7 @@ export function WelcomeScreen({
 
           <figure className={`${PANEL} lg:row-start-2`}>
             <img
-              src="/assets/folklore/timun-5.png"
+              src="/assets/folklore/timun-5.webp"
               alt="Timun Mas menebar garam di pantai, Buto Ijo tenggelam di lautan"
               width={960}
               height={540}

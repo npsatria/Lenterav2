@@ -63,7 +63,15 @@ export type StudioAction =
 const MAX_HISTORY = 50;
 
 export function normalizeDocument(raw: StudioDocument): StudioDocument {
-  const pages = getDocPages(raw);
+  // Autosave/JSON lama masih menunjuk aset .png/.jpg yang sudah diganti .webp.
+  const pages = getDocPages(raw).map((page) => ({
+    ...page,
+    layers: page.layers.map((layer) =>
+      "src" in layer && layer.src.startsWith("/assets/folklore/")
+        ? { ...layer, src: layer.src.replace(/\.(png|jpg)$/, ".webp") }
+        : layer
+    ),
+  }));
   const idx = clamp(raw.activePageIndex ?? 0, 0, pages.length - 1);
   const active = pages[idx];
   return {
