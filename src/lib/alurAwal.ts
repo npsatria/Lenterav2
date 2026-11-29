@@ -233,3 +233,174 @@ export function resetStudioGuide(env?: OnboardingEnv): void {
     // ignore
   }
 }
+
+export const CLOUD_UPLOADS_STORAGE_KEY = "lentera-studio-cloud-uploads-v1";
+export const MAX_UPLOAD_IMAGE_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_IMAGE_MIME_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+] as const;
+
+export interface UploadedCloudAsset {
+  key: string;
+  publicUrl: string;
+  name: string;
+  contentType: string;
+  size: number;
+  uploadedAt: string;
+}
+
+export function validateUploadImageFile(file: {
+  type: string;
+  size: number;
+}): string | null {
+  if (
+    !ALLOWED_IMAGE_MIME_TYPES.includes(
+      file.type as (typeof ALLOWED_IMAGE_MIME_TYPES)[number]
+    )
+  ) {
+    return "Format gambar harus PNG, JPG, atau WebP.";
+  }
+  if (file.size > MAX_UPLOAD_IMAGE_BYTES) {
+    return "Ukuran gambar maksimal 5 MB.";
+  }
+  return null;
+}
+
+export function readUploadedAssets(env?: OnboardingEnv): UploadedCloudAsset[] {
+  const r = resolveEnv(env);
+  try {
+    const raw = r.localStorage?.getItem(CLOUD_UPLOADS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is UploadedCloudAsset =>
+        Boolean(item) &&
+        typeof item.key === "string" &&
+        typeof item.publicUrl === "string" &&
+        typeof item.name === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function recordUploadedAsset(
+  asset: UploadedCloudAsset,
+  hasConsented: boolean,
+  env?: OnboardingEnv
+): UploadedCloudAsset[] {
+  const existing = readUploadedAssets(env).filter(
+    (item) => item.publicUrl !== asset.publicUrl
+  );
+  const next = [asset, ...existing].slice(0, 20);
+  if (hasConsented) {
+    const r = resolveEnv(env);
+    try {
+      r.localStorage?.setItem(CLOUD_UPLOADS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return next;
+}
+
+export function clearUploadedAssets(env?: OnboardingEnv): void {
+  const r = resolveEnv(env);
+  try {
+    r.localStorage?.removeItem(CLOUD_UPLOADS_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export async function uploadImageToCloudflareR2(
+  file: File,
+  presignEndpoint: string
+): Promise<UploadedCloudAsset> {
+  const presignRes = await fetch(presignEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      filename: file.name,
+      contentType: file.type,
+      size: file.size,
+    }),
+  });
+
+  if (!presignRes.ok) {
+    throw new Error("Gagal meminta izin unggah ke server R2.");
+  }
+
+  const data = (await presignRes.json()) as Partial<{
+    uploadUrl: string;
+    publicUrl: string;
+    key: string;
+  }>;
+
+  if (!data.uploadUrl || !data.publicUrl || !data.key) {
+    throw new Error("Respons endpoint R2 tidak lengkap.");
+  }
+
+  const putRes = await fetch(data.uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  });
+
+  if (!putRes.ok) {
+    throw new Error("Gagal mengunggah file gambar ke Cloudflare R2.");
+  }
+
+  return {
+    key: data.key,
+    publicUrl: data.publicUrl,
+    name: file.name.replace(/\.[^.]+$/, ""),
+    contentType: file.type,
+    size: file.size,
+    uploadedAt: new Date().toISOString(),
+  };
+}
+
+export async function uploadImageToCloudinary(
+  file: File,
+  cloudName: string,
+  uploadPreset: string
+): Promise<UploadedCloudAsset> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", uploadPreset);
+
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error("Gagal mengunggah gambar ke Cloudinary.");
+  }
+
+  const data = (await res.json()) as Partial<{
+    secure_url: string;
+    public_id: string;
+    bytes: number;
+  }>;
+
+  if (!data.secure_url || !data.public_id) {
+    throw new Error("Respons Cloudinary tidak lengkap.");
+  }
+
+  return {
+    key: data.public_id,
+    publicUrl: data.secure_url,
+    name: file.name.replace(/\.[^.]+$/, ""),
+    contentType: file.type,
+    size: typeof data.bytes === "number" ? data.bytes : file.size,
+    uploadedAt: new Date().toISOString(),
+  };
+}

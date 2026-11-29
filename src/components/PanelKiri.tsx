@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlignLeft,
   BookOpen,
@@ -22,6 +22,15 @@ import {
 import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import { STICKER_CATALOG } from "../data/stiker";
 import { PAGE_PRESETS, PANEL_LAYOUT_META } from "../lib/hitunganKanvas";
+import {
+  clearUploadedAssets,
+  readUploadedAssets,
+  recordUploadedAsset,
+  uploadImageToCloudflareR2,
+  uploadImageToCloudinary,
+  validateUploadImageFile,
+  type UploadedCloudAsset,
+} from "../lib/alurAwal";
 import type {
   BubbleStyle,
   NewStudioLayer,
@@ -36,6 +45,7 @@ type AssetSubTab = "ilustrasi" | "stiker" | "unggah";
 interface LeftSidebarProps {
   open: boolean;
   onToggleOpen: (next: boolean) => void;
+  hasConsented?: boolean;
   doc: StudioDocument;
   onOpenAtlas: () => void;
   onLoadStory: (storyId: string) => void;
@@ -125,6 +135,7 @@ function PanelLayoutThumbnail({ layoutId }: { layoutId: PanelLayoutId }) {
 export function LeftSidebar({
   open,
   onToggleOpen,
+  hasConsented = false,
   doc,
   onOpenAtlas,
   onLoadStory,
@@ -137,6 +148,27 @@ export function LeftSidebar({
   const [assetSubTab, setAssetSubTab] = useState<AssetSubTab>("ilustrasi");
   const [precisionOpen, setPrecisionOpen] = useState(false);
   const [assetFilter, setAssetFilter] = useState<string>("all");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
+  const [cloudAssets, setCloudAssets] = useState<UploadedCloudAsset[]>([]);
+
+  const cloudinaryCloudName =
+    process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim() ?? "";
+  const cloudinaryUploadPreset =
+    process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET?.trim() ?? "";
+  const hasCloudinary = Boolean(cloudinaryCloudName && cloudinaryUploadPreset);
+  const r2Endpoint =
+    process.env.NEXT_PUBLIC_R2_UPLOAD_ENDPOINT?.trim() ?? "";
+  const activeCloudProvider = hasCloudinary
+    ? "cloudinary"
+    : r2Endpoint
+    ? "r2"
+    : null;
+
+  useEffect(() => {
+    setCloudAssets(readUploadedAssets());
+  }, []);
 
   function uid(prefix: string) {
     return `${prefix}-${Date.now().toString(36)}-${Math.random()
@@ -172,13 +204,73 @@ export function LeftSidebar({
     });
   }
 
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    setUploadError(null);
+    setUploadNotice(null);
+
+    const validationError = validateUploadImageFile(file);
+    if (validationError) {
+      setUploadError(validationError);
+      e.target.value = "";
+      return;
+    }
+
+    if (activeCloudProvider === "cloudinary") {
+      setUploading(true);
+      try {
+        const asset = await uploadImageToCloudinary(
+          file,
+          cloudinaryCloudName,
+          cloudinaryUploadPreset
+        );
+        addImageAsset(asset.publicUrl, asset.name);
+        const next = recordUploadedAsset(asset, hasConsented);
+        setCloudAssets(next);
+        setUploadNotice("Gambar tersimpan di Cloudinary.");
+      } catch (err) {
+        setUploadError(
+          err instanceof Error
+            ? err.message
+            : "Gagal mengunggah gambar ke Cloudinary."
+        );
+      } finally {
+        setUploading(false);
+        e.target.value = "";
+      }
+      return;
+    }
+
+    if (activeCloudProvider === "r2") {
+      setUploading(true);
+      try {
+        const asset = await uploadImageToCloudflareR2(file, r2Endpoint);
+        addImageAsset(asset.publicUrl, asset.name);
+        const next = recordUploadedAsset(asset, hasConsented);
+        setCloudAssets(next);
+        setUploadNotice("Gambar tersimpan di Cloudflare R2.");
+      } catch (err) {
+        setUploadError(
+          err instanceof Error
+            ? err.message
+            : "Gagal unggah ke Cloudflare R2."
+        );
+      } finally {
+        setUploading(false);
+        e.target.value = "";
+      }
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
         addImageAsset(reader.result, file.name.replace(/\.[^.]+$/, ""));
+        setUploadNotice(
+          "Mode lokal browser. Isi NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME dan NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET untuk simpan ke Cloudinary."
+        );
       }
     };
     reader.readAsDataURL(file);
@@ -850,19 +942,107 @@ export function LeftSidebar({
 
                 {assetSubTab === "unggah" && (
                   <div className="space-y-3">
-                    <label className="flex min-h-[128px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/25 bg-[#171717] px-4 py-6 text-center text-xs font-semibold text-[#FAFAFA] transition-colors hover:border-white/45 hover:bg-[#262626]">
+                    <div className="flex items-center justify-between rounded-xl border border-white/11 bg-[#171717] px-3 py-2 text-[11px]">
+                      <span className="flex items-center gap-1.5 font-medium text-white/80">
+                        <Cloud
+                          className={`h-3.5 w-3.5 ${
+                            activeCloudProvider !== null
+                              ? "text-[#00D294]"
+                              : "text-white/50"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {activeCloudProvider === "cloudinary"
+                          ? "Cloudinary aktif · Gratis selamanya"
+                          : activeCloudProvider === "r2"
+                          ? "Cloudflare R2 aktif"
+                          : "Mode lokal · Cloud siap disambungkan"}
+                      </span>
+                      <span className="text-[10px] text-white/50">
+                        Maks 5 MB
+                      </span>
+                    </div>
+
+                    <label
+                      className={`flex min-h-[128px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/25 bg-[#171717] px-4 py-6 text-center text-xs font-semibold text-[#FAFAFA] transition-colors ${
+                        uploading
+                          ? "cursor-wait opacity-70"
+                          : "cursor-pointer hover:border-white/45 hover:bg-[#262626]"
+                      }`}
+                    >
                       <Upload className="h-5 w-5 text-[#E5E5E5]" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Pilih gambar dari perangkat</span>
+                      <span>
+                        {uploading
+                          ? activeCloudProvider === "cloudinary"
+                            ? "Mengunggah ke Cloudinary..."
+                            : "Mengunggah ke Cloudflare R2..."
+                          : "Pilih gambar dari perangkat"}
+                      </span>
                       <span className="text-[11px] font-normal text-white/60">
                         Mendukung PNG, JPG, dan WebP
                       </span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/png,image/jpeg,image/webp"
+                        disabled={uploading}
                         onChange={handleFileUpload}
                         className="hidden"
                       />
                     </label>
+
+                    {uploadError && (
+                      <p className="rounded-xl border border-[#B83B24]/50 bg-[#B83B24]/15 px-3 py-2 text-[11px] text-[#FCA5A5]">
+                        {uploadError}
+                      </p>
+                    )}
+
+                    {uploadNotice && (
+                      <p className="rounded-xl border border-[#00D294]/30 bg-[#00D294]/10 px-3 py-2 text-[11px] text-[#A7F3D0]">
+                        {uploadNotice}
+                      </p>
+                    )}
+
+                    {cloudAssets.length > 0 && (
+                      <div className="space-y-2 border-t border-white/11 pt-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-semibold text-white/80">
+                            Tersimpan di Cloud ({cloudAssets.length})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              clearUploadedAssets();
+                              setCloudAssets([]);
+                            }}
+                            className="cursor-pointer text-[11px] text-white/55 hover:text-white"
+                          >
+                            Hapus riwayat
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          {cloudAssets.map((item) => (
+                            <button
+                              key={item.publicUrl}
+                              type="button"
+                              onClick={() =>
+                                addImageAsset(item.publicUrl, item.name)
+                              }
+                              className="group cursor-pointer overflow-hidden rounded-xl border border-white/11 bg-[#171717] text-left transition-colors hover:border-white/30"
+                            >
+                              <img
+                                src={item.publicUrl}
+                                alt={item.name}
+                                loading="lazy"
+                                className="h-16 w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                              />
+                              <div className="truncate px-2 py-1 text-[10px] font-medium text-[#E5E5E5]">
+                                {item.name}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </>

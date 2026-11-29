@@ -118,7 +118,9 @@ export function StudioApp() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
     } catch {
-      // ignore storage quota errors
+      setStatusMsg(
+        "Penyimpanan browser penuh. Sambungkan Cloudinary untuk menyimpan gambar."
+      );
     }
   }, [doc, hydrated, hasConsented]);
 
@@ -491,6 +493,7 @@ export function StudioApp() {
             <LeftSidebar
               open={leftOpen}
               onToggleOpen={setLeftOpen}
+              hasConsented={hasConsented}
               doc={doc}
               onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
               onLoadStory={(storyId) => {
