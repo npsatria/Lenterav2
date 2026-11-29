@@ -1,0 +1,329 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6] [cursor=pointer]
+        - link [ref=e8] [cursor=pointer]:
+          - /url: https://indonesiakaya.com
+      - link [ref=e10] [cursor=pointer]:
+        - /url: "https://indonesiakaya.com  "
+        - heading [level=1] [ref=e11]
+      - generic [ref=e13]:
+        - link "Kalender Kegiatan" [ref=e15] [cursor=pointer]:
+          - /url: https://indonesiakaya.com/events
+        - link "Media Sosial Media Sosial Indonesia Kaya" [ref=e18] [cursor=pointer]:
+          - /url: https://indonesiakaya.com/media-sosial
+          - generic [ref=e19]: Media Sosial
+          - img "Media Sosial Indonesia Kaya" [ref=e24]
+        - generic [ref=e29] [cursor=pointer]
+  - main [ref=e30]:
+    - heading "Tagar" [level=2] [ref=e36]
+    - generic [ref=e38]:
+      - heading [level=2] [ref=e43]:
+        - text: 36 artikel dengan tagar
+        - strong [ref=e44]: Cerita Rakyat
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - link [ref=e48] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-papua-legenda-cabo-pui/
+            - 'img "Cerita Rakyat Papua: Legenda Cabo Pui dan Batu Ajaib" [ref=e49]'
+          - generic [ref=e50]:
+            - link "Kesenian" [ref=e52] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e54] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-papua-legenda-cabo-pui/
+              - 'heading "Cerita Rakyat Papua: Legenda Cabo Pui dan Batu Ajaib" [level=3] [ref=e55]'
+        - generic [ref=e56]:
+          - link [ref=e58] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-sulawesi-barat-samba-paria/
+            - 'img "Cerita Rakyat Sulawesi Barat: Samba Paria, Gadis Pemberani Penakluk Raja" [ref=e59]'
+          - generic [ref=e60]:
+            - link "Kesenian" [ref=e62] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e64] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-sulawesi-barat-samba-paria/
+              - 'heading "Cerita Rakyat Sulawesi Barat: Samba Paria, Gadis Pemberani Penakluk Raja" [level=3] [ref=e65]'
+        - generic [ref=e66]:
+          - link [ref=e68] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-sulawesi-selatan-nenek-pakande/
+            - 'img "Cerita Rakyat Sulawesi Selatan: Nenek Pakande yang Suka Memakan Anak-Anak" [ref=e69]'
+          - generic [ref=e70]:
+            - link "Kesenian" [ref=e72] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e74] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-sulawesi-selatan-nenek-pakande/
+              - 'heading "Cerita Rakyat Sulawesi Selatan: Nenek Pakande yang Suka Memakan Anak-Anak" [level=3] [ref=e75]'
+        - generic [ref=e76]:
+          - link [ref=e78] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jambi-legenda-danau-kaco/
+            - 'img "Cerita Rakyat Jambi: Asal-usul Danau Kaco" [ref=e79]'
+          - generic [ref=e80]:
+            - link "Kesenian" [ref=e82] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e84] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jambi-legenda-danau-kaco/
+              - 'heading "Cerita Rakyat Jambi: Asal-usul Danau Kaco" [level=3] [ref=e85]'
+        - generic [ref=e86]:
+          - link [ref=e88] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-gorontalo-lahilote-dan-putri-kayangan/
+            - 'img "Cerita Rakyat Gorontalo: Lahilote dan Putri Kayangan, Kisah Cinta Tragis dari Pesisir Sohe" [ref=e89]'
+          - generic [ref=e90]:
+            - link "Kesenian" [ref=e92] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e94] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-gorontalo-lahilote-dan-putri-kayangan/
+              - 'heading "Cerita Rakyat Gorontalo: Lahilote dan Putri Kayangan, Kisah Cinta Tragis dari Pesisir Sohe" [level=3] [ref=e95]'
+        - generic [ref=e96]:
+          - link [ref=e98] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-timur-telaga-sarangan/
+            - 'img "Cerita Rakyat Jawa Timur: Sepasang Naga dan Terbentuknya Telaga Sarangan" [ref=e99]'
+          - generic [ref=e100]:
+            - link "Kesenian" [ref=e102] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e104] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-timur-telaga-sarangan/
+              - 'heading "Cerita Rakyat Jawa Timur: Sepasang Naga dan Terbentuknya Telaga Sarangan" [level=3] [ref=e105]'
+        - generic [ref=e106]:
+          - link [ref=e108] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-kalimantan-selatan-putri-junjung-buih/
+            - 'img "Cerita Rakyat Kalimantan Selatan: Putri Junjung Buih, Legenda Bayi Ajaib yang Menceritakan Asal-usul Kota Banjarmasin" [ref=e109]'
+          - generic [ref=e110]:
+            - link "Kesenian" [ref=e112] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e114] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-kalimantan-selatan-putri-junjung-buih/
+              - 'heading "Cerita Rakyat Kalimantan Selatan: Putri Junjung Buih, Legenda Bayi Ajaib yang Menceritakan Asal-usul Kota Banjarmasin" [level=3] [ref=e115]'
+        - generic [ref=e116]:
+          - link [ref=e118] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-bali-bawang-dan-kesuna/
+            - 'img "Cerita Rakyat Bali: Bawang dan Kesuna, Kisah Pertarungan Karma Baik vs Karma Buruk" [ref=e119]'
+          - generic [ref=e120]:
+            - link "Kesenian" [ref=e122] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e124] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-bali-bawang-dan-kesuna/
+              - 'heading "Cerita Rakyat Bali: Bawang dan Kesuna, Kisah Pertarungan Karma Baik vs Karma Buruk" [level=3] [ref=e125]'
+        - generic [ref=e126]:
+          - link [ref=e128] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-lutung-kasarung/
+            - 'img "Cerita Rakyat Jawa: Kisah Lutung Kasarung dalam Mencari Cinta Sejati" [ref=e129]'
+          - generic [ref=e130]:
+            - link "Kesenian" [ref=e132] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e134] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-lutung-kasarung/
+              - 'heading "Cerita Rakyat Jawa: Kisah Lutung Kasarung dalam Mencari Cinta Sejati" [level=3] [ref=e135]'
+        - generic [ref=e136]:
+          - link [ref=e138] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-bali-manik-angker/
+            - 'img "Cerita Rakyat Bali: Kisah Manik Angker, Penyebab Terbelahnya Pulau Jawa dan Bali" [ref=e139]'
+          - generic [ref=e140]:
+            - link "Kesenian" [ref=e142] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e144] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-bali-manik-angker/
+              - 'heading "Cerita Rakyat Bali: Kisah Manik Angker, Penyebab Terbelahnya Pulau Jawa dan Bali" [level=3] [ref=e145]'
+        - generic [ref=e146]:
+          - link [ref=e148] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-legenda-aji-saka/
+            - 'img "Cerita Rakyat Jawa: Legenda Aji Saka, sang Pencipta Aksara Jawa" [ref=e149]'
+          - generic [ref=e150]:
+            - link "Kesenian" [ref=e152] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e154] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-legenda-aji-saka/
+              - 'heading "Cerita Rakyat Jawa: Legenda Aji Saka, sang Pencipta Aksara Jawa" [level=3] [ref=e155]'
+        - generic [ref=e156]:
+          - link [ref=e158] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-barat-legenda-nyi-roro-kidul/
+            - 'img "Cerita Rakyat Jawa Barat: Asal-usul Nyi Roro Kidul dan Kerajaannya yang Penuh Misteri" [ref=e159]'
+          - generic [ref=e160]:
+            - link "Kesenian" [ref=e162] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - link [ref=e164] [cursor=pointer]:
+              - /url: https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-jawa-barat-legenda-nyi-roro-kidul/
+              - 'heading "Cerita Rakyat Jawa Barat: Asal-usul Nyi Roro Kidul dan Kerajaannya yang Penuh Misteri" [level=3] [ref=e165]'
+      - generic [ref=e167]:
+        - text: "1"
+        - link "2" [ref=e168] [cursor=pointer]:
+          - /url: https://indonesiakaya.com/tag/cerita-rakyat/page/2/
+        - link "3" [ref=e169] [cursor=pointer]:
+          - /url: https://indonesiakaya.com/tag/cerita-rakyat/page/3/
+        - link [ref=e170] [cursor=pointer]:
+          - /url: https://indonesiakaya.com/tag/cerita-rakyat/page/2/
+  - contentinfo [ref=e172]:
+    - generic [ref=e173]:
+      - link [ref=e176] [cursor=pointer]:
+        - /url: https://indonesiakaya.com
+      - generic [ref=e178]:
+        - generic [ref=e179]:
+          - link [ref=e180] [cursor=pointer]:
+            - /url: https://indonesiakaya.com
+            - heading "Indonesia Kaya" [level=5] [ref=e181]
+          - list [ref=e182]:
+            - listitem [ref=e183]:
+              - link "Tentang Kami" [ref=e184] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tentang-kami
+            - listitem [ref=e185]:
+              - link "Hubungi Kami" [ref=e186] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/hubungi-kami
+        - generic [ref=e187]:
+          - heading "Ikuti Kami" [level=5] [ref=e188]
+          - list [ref=e189]:
+            - listitem [ref=e190]:
+              - link "Instagram" [ref=e191] [cursor=pointer]:
+                - /url: https://www.instagram.com/indonesia_kaya
+            - listitem [ref=e192]:
+              - link "Facebook" [ref=e193] [cursor=pointer]:
+                - /url: https://id-id.facebook.com/IndonesiaKaya
+            - listitem [ref=e194]:
+              - link "Youtube" [ref=e195] [cursor=pointer]:
+                - /url: https://www.youtube.com/channel/UCu4kAVdaLhX-9UZt1f9-ARg
+            - listitem [ref=e196]:
+              - link "Twitter" [ref=e197] [cursor=pointer]:
+                - /url: https://twitter.com/indonesiakaya
+            - listitem [ref=e198]:
+              - link "TikTok" [ref=e199] [cursor=pointer]:
+                - /url: https://vt.tiktok.com/ZGJBQJuYc/
+        - generic [ref=e200]:
+          - heading "Kegiatan Kami" [level=5] [ref=e201]
+          - list [ref=e202]:
+            - listitem [ref=e203]:
+              - link "Ruang Kreatif Seni Pertunjukkan" [ref=e204] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/ruang-kreatif-seni-pertunjukan/
+            - listitem [ref=e205]:
+              - link "GIKsatudekade" [ref=e206] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/giksatudekade
+            - listitem [ref=e207]:
+              - link "Ruang Kreatif IMB" [ref=e208] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/ruangkreatifimb
+            - listitem [ref=e209]:
+              - link "Indonesia Menari" [ref=e210] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/indonesia-menari-2025
+            - listitem [ref=e211]:
+              - link "Payung Fantasi" [ref=e212] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/produksi2022
+        - generic [ref=e213]:
+          - link [ref=e214] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/kunjungi-kami/galeri-indonesia-kaya
+            - heading "Kunjungi Kami" [level=5] [ref=e215]
+          - list [ref=e216]:
+            - listitem [ref=e217]:
+              - link "Galeri Indonesia Kaya" [ref=e218] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/kunjungi-kami/galeri-indonesia-kaya
+            - listitem [ref=e219]:
+              - link "Taman Indonesia Kaya" [ref=e220] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/kunjungi-kami/taman-indonesia-kaya
+        - generic [ref=e221]:
+          - link [ref=e222] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/pustaka-indonesia
+            - heading "Pustaka Indonesia" [level=5] [ref=e223]
+          - list [ref=e224]:
+            - listitem [ref=e225]:
+              - link "Kesenian" [ref=e226] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/pustaka-indonesia-category/kesenian/
+            - listitem [ref=e227]:
+              - link "Tradisi" [ref=e228] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/pustaka-indonesia-category/tradisi/
+            - listitem [ref=e229]:
+              - link "Pariwisata" [ref=e230] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/pustaka-indonesia-category/pariwisata/
+            - listitem [ref=e231]:
+              - link "Kuliner" [ref=e232] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/pustaka-indonesia-category/kuliner/
+        - generic [ref=e233]:
+          - link [ref=e234] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/tokoh-indonesia
+            - heading "Tokoh Indonesia" [level=5] [ref=e235]
+          - list [ref=e236]:
+            - listitem [ref=e237]:
+              - link "Mini Biografi" [ref=e238] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tokoh-indonesia-category/mini-biografi/
+            - listitem [ref=e239]:
+              - link "Tokoh" [ref=e240] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tokoh-indonesia-category/tokoh/
+        - generic [ref=e241]:
+          - link [ref=e242] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/indonesia-kaya-tv
+            - heading "Indonesia Kaya TV" [level=5] [ref=e243]
+          - list [ref=e244]:
+            - listitem [ref=e245]:
+              - link "Indonesia Kaya Cerita" [ref=e246] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tv-program/indonesia-kaya-cerita//
+            - listitem [ref=e247]:
+              - link "Jurnal Indonesia Kaya" [ref=e248] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tv-program/jurnal-indonesia-kaya/
+            - listitem [ref=e249]:
+              - link "Paras Cantik Indonesia" [ref=e250] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tv-program/paras-cantik-indonesia/
+            - listitem [ref=e251]:
+              - link "Kuliner Indonesia Kaya" [ref=e252] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tv-program/kuliner-indonesia-kaya/
+            - listitem [ref=e253]:
+              - link "Goresan Jejak" [ref=e254] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/tv-program/goresan-jejak/
+        - generic [ref=e255]:
+          - link [ref=e256] [cursor=pointer]:
+            - /url: https://indonesiakaya.com/agenda-budaya
+            - heading "Agenda Budaya" [level=5] [ref=e257]
+          - list [ref=e258]:
+            - listitem [ref=e259]:
+              - link "Liputan Budaya" [ref=e260] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/category/agenda-budaya
+            - listitem [ref=e261]:
+              - link "Jadwal Kegiatan" [ref=e262] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/events
+        - generic [ref=e263]:
+          - link [ref=e264] [cursor=pointer]:
+            - /url: "#"
+            - heading "Rangkai Pustaka" [level=5] [ref=e265]
+          - list [ref=e266]:
+            - listitem [ref=e267]:
+              - link "Cerita Rakyat" [ref=e268] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/rangkai-pustaka/cerita-rakyat/
+            - listitem [ref=e269]:
+              - link "Sastra Wajib Baca" [ref=e270] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/rangkai-pustaka/wajib-baca/
+            - listitem [ref=e271]:
+              - link "Mudik Raya" [ref=e272] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/rangkai-pustaka/mudik-raya/
+            - listitem [ref=e273]:
+              - link "Hari Merdeka" [ref=e274] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/rangkai-pustaka/hari-merdeka/
+            - listitem [ref=e275]:
+              - link "Maju Tak Gentar" [ref=e276] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/maju-tak-gentar/
+            - listitem [ref=e277]:
+              - link "Gelung Elok Nusantara" [ref=e278] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/rangkai-pustaka/gelung-elok-nusantara/
+            - listitem [ref=e279]:
+              - link "Kuliner Indonesia Kaya" [ref=e280] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/kuliner-indonesia-kaya/
+        - generic [ref=e281]:
+          - link [ref=e282] [cursor=pointer]:
+            - /url: "#"
+            - heading "Provinsi" [level=5] [ref=e283]
+          - list [ref=e284]:
+            - listitem [ref=e285]:
+              - link "Jawa Tengah" [ref=e286] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/provinsi-detail/jawa-tengah/
+            - listitem [ref=e287]:
+              - link "Sulawesi Utara" [ref=e288] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/provinsi-detail/sulawesi-utara/
+            - listitem [ref=e289]:
+              - link "Banten" [ref=e290] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/provinsi-detail/banten/
+            - listitem [ref=e291]:
+              - link "Lihat semua" [ref=e292] [cursor=pointer]:
+                - /url: https://indonesiakaya.com/provinsi/
+      - generic [ref=e294]:
+        - text: Berlangganan buletin Indonesia Kaya
+        - generic [ref=e296]:
+          - textbox "Alamat email kamu" [ref=e297]
+          - button "Daftar" [ref=e298] [cursor=pointer]
+    - generic [ref=e300]:
+      - generic [ref=e301]: © 2026 Indonesia Kaya
+      - generic [ref=e303]:
+        - generic [ref=e304]: Kembali ke atas
+        - link [ref=e305] [cursor=pointer]:
+          - /url: javascript:void(0);

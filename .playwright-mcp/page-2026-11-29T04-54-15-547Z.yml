@@ -1,0 +1,474 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e6]:
+        - generic:
+          - link:
+            - /url: https://labbineka.kemendikdasmen.go.id/
+        - link " " [ref=e9] [cursor=pointer]:
+          - /url: "#"
+          - generic [ref=e10]: 
+          - generic [ref=e11]: 
+        - navigation [ref=e12]:
+          - list [ref=e13]:
+            - listitem [ref=e14]:
+              - link " Profil" [ref=e15] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e16]:
+                  - generic [ref=e17]: 
+                  - text: Profil 
+              - text: 
+            - listitem [ref=e18]:
+              - link " Berita" [ref=e19] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e20]:
+                  - generic [ref=e21]: 
+                  - text: Berita 
+              - text: 
+            - listitem [ref=e22]:
+              - link " Bahasa" [ref=e23] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasa
+                - generic [ref=e24]:
+                  - generic [ref=e25]: 
+                  - text: Bahasa
+            - listitem [ref=e26]:
+              - link " Sastra" [ref=e27] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra
+                - generic [ref=e28]:
+                  - generic [ref=e29]: 
+                  - text: Sastra
+            - listitem [ref=e30]:
+              - link " Aksara" [ref=e31] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/aksara
+                - generic [ref=e32]:
+                  - generic [ref=e33]: 
+                  - text: Aksara
+            - listitem [ref=e34]:
+              - link " Festival" [ref=e35] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e36]:
+                  - generic [ref=e37]: 
+                  - text: Festival 
+              - text: 
+            - listitem [ref=e38]:
+              - link " Produk" [ref=e39] [cursor=pointer]:
+                - /url: javascript:void(0);
+                - generic [ref=e40]:
+                  - generic [ref=e41]: 
+                  - text: Produk 
+              - text: 
+            - listitem [ref=e42]:
+              - link " Statistik" [ref=e43] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/statistik
+                - generic [ref=e44]:
+                  - generic [ref=e45]: 
+                  - text: Statistik
+        - generic:
+          - textbox "Masukkan Pencarian ..."
+    - generic [ref=e49]:
+      - generic [ref=e50]:
+        - group "4 / 4" [ref=e51]:
+          - generic [ref=e53]:
+            - heading "Pesona Nusantara" [level=2] [ref=e54]
+            - paragraph [ref=e55]: Banyak sekali keindahan dalam bahasa dan sastra.
+        - group "1 / 4" [ref=e57]:
+          - generic [ref=e59]:
+            - heading "Selamat Datang" [level=2] [ref=e60]
+            - paragraph [ref=e61]: Laboratorium Kebinekaan Bahasa dan Sastra menyajikan informasi tentang kebinekaan bahasa dan sastra di Indonesia.
+            - paragraph [ref=e62]:
+              - link "Baca selengkapnya ..." [ref=e63] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/profil
+        - group "2 / 4" [ref=e65]:
+          - generic [ref=e67]:
+            - heading "Memahami Keragaman" [level=2] [ref=e68]
+            - paragraph [ref=e69]: Ada ratusan bahasa, ratusan sastra, dan puluhan bahasa di Indonesia. Mari pelajari keragaman ini untuk Indonesia yang lebih maju.
+        - group "3 / 4" [ref=e71]:
+          - generic [ref=e73]:
+            - heading "Kunjungi Kami" [level=2] [ref=e74]
+            - paragraph [ref=e75]: Laboratorium Kebinekaan Bahasa dan Sastra menyediakan layanan kunjungan. Ayo lihat keunikannya!
+        - group "4 / 4" [ref=e77]:
+          - generic [ref=e79]:
+            - heading "Pesona Nusantara" [level=2] [ref=e80]
+            - paragraph [ref=e81]: Banyak sekali keindahan dalam bahasa dan sastra.
+        - group "1 / 4" [ref=e83]:
+          - generic [ref=e85]:
+            - heading "Selamat Datang" [level=2] [ref=e86]
+            - paragraph [ref=e87]: Laboratorium Kebinekaan Bahasa dan Sastra menyajikan informasi tentang kebinekaan bahasa dan sastra di Indonesia.
+            - paragraph [ref=e88]:
+              - link "Baca selengkapnya ..." [ref=e89] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/profil
+      - button "Previous slide" [ref=e91] [cursor=pointer]:
+        - generic [ref=e92]: 
+      - button "Next slide" [ref=e93] [cursor=pointer]:
+        - generic [ref=e94]: 
+      - generic [ref=e95]:
+        - generic [ref=e96]: "1"
+        - generic [ref=e97]: /
+        - generic [ref=e98]: "4"
+    - generic [ref=e100]:
+      - generic [ref=e103]:
+        - generic [ref=e104]:
+          - heading "Ayo Mengenal Keragaman Bahasa, Sastra, dan Aksara di Indonesia" [level=2] [ref=e105]
+          - paragraph [ref=e106]: Laboratorium Kebinekaan Bahasa dan Sastra menerima kunjungan para siswa dan umum. Amati dan pelajari koleksi kami.
+          - paragraph [ref=e107]:
+            - link "Baca Ketentuan" [ref=e108] [cursor=pointer]:
+              - /url: "#"
+        - generic [ref=e109]:
+          - generic [ref=e110]:
+            - link "" [ref=e112] [cursor=pointer]:
+              - /url: "#"
+            - generic [ref=e114]:
+              - heading "Bahasa" [level=3] [ref=e115]
+              - paragraph [ref=e116]: Kenali ratusan bahasa daerah di Indonesia.
+          - generic [ref=e118]:
+            - link "" [ref=e120] [cursor=pointer]:
+              - /url: "#"
+            - generic [ref=e122]:
+              - heading "Sastra" [level=3] [ref=e123]
+              - paragraph [ref=e124]: Ada puluhan jenis sastra daerah di laman ini.
+          - generic [ref=e126]:
+            - link "" [ref=e128] [cursor=pointer]:
+              - /url: "#"
+            - generic [ref=e130]:
+              - heading "Aksara" [level=3] [ref=e131]
+              - paragraph [ref=e132]: Mari menulis dengan aksara daerah.
+      - generic [ref=e136]:
+        - heading "Berita" [level=3] [ref=e138]
+        - generic [ref=e139]:
+          - generic [ref=e141]:
+            - link [ref=e143] [cursor=pointer]:
+              - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/4zvdn7/kunjungan-lab-bineka-serunya-belajar-perkamusan-dan-peristilahan-bersama-siswa-sdn-leuwinutug-05-bogor
+            - heading [level=2] [ref=e145]:
+              - 'link "Kunjungan Lab Bineka: Serunya Belajar Perkamusan dan Peristilahan Bersama Siswa SDN Leuwinutug 05 Bogor" [ref=e146] [cursor=pointer]':
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/4zvdn7/kunjungan-lab-bineka-serunya-belajar-perkamusan-dan-peristilahan-bersama-siswa-sdn-leuwinutug-05-bogor
+            - list [ref=e148]:
+              - listitem [ref=e149]:
+                - text: ⁞
+                - generic [ref=e150]: 
+                - text: 20 November 2026 15:52
+              - listitem [ref=e151]:
+                - text: ⁞
+                - link " 0" [ref=e152] [cursor=pointer]:
+                  - /url: "#"
+                  - generic [ref=e153]: 
+                  - text: "0"
+              - listitem [ref=e154]:
+                - text: ⁞
+                - link "" [ref=e155] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e157]:
+              - paragraph [ref=e158]: Suasana ceria mewarnai kunjungan siswa SDN Leuwinutug 05 Bogor ke Pusat Pengembangan dan Pelindungan Bahasa dan Sastra (Pusbanglin). Pada 17–18…
+              - link "Baca selengkapnya ..." [ref=e159] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/4zvdn7/kunjungan-lab-bineka-serunya-belajar-perkamusan-dan-peristilahan-bersama-siswa-sdn-leuwinutug-05-bogor
+          - generic [ref=e161]:
+            - link [ref=e163] [cursor=pointer]:
+              - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/jyzpn5/kunjungan-bineka-keliling-ajak-anak-paud-kb-andalusia-bogor-belajar-bahasa-sambil-bermain
+            - heading [level=2] [ref=e165]:
+              - 'link "Kunjungan Bineka Keliling: Ajak Anak PAUD KB Andalusia Bogor Belajar Bahasa Sambil Bermain" [ref=e166] [cursor=pointer]':
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/jyzpn5/kunjungan-bineka-keliling-ajak-anak-paud-kb-andalusia-bogor-belajar-bahasa-sambil-bermain
+            - list [ref=e168]:
+              - listitem [ref=e169]:
+                - text: ⁞
+                - generic [ref=e170]: 
+                - text: 16 November 2026 10:18
+              - listitem [ref=e171]:
+                - text: ⁞
+                - link " 0" [ref=e172] [cursor=pointer]:
+                  - /url: "#"
+                  - generic [ref=e173]: 
+                  - text: "0"
+              - listitem [ref=e174]:
+                - text: ⁞
+                - link "" [ref=e175] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e177]:
+              - paragraph [ref=e178]: Pada 12 November 2026, Pusat Pengembangan dan Pelindungan Bahasa dan Sastra melalui program Bineka Keliling berkesempatan mengunjungi PAUD KB Andalusia…
+              - link "Baca selengkapnya ..." [ref=e179] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/jyzpn5/kunjungan-bineka-keliling-ajak-anak-paud-kb-andalusia-bogor-belajar-bahasa-sambil-bermain
+          - generic [ref=e181]:
+            - link [ref=e183] [cursor=pointer]:
+              - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/47gp12/bineka-keliling-kenalkan-ilmu-perkamusan-dan-peristilahan-kepada-siswa-sma-bunda-kandung-jakarta
+            - heading [level=2] [ref=e185]:
+              - 'link "Bineka Keliling: Kenalkan Ilmu Perkamusan dan Peristilahan kepada Siswa SMA Bunda Kandung Jakarta" [ref=e186] [cursor=pointer]':
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/47gp12/bineka-keliling-kenalkan-ilmu-perkamusan-dan-peristilahan-kepada-siswa-sma-bunda-kandung-jakarta
+            - list [ref=e188]:
+              - listitem [ref=e189]:
+                - text: ⁞
+                - generic [ref=e190]: 
+                - text: 16 November 2026 08:42
+              - listitem [ref=e191]:
+                - text: ⁞
+                - link " 0" [ref=e192] [cursor=pointer]:
+                  - /url: "#"
+                  - generic [ref=e193]: 
+                  - text: "0"
+              - listitem [ref=e194]:
+                - text: ⁞
+                - link "" [ref=e195] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e197]:
+              - paragraph [ref=e198]: Pada 9 November 2026, Pusat Pengembangan dan Pelindungan Bahasa dan Sastra (Pusbanglin) melalui program Bineka Keliling mengunjungi SMA Bunda Kandung…
+              - link "Baca selengkapnya ..." [ref=e199] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/beritabaca/47gp12/bineka-keliling-kenalkan-ilmu-perkamusan-dan-peristilahan-kepada-siswa-sma-bunda-kandung-jakarta
+          - link "Tampilkan Berita Lainnya ..." [ref=e201] [cursor=pointer]:
+            - /url: https://labbineka.kemendikdasmen.go.id/laman/daftarberita
+      - generic [ref=e203]:
+        - heading "Statistik" [level=3] [ref=e205]
+        - generic [ref=e206]:
+          - generic [ref=e208]:
+            - link "" [ref=e210] [cursor=pointer]:
+              - /url: "#"
+            - heading "Bahasa Daerah" [level=5] [ref=e213]
+          - generic [ref=e215]:
+            - link "" [ref=e217] [cursor=pointer]:
+              - /url: "#"
+            - heading "Koleksi" [level=5] [ref=e220]
+          - generic [ref=e222]:
+            - link "" [ref=e224] [cursor=pointer]:
+              - /url: "#"
+            - heading "Kosa Kata" [level=5] [ref=e227]
+          - generic [ref=e229]:
+            - link "" [ref=e231] [cursor=pointer]:
+              - /url: "#"
+            - heading "Pengunjung Langsung" [level=5] [ref=e234]
+      - generic [ref=e236]:
+        - generic [ref=e237]:
+          - heading "Bahasa" [level=3] [ref=e239]
+          - generic [ref=e240]:
+            - generic [ref=e243]:
+              - heading [level=4] [ref=e244]:
+                - link "Dusner" [ref=e245] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/575
+              - heading "Prov. Papua Barat" [level=5] [ref=e246]
+            - generic [ref=e249]:
+              - heading [level=4] [ref=e250]:
+                - link "Awyu Meto" [ref=e251] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/301
+              - heading "Prov. Papua" [level=5] [ref=e252]
+            - generic [ref=e255]:
+              - heading [level=4] [ref=e256]:
+                - link "Maya" [ref=e257] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/640
+              - heading "Prov. Papua Barat" [level=5] [ref=e258]
+            - generic [ref=e261]:
+              - heading [level=4] [ref=e262]:
+                - link "Biritai" [ref=e263] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/329
+              - heading "Prov. Papua" [level=5] [ref=e264]
+            - generic [ref=e267]:
+              - heading [level=4] [ref=e268]:
+                - link "Korowai Selatan" [ref=e269] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/499
+              - heading "Prov. Papua" [level=5] [ref=e270]
+            - generic [ref=e273]:
+              - heading [level=4] [ref=e274]:
+                - link "Nage" [ref=e275] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/279
+              - heading "Prov. Nusa Tenggara Timur" [level=5] [ref=e276]
+            - generic [ref=e279]:
+              - heading [level=4] [ref=e280]:
+                - link "Karon" [ref=e281] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/615
+              - heading "Prov. Papua Barat" [level=5] [ref=e282]
+            - generic [ref=e285]:
+              - heading [level=4] [ref=e286]:
+                - link "Melayu" [ref=e287] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasarinci/393
+              - heading "Prov. Maluku" [level=5] [ref=e288]
+            - link "Tampilkan Ratusan Bahasa Lainnya ..." [ref=e290] [cursor=pointer]:
+              - /url: https://labbineka.kemendikdasmen.go.id/laman/bahasa
+        - generic [ref=e292]:
+          - heading "Sastra" [level=3] [ref=e294]
+          - generic [ref=e295]:
+            - generic [ref=e297]:
+              - link [ref=e298] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/15/jambi
+                - img "300x200" [ref=e299]
+              - heading [level=4] [ref=e301]:
+                - link "Sastra di Provinsi Jambi" [ref=e302] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/15/jambi
+                  - text: Sastra di ProvinsiJambi
+            - generic [ref=e304]:
+              - link [ref=e305] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/72/sulawesi-tengah
+                - img "300x200" [ref=e306]
+              - heading [level=4] [ref=e308]:
+                - link "Sastra di Provinsi Sulawesi Tengah" [ref=e309] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/72/sulawesi-tengah
+                  - text: Sastra di ProvinsiSulawesi Tengah
+            - generic [ref=e311]:
+              - link [ref=e312] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/51/bali
+                - img "300x200" [ref=e313]
+              - heading [level=4] [ref=e315]:
+                - link "Sastra di Provinsi Bali" [ref=e316] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/51/bali
+                  - text: Sastra di ProvinsiBali
+            - generic [ref=e318]:
+              - link [ref=e319] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/12/sumatra-utara
+                - img "300x200" [ref=e320]
+              - heading [level=4] [ref=e322]:
+                - link "Sastra di Provinsi Sumatra Utara" [ref=e323] [cursor=pointer]:
+                  - /url: https://labbineka.kemendikdasmen.go.id/laman/sastra/1/12/sumatra-utara
+                  - text: Sastra di ProvinsiSumatra Utara
+      - generic [ref=e324]:
+        - heading "Aksara" [level=3] [ref=e326]
+        - generic [ref=e327]:
+          - generic [ref=e329]:
+            - generic [ref=e331]:
+              - generic [ref=e332]:
+                - link [ref=e333] [cursor=pointer]:
+                  - /url: portfolio-single.html
+                  - img "Aksara Bali" [ref=e334]
+                - generic [ref=e336]:
+                  - link "" [ref=e337] [cursor=pointer]:
+                    - /url: https://labbineka.kemendikdasmen.go.id/labfiles/aksara/bali.jpg
+                  - link "" [ref=e339] [cursor=pointer]:
+                    - /url: portfolio-single.html
+              - heading [level=3] [ref=e343]:
+                - link "Aksara Bali" [ref=e344] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e346]:
+              - generic [ref=e347]:
+                - link [ref=e348] [cursor=pointer]:
+                  - /url: portfolio-single.html
+                  - img "Aksara Batak" [ref=e349]
+                - generic [ref=e351]:
+                  - link "" [ref=e352] [cursor=pointer]:
+                    - /url: https://labbineka.kemendikdasmen.go.id/labfiles/aksara/batak.jpg
+                  - link "" [ref=e354] [cursor=pointer]:
+                    - /url: portfolio-single.html
+              - heading [level=3] [ref=e358]:
+                - link "Aksara Batak" [ref=e359] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e361]:
+              - generic [ref=e362]:
+                - link [ref=e363] [cursor=pointer]:
+                  - /url: portfolio-single.html
+                  - img "Aksara Jawa" [ref=e364]
+                - generic [ref=e366]:
+                  - link "" [ref=e367] [cursor=pointer]:
+                    - /url: https://labbineka.kemendikdasmen.go.id/labfiles/aksara/jawa.jpg
+                  - link "" [ref=e369] [cursor=pointer]:
+                    - /url: portfolio-single.html
+              - heading [level=3] [ref=e373]:
+                - link "Aksara Jawa" [ref=e374] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e376]:
+              - generic [ref=e377]:
+                - link [ref=e378] [cursor=pointer]:
+                  - /url: portfolio-single.html
+                  - img "Aksara Lontaraq" [ref=e379]
+                - generic [ref=e381]:
+                  - link "" [ref=e382] [cursor=pointer]:
+                    - /url: https://labbineka.kemendikdasmen.go.id/labfiles/aksara/lontaraq.jpg
+                  - link "" [ref=e384] [cursor=pointer]:
+                    - /url: portfolio-single.html
+              - heading [level=3] [ref=e388]:
+                - link "Aksara Lontaraq" [ref=e389] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e391]:
+              - generic [ref=e392]:
+                - link [ref=e393] [cursor=pointer]:
+                  - /url: portfolio-single.html
+                  - img "Aksara Rejang" [ref=e394]
+                - generic [ref=e396]:
+                  - link "" [ref=e397] [cursor=pointer]:
+                    - /url: https://labbineka.kemendikdasmen.go.id/labfiles/aksara/rejang.jpg
+                  - link "" [ref=e399] [cursor=pointer]:
+                    - /url: portfolio-single.html
+              - heading [level=3] [ref=e403]:
+                - link "Aksara Rejang" [ref=e404] [cursor=pointer]:
+                  - /url: "#"
+            - generic [ref=e406]:
+              - generic [ref=e407]:
+                - link [ref=e408] [cursor=pointer]:
+                  - /url: portfolio-single.html
+                  - img "Aksara Sunda" [ref=e409]
+                - generic [ref=e411]:
+                  - link "" [ref=e412] [cursor=pointer]:
+                    - /url: https://labbineka.kemendikdasmen.go.id/labfiles/aksara/sunda.jpg
+                  - link "" [ref=e414] [cursor=pointer]:
+                    - /url: portfolio-single.html
+              - heading [level=3] [ref=e418]:
+                - link "Aksara Sunda" [ref=e419] [cursor=pointer]:
+                  - /url: "#"
+          - generic:
+            - button "" [ref=e420] [cursor=pointer]
+            - button "" [ref=e421] [cursor=pointer]
+        - link "Tampilkan Aksara Lainnya ..." [ref=e423] [cursor=pointer]:
+          - /url: https://labbineka.kemendikdasmen.go.id/laman/aksara
+      - heading "Opini Pengunjung" [level=3] [ref=e427]
+      - generic [ref=e428]:
+        - button "" [ref=e429] [cursor=pointer]
+        - button "" [ref=e431] [cursor=pointer]
+  - contentinfo [ref=e433]:
+    - generic [ref=e436]:
+      - generic [ref=e438]:
+        - generic [ref=e440]:
+          - paragraph [ref=e441]
+          - paragraph [ref=e444]: Pusat Pengembangan dan Pelindungan Bahasa dan Sastra Badan Pengembangan dan Pembinaan Bahasa Kementerian Pendidikan Dasar dan Menengah
+          - generic [ref=e445]:
+            - generic [ref=e446]:
+              - strong [ref=e447]: "Alamat:"
+              - text: Kawasan Indonesia Peace and Security Center (IPSC) Jalan Anyar Km. 4, Sukahati, Citeureup, Bogor Jawa Barat
+            - generic "Telepon" [ref=e448]:
+              - link [ref=e449] [cursor=pointer]:
+                - /url: https://wa.me/6282140009935
+                - strong [ref=e450]: "WA:"
+                - text: 0821-4000-9935
+            - generic "Posel" [ref=e451]:
+              - strong [ref=e452]: "Posel:"
+              - text: pusbanglin[at]kemendikdasmen.go.id
+        - generic [ref=e454]:
+          - heading "Tautan" [level=4] [ref=e455]
+          - list [ref=e456]:
+            - listitem [ref=e457]:
+              - text: 
+              - link "Badan Bahasa" [ref=e458] [cursor=pointer]:
+                - /url: https://badanbahasa.kemendikdasmen.go.id/
+            - listitem [ref=e459]:
+              - text: 
+              - link "Pusat Pengembangan dan Pelindungan Bahasa dan Sastra" [ref=e460] [cursor=pointer]:
+                - /url: https://pusbanglin.kemendikdasmen.go.id/
+            - listitem [ref=e461]:
+              - text: 
+              - link "Profil" [ref=e462] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/profil
+            - listitem [ref=e463]:
+              - text: 
+              - link "Kontak" [ref=e464] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/tentang/prosedur
+            - listitem [ref=e465]:
+              - text: 
+              - link "Panduan" [ref=e466] [cursor=pointer]:
+                - /url: https://labbineka.kemendikdasmen.go.id/laman/tentang/prosedur
+      - heading "Ikuti Instagram Kami" [level=4] [ref=e471]
+    - generic [ref=e474]:
+      - generic [ref=e475]:
+        - text: Hak Cipta © 2026 Laboratorium Kebinekaan Bahasa dan Sastra
+        - generic [ref=e476]:
+          - link "Ketentuan Pengguna" [ref=e477] [cursor=pointer]:
+            - /url: "#"
+          - text: /
+          - link "Petunjuk Laman" [ref=e478] [cursor=pointer]:
+            - /url: "#"
+      - generic [ref=e480]:
+        - link " " [ref=e481] [cursor=pointer]:
+          - /url: https://www.facebook.com/Badan.Bahasa
+          - generic [ref=e482]: 
+          - generic [ref=e483]: 
+        - link " " [ref=e484] [cursor=pointer]:
+          - /url: https://x.com/BadanBahasa
+          - generic [ref=e485]: 
+          - generic [ref=e486]: 
+        - link " " [ref=e487] [cursor=pointer]:
+          - /url: https://www.instagram.com/labbineka/
+          - generic [ref=e488]: 
+          - generic [ref=e489]: 
+        - link " " [ref=e490] [cursor=pointer]:
+          - /url: https://www.youtube.com/@labbineka7559
+          - generic [ref=e491]: 
+          - generic [ref=e492]: 
+  - text: 
