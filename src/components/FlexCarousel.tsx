@@ -422,6 +422,7 @@ const FlexCarousel = ({
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
+  const [webglUnsupported, setWebglUnsupported] = useState(false);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
   const pick = <K extends keyof PresetValues>(value: PresetValues[K] | undefined, key: K): PresetValues[K] =>
@@ -466,18 +467,52 @@ const FlexCarousel = ({
     const container = containerRef.current;
     if (!container) return undefined;
 
-    const renderer = new Renderer({
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: false,
-      depth: false
-    });
-    const gl = renderer.gl;
-    if (!renderer.isWebgl2) {
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    let hasWebgl2 = false;
+    try {
+      const probe = document.createElement('canvas');
+      const probeGl = probe.getContext('webgl2', {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false
+      });
+      if (probeGl) {
+        hasWebgl2 = true;
+        probeGl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+    } catch {
+      hasWebgl2 = false;
+    }
+
+    if (!hasWebgl2) {
+      setWebglUnsupported(true);
+      setRevealed(true);
       return undefined;
     }
+
+    let renderer: Renderer;
+    let gl: Renderer['gl'];
+    try {
+      renderer = new Renderer({
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false
+      });
+      gl = renderer.gl;
+      if (!gl || !renderer.isWebgl2) {
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        setWebglUnsupported(true);
+        setRevealed(true);
+        return undefined;
+      }
+    } catch {
+      setWebglUnsupported(true);
+      setRevealed(true);
+      return undefined;
+    }
+
     gl.clearColor(0, 0, 0, 0);
     const canvas = gl.canvas;
     canvas.style.display = 'block';
@@ -1388,6 +1423,49 @@ const FlexCarousel = ({
       tabIndex={0}
     >
       <style>{STYLE}</style>
+      {webglUnsupported && current && (
+        <div className="absolute inset-0 flex items-center justify-center px-12 pb-16 pt-4">
+          <div className="relative flex h-full max-h-[var(--flex-carousel-half)] min-h-[200px] w-full max-w-[440px] items-center justify-center">
+            <button
+              type="button"
+              aria-label="Slide sebelumnya"
+              onClick={e => {
+                e.stopPropagation();
+                const prev = (active - 1 + list.length) % list.length;
+                setActive(prev);
+                onChange?.(prev, list[prev]);
+              }}
+              className="absolute -left-10 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#171717]/90 text-white/80 hover:bg-[#262626] hover:text-white"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelect?.(active, current)}
+              className="h-full w-full cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#171717] shadow-2xl"
+            >
+              <img
+                src={current.src}
+                alt={current.alt || current.title || ''}
+                className="h-full w-full object-cover"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="Slide berikutnya"
+              onClick={e => {
+                e.stopPropagation();
+                const next = (active + 1) % list.length;
+                setActive(next);
+                onChange?.(next, list[next]);
+              }}
+              className="absolute -right-10 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#171717]/90 text-white/80 hover:bg-[#262626] hover:text-white"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+      )}
       {captions && current && revealed && (
         <div
           className="pointer-events-none absolute inset-x-0 top-[calc(50%_+_var(--flex-carousel-half)_*_var(--flex-carousel-lift,1)_+_22px)] flex flex-col items-center gap-1.5 px-4 text-center animate-[flex-carousel-reveal_900ms_ease_both] motion-reduce:animate-none"
