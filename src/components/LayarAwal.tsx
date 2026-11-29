@@ -1,22 +1,28 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowRight,
   BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Feather,
   FileDown,
   Flame,
   Layers,
+  Pause,
+  Play,
   Plus,
   RefreshCw,
   Sparkles,
   Volume2,
+  X,
 } from "lucide-react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
-import FlexCarousel, { type FlexCarouselItem } from "./FlexCarousel";
 
 interface WelcomeScreenProps {
   fontPreset?: string;
@@ -48,44 +54,56 @@ const TEMPLATE_FILTERS = [
 
 type TemplateFilterId = (typeof TEMPLATE_FILTERS)[number]["id"];
 
-const TIMUN_MAS_ITEMS: FlexCarouselItem[] = [
-  {
-    src: "/assets/folklore/timun-1.webp",
-    alt: "Mbok Sirni berdoa di kebun agar dikaruniai seorang anak",
-    title: "Doa Mbok Sirni",
-    subtitle: "Awal mula Timun Mas · Jawa Tengah",
-  },
-  {
-    src: "/assets/folklore/timun-2.webp",
-    alt: "Timun emas raksasa bersinar terbelah dan melahirkan bayi perempuan",
-    title: "Lahir dari Timun",
-    subtitle: "Hadiah mentimun emas yang dijaga",
-  },
-  {
-    src: "/assets/folklore/timun-3.webp",
-    alt: "Timun Mas berlari sambil menebar biji mentimun, Buto Ijo sibuk melahap mentimun di kebun",
-    title: "Empat Pusaka Timun Mas",
-    subtitle: "Ibu memberi Timun Mas empat bekal.",
-  },
-  {
-    src: "/assets/folklore/timun-4.webp",
-    alt: "Timun Mas melempar jarum, Buto Ijo terjepit di hutan bambu berduri",
-    title: "Hutan Bambu",
-    subtitle: "Hutan bambu, tahan dia!",
-  },
-  {
-    src: "/assets/folklore/timun-5.webp",
-    alt: "Timun Mas menebar garam di pantai, Buto Ijo tenggelam di lautan",
-    title: "Lautan Garam",
-    subtitle: "Garam, jadilah lautan!",
-  },
-  {
-    src: "/assets/folklore/timun-6.webp",
-    alt: "Buto Ijo tenggelam di lautan lumpur mendidih setelah terasi dilempar",
-    title: "Lumpur Terasi",
-    subtitle: "Pusaka terakhir melumpuhkan Buto Ijo",
-  },
-];
+interface DomeGalleryItem {
+  id: string;
+  src: string;
+  alt: string;
+  title: string;
+  region: string;
+  storyId: string;
+}
+
+/** Menggabungkan seluruh ilustrasi cerita rakyat & menyusunnya selang-seling agar merata di kubah 3D. */
+function buildAllFolkloreDomeItems(): DomeGalleryItem[] {
+  const storyMap = new Map(FOLKLORE_STORIES.map((story) => [story.id, story]));
+  const grouped = new Map<string, DomeGalleryItem[]>();
+
+  for (const img of FOLKLORE_IMAGES) {
+    const story = storyMap.get(img.storyId);
+    const item: DomeGalleryItem = {
+      id: img.id,
+      src: img.src,
+      alt: img.label,
+      title: story ? story.title : "Cerita Rakyat Daerah",
+      region: story ? story.region : "Nusantara",
+      storyId: img.storyId,
+    };
+    const bucket = grouped.get(img.storyId);
+    if (bucket) {
+      bucket.push(item);
+    } else {
+      grouped.set(img.storyId, [item]);
+    }
+  }
+
+  const buckets = Array.from(grouped.values());
+  const interleaved: DomeGalleryItem[] = [];
+  let round = 0;
+  let remaining = true;
+  while (remaining) {
+    remaining = false;
+    for (const bucket of buckets) {
+      if (round < bucket.length) {
+        interleaved.push(bucket[round]);
+        remaining = true;
+      }
+    }
+    round += 1;
+  }
+  return interleaved;
+}
+
+const ALL_FOLKLORE_DOME_ITEMS: DomeGalleryItem[] = buildAllFolkloreDomeItems();
 
 const WORKFLOW_STEPS = [
   {
@@ -93,18 +111,72 @@ const WORKFLOW_STEPS = [
     title: "Pilih atau tulis kisah",
     desc: "Mulai dari 13 pustaka Nusantara atau tulis cerita daerah sendiri dengan panduan tiga babak.",
     icon: Compass,
+    accent: "#FCBB00",
+    metricValue: 13,
+    metricSuffix: " pustaka · 3 babak",
+    statusText: "PUSTAKA NUSANTARA · 13 KISAH",
+    ctaLabel: "Buka atlas cerita",
+    ctaAction: "atlas" as const,
   },
   {
     step: "02",
     title: "Susun panel & dialog",
     desc: "Atur grid komik, pasang ilustrasi, tempel stiker adat, dan cek fakta numerasi di tiap adegan.",
     icon: Layers,
+    accent: "#E5E5E5",
+    metricValue: 40,
+    metricSuffix: "px margin · grid presisi",
+    statusText: "ISO A4 · SNAP MARGIN 40PX",
+    ctaLabel: "Susun di kanvas Studio",
+    ctaAction: "studio" as const,
   },
   {
     step: "03",
     title: "Ekspor PDF 2× / Suara",
     desc: "Unduh lembar komik siap cetak ukuran A4 atau putar pembacaan cerita langsung di browser.",
     icon: FileDown,
+    accent: "#00D294",
+    metricValue: 2,
+    metricSuffix: "× HD cetak · audio ID",
+    statusText: "SIAP CETAK 1588×2246 · AUDIO",
+    ctaLabel: "Coba ekspor di Studio",
+    ctaAction: "studio" as const,
+  },
+] as const;
+
+interface CardSwapStoryItem {
+  id: string;
+  title: string;
+  region: string;
+  rarity: "Langka" | "Klasik";
+  src: string;
+  acts: [string, string, string];
+}
+
+const CARD_SWAP_STORIES: CardSwapStoryItem[] = [
+  {
+    id: "biwar-naga",
+    title: "Biwar Sang Penakluk Naga",
+    region: "Papua Selatan",
+    rarity: "Langka",
+    src: "/assets/folklore/biwar-1.webp",
+    acts: ["Sungai Tamanapia", "Jerat Rakit", "Sagu Pulang"],
+  },
+  {
+    id: "timun-mas",
+    title: "Timun Mas & Empat Pusaka",
+    region: "Jawa Tengah",
+    rarity: "Klasik",
+    src: "/assets/folklore/timun-3.webp",
+    acts: ["Doa Mbok Sirni", "Hutan Bambu", "Lautan Garam"],
+  },
+  {
+    id: "pesut-mahakam",
+    title: "Legenda Pesut Mahakam",
+    region: "Kalimantan Timur",
+    rarity: "Langka",
+    src: "/assets/folklore/pesut-mahakam-1.webp",
+    acts: ["Tepi Mahakam", "Turun ke Sungai", "Menjadi Pesut"],
   },
 ];
 
@@ -469,6 +541,30 @@ function useFullscreenShader(
       targetMouse.y = Math.max(0, Math.min(1, e.clientY / window.innerHeight));
     };
 
+    let hasWebgl = false;
+    try {
+      const probe = document.createElement("canvas");
+      const probeOpts: WebGLContextAttributes = {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        powerPreference: "low-power",
+      };
+      const probeGl =
+        probe.getContext("webgl2", probeOpts) ||
+        probe.getContext("webgl", probeOpts);
+      if (probeGl) {
+        hasWebgl = true;
+        probeGl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
+    } catch {
+      hasWebgl = false;
+    }
+
+    if (!hasWebgl) {
+      return undefined;
+    }
+
     try {
       renderer = new Renderer({
         dpr: Math.min(window.devicePixelRatio || 1, 2),
@@ -612,6 +708,461 @@ function Threads({ className = "" }: { className?: string }) {
       }}
       className={className}
     />
+  );
+}
+
+interface DomeGalleryProps {
+  items: DomeGalleryItem[];
+  fit?: number;
+  minRadius?: number;
+  maxRadius?: number;
+  segments?: number;
+  maxVerticalRotationDeg?: number;
+  dragSensitivity?: number;
+  grayscale?: boolean;
+  overlayBlurColor?: string;
+  imageBorderRadius?: string;
+  autoRotateSpeed?: number;
+  onSelectStory?: (storyId: string) => void;
+}
+
+interface DomeSlot {
+  slotKey: string;
+  rotY: number;
+  rotX: number;
+  item: DomeGalleryItem;
+}
+
+function DomeGallery({
+  items,
+  fit = 0.62,
+  minRadius = 440,
+  maxRadius = 760,
+  segments = 24,
+  maxVerticalRotationDeg = 14,
+  dragSensitivity = 4.5,
+  grayscale = false,
+  overlayBlurColor = "#000000",
+  imageBorderRadius = "16px",
+  autoRotateSpeed = 3.2,
+  onSelectStory,
+}: DomeGalleryProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sphereRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState({ width: 1200, height: 520 });
+  const [activeItem, setActiveItem] = useState<DomeGalleryItem | null>(null);
+  const [isDraggingUI, setIsDraggingUI] = useState(false);
+
+  const rotationRef = useRef({ x: -2, y: 0 });
+  const velocityRef = useRef({ vx: 0, vy: 0 });
+  const dragRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastY: number;
+    lastTime: number;
+    movedPx: number;
+  }>({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    lastTime: 0,
+    movedPx: 0,
+  });
+  const hoveredRef = useRef(false);
+  const activeItemRef = useRef<DomeGalleryItem | null>(null);
+  const suppressClickRef = useRef(false);
+
+  useEffect(() => {
+    activeItemRef.current = activeItem;
+  }, [activeItem]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStageSize({ width: rect.width, height: rect.height });
+      }
+    };
+    update();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const radius = useMemo(() => {
+    const basis =
+      Math.min(stageSize.width, stageSize.height) * 1.15 * fit +
+      stageSize.width * 0.28;
+    return Math.max(minRadius, Math.min(maxRadius, Math.round(basis)));
+  }, [stageSize.width, stageSize.height, fit, minRadius, maxRadius]);
+
+  const tileW = useMemo(
+    () => Math.round(((2 * Math.PI * radius) / segments) * 0.88),
+    [radius, segments]
+  );
+  const tileH = useMemo(() => Math.round(tileW * 0.78), [tileW]);
+
+  const slots = useMemo<DomeSlot[]>(() => {
+    if (items.length === 0) return [];
+    const colStepDeg = 360 / segments;
+    const latStepDeg = 12.5;
+    const evenRows = [-2, -1, 0, 1, 2];
+    const oddRows = [-1.5, -0.5, 0.5, 1.5];
+    const list: DomeSlot[] = [];
+    let itemCursor = 0;
+
+    for (let col = 0; col < segments; col += 1) {
+      const rows = col % 2 === 0 ? evenRows : oddRows;
+      const rotY = col * colStepDeg;
+      for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+        const rotX = rows[rIdx] * latStepDeg;
+        const item = items[itemCursor % items.length];
+        list.push({
+          slotKey: `${col}-${rIdx}-${item.id}`,
+          rotY,
+          rotX,
+          item,
+        });
+        itemCursor += 1;
+      }
+    }
+    return list;
+  }, [items, segments]);
+
+  const applyTransform = useCallback(() => {
+    const el = sphereRef.current;
+    if (!el) return;
+    const { x, y } = rotationRef.current;
+    el.style.transform = `translateZ(${-radius}px) rotateX(${x.toFixed(3)}deg) rotateY(${y.toFixed(3)}deg)`;
+  }, [radius]);
+
+  useEffect(() => {
+    applyTransform();
+  }, [applyTransform]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let rafId: number | null = null;
+    let isVisible = true;
+    let prevTime = performance.now();
+
+    const clampVertical = (deg: number) =>
+      Math.max(-maxVerticalRotationDeg, Math.min(maxVerticalRotationDeg, deg));
+
+    const tick = (now: number) => {
+      if (!isVisible) {
+        rafId = null;
+        return;
+      }
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+      prevTime = now;
+
+      if (!dragRef.current.active && !activeItemRef.current) {
+        const vel = velocityRef.current;
+        if (Math.abs(vel.vx) > 0.01 || Math.abs(vel.vy) > 0.01) {
+          rotationRef.current.y += vel.vx * dt;
+          rotationRef.current.x = clampVertical(
+            rotationRef.current.x + vel.vy * dt
+          );
+          vel.vx *= Math.pow(0.04, dt);
+          vel.vy *= Math.pow(0.02, dt);
+          applyTransform();
+        } else {
+          vel.vx = 0;
+          vel.vy = 0;
+          if (!prefersReducedMotion && !hoveredRef.current) {
+            rotationRef.current.y += autoRotateSpeed * dt;
+            applyTransform();
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = Boolean(entry?.isIntersecting);
+          if (isVisible && rafId === null) {
+            prevTime = performance.now();
+            rafId = requestAnimationFrame(tick);
+          } else if (!isVisible && rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        },
+        { threshold: 0.02 }
+      );
+      observer.observe(stage);
+    }
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
+  }, [applyTransform, autoRotateSpeed, maxVerticalRotationDeg]);
+
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+      const dx = e.clientX - drag.lastX;
+      const dy = e.clientY - drag.lastY;
+      const now = performance.now();
+      const dt = Math.max(0.004, (now - drag.lastTime) / 1000);
+
+      drag.movedPx += Math.hypot(dx, dy);
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
+      drag.lastTime = now;
+
+      const degPerPx = dragSensitivity * 0.022;
+      const dYaw = dx * degPerPx;
+      const dPitch = -dy * degPerPx;
+
+      rotationRef.current.y += dYaw;
+      rotationRef.current.x = Math.max(
+        -maxVerticalRotationDeg,
+        Math.min(maxVerticalRotationDeg, rotationRef.current.x + dPitch)
+      );
+
+      velocityRef.current.vx = Math.max(-120, Math.min(120, dYaw / dt));
+      velocityRef.current.vy = Math.max(-60, Math.min(60, dPitch / dt));
+
+      applyTransform();
+    };
+
+    const endDrag = (e: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag.active || drag.pointerId !== e.pointerId) return;
+      suppressClickRef.current = drag.movedPx >= 6;
+      drag.active = false;
+      drag.pointerId = null;
+      setIsDraggingUI(false);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+    };
+  }, [applyTransform, dragSensitivity, maxVerticalRotationDeg]);
+
+  useEffect(() => {
+    if (!activeItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveItem(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeItem]);
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    suppressClickRef.current = false;
+    velocityRef.current = { vx: 0, vy: 0 };
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      lastTime: performance.now(),
+      movedPx: 0,
+    };
+    setIsDraggingUI(true);
+  };
+
+  return (
+    <>
+      <div
+        ref={stageRef}
+        role="region"
+        aria-label="Galeri kubah 3D seluruh cerita rakyat Nusantara"
+        onPointerDown={handleStagePointerDown}
+        onPointerEnter={() => {
+          hoveredRef.current = true;
+        }}
+        onPointerLeave={() => {
+          hoveredRef.current = false;
+        }}
+        style={{
+          perspective: `${Math.round(radius * 2.1)}px`,
+          perspectiveOrigin: "50% 50%",
+          touchAction: "pan-y",
+        }}
+        className={`relative h-full w-full overflow-hidden select-none ${
+          isDraggingUI ? "cursor-grabbing" : "cursor-grab"
+        }`}
+      >
+        <div
+          ref={sphereRef}
+          style={{
+            transformStyle: "preserve-3d",
+            willChange: "transform",
+          }}
+          className="relative h-full w-full"
+        >
+          {slots.map((slot) => (
+            <button
+              key={slot.slotKey}
+              type="button"
+              aria-label={`Perbesar ${slot.item.alt} — ${slot.item.title}`}
+              onClick={() => {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
+                setActiveItem(slot.item);
+              }}
+              style={{
+                left: "50%",
+                top: "50%",
+                width: `${tileW}px`,
+                height: `${tileH}px`,
+                marginLeft: `${-tileW / 2}px`,
+                marginTop: `${-tileH / 2}px`,
+                borderRadius: imageBorderRadius,
+                backfaceVisibility: "hidden",
+                transform: `rotateY(${slot.rotY}deg) rotateX(${slot.rotX}deg) translateZ(${radius}px)`,
+              }}
+              className="group absolute overflow-hidden border border-white/15 bg-[#121212] text-left shadow-[0_14px_38px_rgba(0,0,0,0.68)] transition-[border-color,box-shadow] duration-200 hover:border-white/55 hover:shadow-[0_18px_46px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+            >
+              <img
+                src={slot.item.src}
+                alt={slot.item.alt}
+                draggable={false}
+                loading="eager"
+                style={{
+                  filter: grayscale ? "grayscale(1)" : "none",
+                }}
+                className="pointer-events-none h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-2.5 pt-5 pb-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              >
+                <p className="truncate text-[10px] font-semibold tracking-tight text-[#FAFAFA]">
+                  {slot.item.title}
+                </p>
+                <p className="truncate text-[9px] text-white/70">
+                  {slot.item.region}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Vignette lembut menyatu dengan latar hitam hero */}
+        <div
+          aria-hidden="true"
+          style={{
+            background: `radial-gradient(ellipse 72% 68% at 50% 50%, transparent 46%, ${overlayBlurColor} 100%)`,
+          }}
+          className="pointer-events-none absolute inset-0 z-10"
+        />
+      </div>
+
+      {activeItem &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dome-lightbox-title"
+            onClick={() => setActiveItem(null)}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/82 p-4 backdrop-blur-md sm:p-6"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[#121212] shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+            >
+              <button
+                type="button"
+                aria-label="Tutup pratinjau ilustrasi"
+                onClick={() => setActiveItem(null)}
+                className="absolute top-3 right-3 z-20 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/75 text-white/80 backdrop-blur-sm transition-colors hover:bg-black hover:text-white"
+              >
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+
+              <div className="flex max-h-[66vh] w-full items-center justify-center bg-black">
+                <img
+                  src={activeItem.src}
+                  alt={activeItem.alt}
+                  style={{ filter: grayscale ? "grayscale(1)" : "none" }}
+                  className="max-h-[66vh] w-full object-contain"
+                />
+              </div>
+
+              <div className="flex flex-col gap-3 border-t border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+                <div className="min-w-0">
+                  <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/80">
+                    <span>{activeItem.region}</span>
+                  </div>
+                  <h3
+                    id="dome-lightbox-title"
+                    className="font-heading truncate text-lg font-semibold text-[#FAFAFA]"
+                  >
+                    {activeItem.title}
+                  </h3>
+                  <p className="truncate text-xs text-white/65">{activeItem.alt}</p>
+                </div>
+
+                {onSelectStory && activeItem.storyId !== "custom-folklore" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetStoryId = activeItem.storyId;
+                      setActiveItem(null);
+                      onSelectStory(targetStoryId);
+                    }}
+                    className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                  >
+                    <span>Buka cerita ini</span>
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
 
@@ -835,6 +1386,797 @@ function StoryCardImage({ src, alt }: { src: string; alt: string }) {
         className="relative z-10 h-full w-full object-contain p-1.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
       />
     </>
+  );
+}
+
+function CountUp({
+  to,
+  suffix = "",
+  durationMs = 620,
+}: {
+  to: number;
+  suffix?: string;
+  durationMs?: number;
+}) {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const startAt = performance.now();
+
+    const tick = (now: number) => {
+      if (reduced) {
+        setValue(to);
+        return;
+      }
+      const t = Math.min(1, (now - startAt) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setValue(Math.round(to * eased));
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, durationMs]);
+
+  return (
+    <span className="font-ui-mono tabular-nums">
+      {value}
+      {suffix}
+    </span>
+  );
+}
+
+function TiltedCard({
+  children,
+  className = "",
+  maxTilt = 6,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  maxTilt?: number;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === "touch") return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    setTilt({
+      rx: (0.5 - py) * maxTilt * 2,
+      ry: (px - 0.5) * maxTilt * 2,
+      gx: px * 100,
+      gy: py * 100,
+      active: true,
+    });
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() =>
+        setTilt((prev) => ({ ...prev, rx: 0, ry: 0, active: false }))
+      }
+      className={`relative [perspective:920px] ${className}`}
+    >
+      <div
+        style={{
+          transform: tilt.active
+            ? `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale3d(1.01,1.01,1.01)`
+            : "rotateX(0deg) rotateY(0deg) scale3d(1,1,1)",
+        }}
+        className="relative transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] motion-reduce:transform-none"
+      >
+        {children}
+        <div
+          aria-hidden="true"
+          style={{
+            opacity: tilt.active ? 1 : 0,
+            background: `radial-gradient(280px circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.14), transparent 62%)`,
+          }}
+          className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 motion-reduce:hidden"
+        />
+      </div>
+    </div>
+  );
+}
+
+function CardSwap({
+  cards,
+  paused,
+  onActiveChange,
+}: {
+  cards: CardSwapStoryItem[];
+  paused: boolean;
+  onActiveChange?: (card: CardSwapStoryItem) => void;
+}) {
+  const [frontIndex, setFrontIndex] = useState(0);
+
+  useEffect(() => {
+    onActiveChange?.(cards[frontIndex]);
+  }, [frontIndex, cards, onActiveChange]);
+
+  useEffect(() => {
+    if (paused || cards.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setFrontIndex((prev) => (prev + 1) % cards.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [paused, cards.length]);
+
+  const deckSlots = [
+    {
+      transform: "translate3d(0px, 0px, 0px) rotate(0deg) scale(1)",
+      opacity: 1,
+      zIndex: 30,
+    },
+    {
+      transform: "translate3d(18px, -12px, -36px) rotate(2.5deg) scale(0.95)",
+      opacity: 0.78,
+      zIndex: 20,
+    },
+    {
+      transform: "translate3d(-16px, -22px, -72px) rotate(-2.5deg) scale(0.9)",
+      opacity: 0.52,
+      zIndex: 10,
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="relative mx-auto h-[228px] w-full max-w-[400px] pt-5 sm:h-[248px]">
+        {cards.map((card, i) => {
+          const offset = (i - frontIndex + cards.length) % cards.length;
+          const slot = deckSlots[offset] ?? deckSlots[2];
+          const isFront = offset === 0;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() =>
+                setFrontIndex((prev) =>
+                  isFront ? (prev + 1) % cards.length : i
+                )
+              }
+              aria-label={
+                isFront
+                  ? `${card.title} (${card.region}) — klik untuk tukar kartu`
+                  : `Tampilkan ${card.title}`
+              }
+              style={{
+                transform: slot.transform,
+                opacity: slot.opacity,
+                zIndex: slot.zIndex,
+              }}
+              className={`group absolute inset-x-0 bottom-0 h-[196px] cursor-pointer overflow-hidden rounded-xl border bg-[#141414] text-left shadow-[0_18px_40px_rgba(0,0,0,0.45)] transition-[transform,opacity,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCBB00] motion-reduce:transition-none sm:h-[214px] ${
+                isFront
+                  ? "border-white/25 hover:border-[#FCBB00]/75"
+                  : "border-white/12"
+              }`}
+            >
+              <img
+                src={card.src}
+                alt={`${card.title} dari ${card.region}`}
+                loading="eager"
+                className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10"
+              />
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
+                <span
+                  className={`font-ui-mono rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                    card.rarity === "Langka"
+                      ? "bg-[#FCBB00] text-[#171717]"
+                      : "bg-black/75 text-[#FAFAFA] ring-1 ring-white/20"
+                  }`}
+                >
+                  {card.rarity}
+                </span>
+                {isFront && (
+                  <span className="font-ui-mono inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-0.5 text-[10px] text-white/80 ring-1 ring-white/15">
+                    <RefreshCw className="h-2.5 w-2.5" aria-hidden="true" />
+                    Tukar kartu
+                  </span>
+                )}
+              </div>
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5">
+                <div>
+                  <p className="font-ui-mono text-[10px] tracking-wider text-white/70 uppercase">
+                    {card.region}
+                  </p>
+                  <p className="font-heading text-sm font-semibold text-[#FAFAFA] sm:text-base">
+                    {card.title}
+                  </p>
+                </div>
+                <span className="font-ui-mono shrink-0 text-[11px] text-white/65 tabular-nums">
+                  {String(i + 1).padStart(2, "0")}/0{cards.length}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const VOICE_EQ_HEIGHTS = [0.45, 0.9, 0.6, 1, 0.72, 0.85, 0.5];
+
+function StudioWorkflowShowcase({
+  onOpenAtlas,
+  onSkipToStudio,
+}: {
+  onOpenAtlas: () => void;
+  onSkipToStudio: () => void;
+}) {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [activeStep, setActiveStep] = useState(0);
+  const [stepTick, setStepTick] = useState(0);
+  const [isPausedByUser, setIsPausedByUser] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [activeSwapCard, setActiveSwapCard] = useState<CardSwapStoryItem>(
+    CARD_SWAP_STORIES[0]
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mq) return;
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    const raf = requestAnimationFrame(sync);
+    mq.addEventListener("change", sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      mq.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const effectivePaused =
+    isPausedByUser || isHovering || isFocusedWithin || prefersReducedMotion;
+
+  useEffect(() => {
+    if (!isInView || effectivePaused) return;
+    const timer = window.setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % WORKFLOW_STEPS.length);
+      setStepTick((t) => t + 1);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [isInView, effectivePaused]);
+
+  function selectStep(nextIndex: number) {
+    const wrapped =
+      ((nextIndex % WORKFLOW_STEPS.length) + WORKFLOW_STEPS.length) %
+      WORKFLOW_STEPS.length;
+    setActiveStep(wrapped);
+    setStepTick((t) => t + 1);
+  }
+
+  function handleTabKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      selectStep(activeStep + 1);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      selectStep(activeStep - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      selectStep(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      selectStep(WORKFLOW_STEPS.length - 1);
+    }
+  }
+
+  const current = WORKFLOW_STEPS[activeStep];
+  const progressPercent = (activeStep / (WORKFLOW_STEPS.length - 1)) * 100;
+
+  return (
+    <div
+      ref={sectionRef}
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
+      onFocusCapture={() => setIsFocusedWithin(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsFocusedWithin(false);
+        }
+      }}
+      className="relative overflow-hidden rounded-2xl border border-white/11 bg-[#141414] shadow-[0_24px_60px_rgba(0,0,0,0.42)]"
+    >
+      {/* Top hairline sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
+      />
+
+      {/* Studio Chrome Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/11 bg-[#171717] px-4 py-3 sm:px-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#B83B24]/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#FCBB00]/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#00D294]/80" />
+          </div>
+          <span className="font-ui-mono text-xs text-white/60">
+            LENTERA Studio · Kanvas ISO A4
+          </span>
+          <span className="hidden h-3 w-px bg-white/12 sm:inline-block" aria-hidden="true" />
+          <span className="font-ui-mono hidden text-[11px] text-white/75 md:inline-block">
+            <DecryptedText key={`hdr-${stepTick}`} text={current.statusText} />
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            aria-pressed={isPausedByUser}
+            onClick={() => setIsPausedByUser((p) => !p)}
+            className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+          >
+            {isPausedByUser ? (
+              <>
+                <Play className="h-3 w-3 text-[#00D294]" aria-hidden="true" />
+                <span>Putar</span>
+              </>
+            ) : (
+              <>
+                <Pause className="h-3 w-3" aria-hidden="true" />
+                <span>Jeda</span>
+              </>
+            )}
+          </button>
+
+          <span className="hidden items-center gap-1.5 text-xs font-medium text-white/70 sm:inline-flex">
+            <Volume2 className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+            Pembaca suara aktif
+          </span>
+        </div>
+      </div>
+
+      {/* Main Split: Left Stepper Rail (5 cols) + Right Live Stage (7 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Left: React Bits Stepper */}
+        <ClickSpark className="border-b border-white/11 bg-[#141414] lg:col-span-5 lg:border-r lg:border-b-0">
+          <div className="flex h-full flex-col justify-between p-4 sm:p-5 lg:p-6">
+            {/* Mobile Compact Tabs (< lg) */}
+            <div
+              role="tablist"
+              aria-label="Langkah alur studio (mobile)"
+              onKeyDown={handleTabKeyDown}
+              className="mb-4 grid grid-cols-3 gap-2 lg:hidden"
+            >
+              {WORKFLOW_STEPS.map((item, idx) => {
+                const isActive = activeStep === idx;
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                    role="tab"
+                    id={`wf-mobile-tab-${idx}`}
+                    aria-selected={isActive}
+                    aria-controls="wf-stage-panel"
+                    onClick={() => selectStep(idx)}
+                    className={`flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-colors ${
+                      isActive
+                        ? "border-white/25 bg-[#E5E5E5] text-[#171717]"
+                        : "border-white/11 bg-[#171717] text-white/70 hover:text-[#FAFAFA]"
+                    }`}
+                  >
+                    <span className="font-ui-mono text-[11px]">{item.step}</span>
+                    <span className="truncate">
+                      {idx === 0 ? "Kisah" : idx === 1 ? "Kanvas" : "Ekspor"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Mobile Active Copy Summary */}
+            <div className="space-y-1.5 rounded-xl border border-white/11 bg-[#171717] p-3.5 lg:hidden">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-heading text-base font-semibold text-[#FAFAFA]">
+                  {current.title}
+                </h3>
+                <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/75">
+                  <CountUp key={`mob-${stepTick}`} to={current.metricValue} suffix={current.metricSuffix} />
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-white/60">
+                {current.desc}
+              </p>
+            </div>
+
+            {/* Desktop Vertical React Bits Stepper Rail */}
+            <div
+              role="tablist"
+              aria-label="Langkah alur studio"
+              aria-orientation="vertical"
+              onKeyDown={handleTabKeyDown}
+              className="relative hidden space-y-3 lg:block"
+            >
+              {/* Connecting vertical track */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-9 bottom-9 left-[26px] w-[2px] bg-white/[0.08]"
+              >
+                <div
+                  style={{ height: `${progressPercent}%` }}
+                  className="w-full bg-[#00D294] transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                />
+              </div>
+
+              {WORKFLOW_STEPS.map((item, idx) => {
+                const Icon = item.icon;
+                const isActive = activeStep === idx;
+                const isDone = idx < activeStep;
+                return (
+                  <SpotlightCard
+                    key={item.step}
+                    className={`rounded-xl border transition-[border-color,background-color] duration-300 ${
+                      isActive
+                        ? "border-white/25 bg-white/[0.06]"
+                        : "border-white/10 bg-[#171717]/75 hover:border-white/20"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`wf-tab-${idx}`}
+                      aria-selected={isActive}
+                      aria-controls="wf-stage-panel"
+                      onClick={() => selectStep(idx)}
+                      className="relative z-20 flex w-full cursor-pointer items-start gap-3.5 p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                    >
+                      <span
+                        className={`font-ui-mono relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold transition-all duration-300 ${
+                          isActive
+                            ? "scale-105 border-white/30 bg-[#E5E5E5] text-[#171717]"
+                            : isDone
+                              ? "border-[#00D294]/50 bg-[#00D294]/15 text-[#00D294]"
+                              : "border-white/15 bg-[#141414] text-white/65"
+                        }`}
+                      >
+                        {isDone ? (
+                          <Check className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+                        ) : (
+                          item.step
+                        )}
+                      </span>
+
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-heading text-[15px] font-semibold text-[#FAFAFA]">
+                            {item.title}
+                          </h3>
+                          <Icon
+                            className={`h-4 w-4 shrink-0 transition-colors ${
+                              isActive ? "text-[#FAFAFA]" : "text-white/45"
+                            }`}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-white/60">
+                          {item.desc}
+                        </p>
+
+                        {isActive && (
+                          <div className="pt-1">
+                            <span className="inline-flex items-center rounded-md border border-white/12 bg-black/35 px-2 py-0.5 text-[11px] font-medium text-white/85">
+                              <CountUp
+                                key={`cnt-${stepTick}`}
+                                to={item.metricValue}
+                                suffix={item.metricSuffix}
+                              />
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {isActive && !prefersReducedMotion && (
+                        <span
+                          key={`prog-${stepTick}`}
+                          aria-hidden="true"
+                          style={{
+                            backgroundColor: item.accent,
+                            animationPlayState:
+                              !isInView || effectivePaused ? "paused" : "running",
+                          }}
+                          className="wf-progress-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px]"
+                        />
+                      )}
+                    </button>
+                  </SpotlightCard>
+                );
+              })}
+            </div>
+
+            {/* Stepper Footer Navigation + Contextual CTA */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => selectStep(activeStep - 1)}
+                  aria-label="Langkah sebelumnya"
+                  className="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-lg border border-white/12 bg-white/[0.04] text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectStep(activeStep + 1)}
+                  aria-label="Langkah berikutnya"
+                  className="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-lg border border-white/12 bg-white/[0.04] text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <Magnet strength={0.22}>
+                <button
+                  type="button"
+                  onClick={
+                    current.ctaAction === "atlas" ? onOpenAtlas : onSkipToStudio
+                  }
+                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                >
+                  <span>{current.ctaLabel}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </Magnet>
+            </div>
+          </div>
+        </ClickSpark>
+
+        {/* Right: Recessed Live Mini-Studio Stage (7 cols) */}
+        <div
+          id="wf-stage-panel"
+          role="tabpanel"
+          aria-labelledby={`wf-tab-${activeStep}`}
+          className="studio-desk relative flex min-h-[390px] flex-col justify-between overflow-hidden p-5 shadow-[inset_0_1px_24px_rgba(0,0,0,0.45)] sm:min-h-[430px] sm:p-7 lg:col-span-7"
+        >
+          {/* Ambient glow tinted by active step accent */}
+          <div
+            aria-hidden="true"
+            style={{
+              background: `radial-gradient(420px circle at 50% 42%, ${current.accent}22, transparent 70%)`,
+            }}
+            className="pointer-events-none absolute inset-0 transition-[background] duration-500"
+          />
+
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="font-ui-mono inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141414]/85 px-3 py-1 text-[11px] font-medium text-white/80 backdrop-blur-xs">
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: current.accent }}
+                className="h-2 w-2 rounded-full"
+              />
+              Langkah {current.step} · Pratinjau Meja Kerja
+            </span>
+            <span className="font-ui-mono text-[11px] text-white/60 tabular-nums">
+              0{activeStep + 1} / 0{WORKFLOW_STEPS.length}
+            </span>
+          </div>
+
+          <div
+            key={`stage-${activeStep}`}
+            className="wf-stage-in relative z-10 my-auto py-4"
+          >
+            {activeStep === 0 && (
+              <div className="space-y-4">
+                <CardSwap
+                  cards={CARD_SWAP_STORIES}
+                  paused={!isInView || effectivePaused}
+                  onActiveChange={setActiveSwapCard}
+                />
+                <div className="mx-auto flex max-w-[400px] flex-wrap items-center justify-center gap-2">
+                  {activeSwapCard.acts.map((act, idx) => (
+                    <span
+                      key={`${activeSwapCard.id}-${act}`}
+                      className="font-ui-mono inline-flex items-center gap-1.5 rounded-full border border-white/14 bg-[#141414]/90 px-2.5 py-1 text-[10px] text-white/80"
+                    >
+                      <span className="text-[#FCBB00]">B{idx + 1}</span>
+                      <span>{act}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeStep === 1 && (
+              <div className="mx-auto max-w-[430px] space-y-3">
+                <TiltedCard className="mx-auto">
+                  <div className="relative rounded-xl border-2 border-[#171717] bg-[#FFFDF8] p-3 text-[#171717] shadow-[8px_8px_0px_#171717]">
+                    {/* Dashed ISO A4 safe margin */}
+                    <div className="space-y-2 rounded-md border border-dashed border-[#1B4D3E]/50 p-2">
+                      <div className="flex items-center justify-between text-[10px] font-bold tracking-tight text-[#171717]">
+                        <span>TIMUN MAS · HALAMAN 01</span>
+                        <span className="font-ui-mono text-[#1B4D3E]">
+                          4 PUSAKA · 3 BABAK
+                        </span>
+                      </div>
+
+                      {/* Top Panel */}
+                      <div className="relative overflow-hidden rounded-sm border-2 border-[#171717] bg-[#ECE7DD]">
+                        <img
+                          src="/assets/folklore/timun-3.webp"
+                          alt="Timun Mas menebar biji mentimun di kebun"
+                          loading="eager"
+                          className="h-24 w-full object-cover sm:h-28"
+                        />
+                        <span className="absolute top-1.5 right-1.5 rounded-xs border border-[#171717] bg-[#FFFDF8] px-1.5 py-0.5 text-[9px] font-bold">
+                          Ibu memberi 4 bekal
+                        </span>
+                      </div>
+
+                      {/* Bottom Active Panel with Selection Handles + Pop Bubble */}
+                      <div className="relative grid grid-cols-12 gap-2">
+                        <div className="relative col-span-8 overflow-visible rounded-sm border-2 border-[#00D294] ring-2 ring-[#00D294]/35">
+                          <img
+                            src="/assets/folklore/timun-4.webp"
+                            alt="Buto Ijo terjepit di hutan bambu berduri"
+                            loading="eager"
+                            className="h-24 w-full rounded-[1px] object-cover sm:h-28"
+                          />
+                          {/* 4 Selection Handles */}
+                          <span className="absolute -top-1 -left-1 h-2 w-2 border border-[#171717] bg-[#00D294]" />
+                          <span className="absolute -top-1 -right-1 h-2 w-2 border border-[#171717] bg-[#00D294]" />
+                          <span className="absolute -bottom-1 -left-1 h-2 w-2 border border-[#171717] bg-[#00D294]" />
+                          <span className="absolute -right-1 -bottom-1 h-2 w-2 border border-[#171717] bg-[#00D294]" />
+
+                          {/* Spring-pop speech bubble */}
+                          <div className="wf-bubble-pop absolute bottom-1.5 left-1.5 rounded-xl border-2 border-[#171717] bg-white px-2.5 py-1 text-[10px] font-bold text-[#171717] shadow-xs">
+                            Hutan bambu, tahan dia!
+                          </div>
+                        </div>
+
+                        <div className="col-span-4 flex flex-col justify-between rounded-sm border border-[#171717]/25 bg-[#F1ECE2] p-2 text-[10px]">
+                          <span className="font-bold text-[#1B4D3E]">
+                            Fakta Numerasi
+                          </span>
+                          <p className="leading-snug text-[#5C574F]">
+                            4 benda ajaib berjarak aman.
+                          </p>
+                          <span className="font-ui-mono text-[9px] text-[#171717]/75">
+                            L2 / Dialog
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </TiltedCard>
+
+                <div className="flex justify-center">
+                  <span className="font-ui-mono rounded-full border border-white/15 bg-[#141414]/90 px-3 py-1 text-[10px] text-white/80">
+                    <DecryptedText
+                      key={`hud-${stepTick}`}
+                      text="X: 40 · Y: 128 · MARGIN 40PX · SNAP ON"
+                    />
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {activeStep === 2 && (
+              <div className="mx-auto max-w-[430px] space-y-3.5">
+                <TiltedCard className="mx-auto">
+                  <div className="relative pt-3 pl-3">
+                    {/* Back Page (Depth Stack) */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-3 top-0 bottom-3 translate-x-2 -translate-y-1.5 rotate-[1.8deg] rounded-xl border border-white/25 bg-[#EAE4D7]/90 shadow-lg"
+                    />
+                    {/* Front Exported A4 Sheet */}
+                    <div className="relative rounded-xl border-2 border-[#171717] bg-[#FFFDF8] p-3 text-[#171717] shadow-[8px_8px_0px_#171717]">
+                      <div className="flex items-center justify-between gap-2 pb-2">
+                        <span className="font-ui-mono text-[10px] font-bold text-[#171717]">
+                          Timun_Mas_A4.pdf
+                        </span>
+                        <StarBorder className="rounded-full bg-[#141414]">
+                          <span className="font-ui-mono inline-flex items-center gap-1 rounded-full bg-[#141414] px-2.5 py-0.5 text-[10px] font-semibold text-[#00D294]">
+                            PDF 2× · 1588×2246
+                          </span>
+                        </StarBorder>
+                      </div>
+                      <div className="overflow-hidden rounded-sm border-2 border-[#171717]">
+                        <img
+                          src="/assets/folklore/timun-5.webp"
+                          alt="Halaman akhir Timun Mas siap ekspor PDF"
+                          loading="eager"
+                          className="h-32 w-full object-cover sm:h-36"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </TiltedCard>
+
+                {/* Mini Voice Reader Bar */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-[#141414]/95 px-3.5 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#00D294]/15 text-[#00D294]">
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-ui-mono text-[10px] text-[#00D294] uppercase">
+                        Pembaca Suara · id-ID
+                      </p>
+                      <p className="truncate text-xs text-[#FAFAFA]">
+                        &ldquo;Garam ditaburkan, seketika menjelma lautan luas.&rdquo;
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 7-bar Equalizer */}
+                  <div
+                    className="flex h-5 shrink-0 items-end gap-0.5"
+                    aria-hidden="true"
+                  >
+                    {VOICE_EQ_HEIGHTS.map((ratio, idx) => (
+                      <span
+                        key={idx}
+                        style={{
+                          height: `${Math.round(ratio * 18)}px`,
+                          animationDelay: `${idx * 110}ms`,
+                          animationPlayState:
+                            !isInView || effectivePaused ? "paused" : "running",
+                        }}
+                        className="wf-eq-bar w-1 rounded-full bg-[#00D294]"
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <p className="font-ui-mono relative z-10 text-center text-[11px] text-white/55">
+            {activeStep === 0
+              ? "Klik kartu untuk berganti kisah · tersedia 13 cerita Nusantara"
+              : activeStep === 1
+                ? "Gerakkan kursor di atas kanvas untuk pratinjau sudut meja cetak"
+                : "Ekspor 2× DPI & pembacaan suara berjalan penuh di browser"}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -1172,6 +2514,48 @@ export function WelcomeScreen({
           transform-origin: center top;
           animation: rb-spark-ray 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
+        @keyframes wf-stage-in {
+          0% {
+            opacity: 0;
+            transform: translateY(10px) scale(0.985);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        .wf-stage-in {
+          animation: wf-stage-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes wf-progress {
+          0% { transform: scaleX(0); }
+          100% { transform: scaleX(1); }
+        }
+        .wf-progress-bar {
+          transform-origin: left center;
+          animation: wf-progress 5500ms linear forwards;
+        }
+        @keyframes wf-bubble-pop {
+          0% {
+            opacity: 0;
+            transform: scale(0.84) translateY(6px);
+          }
+          100% {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+          }
+        }
+        .wf-bubble-pop {
+          animation: wf-bubble-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms both;
+        }
+        @keyframes wf-eq {
+          0%, 100% { transform: scaleY(0.35); }
+          50% { transform: scaleY(1); }
+        }
+        .wf-eq-bar {
+          transform-origin: bottom center;
+          animation: wf-eq 900ms ease-in-out infinite;
+        }
         @media (prefers-reduced-motion: reduce) {
           .rb-blur-word {
             animation: none;
@@ -1189,6 +2573,20 @@ export function WelcomeScreen({
           .rb-spark-ray {
             animation: none;
             opacity: 0;
+          }
+          .wf-stage-in,
+          .wf-bubble-pop {
+            animation: none;
+            opacity: 1;
+            transform: none;
+          }
+          .wf-progress-bar {
+            animation: none;
+            transform: scaleX(1);
+          }
+          .wf-eq-bar {
+            animation: none;
+            transform: scaleY(0.75);
           }
         }
       `}</style>
@@ -1275,26 +2673,29 @@ export function WelcomeScreen({
           {/* LightRays WebGL monokrom halus di ruang hitam 60% */}
           <LightRays className="pointer-events-none absolute inset-0 z-0" />
 
-          {/* 60% Dominan: Stage Karya Komik Melayang Langsung di Ruang Hitam */}
-          <div className="relative z-10 h-[44svh] min-h-[300px] w-full flex-1 sm:h-[54svh] lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-[210px] lg:h-auto">
-            <FlexCarousel
-              items={TIMUN_MAS_ITEMS}
-              preset="liquid"
-              cardHeight={0.72}
-              radius={12}
-              gap={20}
-              fit="landscape"
-              captions={false}
-              autoplay
-              interval={4.5}
+          {/* 60% Dominan: Kubah 3D DomeGallery Seluruh Cerita Rakyat Nusantara */}
+          <div className="relative z-10 h-[48svh] min-h-[340px] w-full flex-1 sm:h-[58svh] lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-[200px] lg:h-auto">
+            <DomeGallery
+              items={ALL_FOLKLORE_DOME_ITEMS}
+              fit={0.62}
+              minRadius={440}
+              maxRadius={760}
+              segments={24}
+              maxVerticalRotationDeg={14}
+              dragSensitivity={4.5}
+              grayscale={false}
+              overlayBlurColor="#000000"
+              imageBorderRadius="16px"
+              autoRotateSpeed={3.2}
+              onSelectStory={onSelectStoryTemplate}
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/70 to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b from-black/70 to-transparent"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black via-black/60 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-28 bg-gradient-to-t from-black via-black/60 to-transparent"
             />
           </div>
 
@@ -1303,10 +2704,10 @@ export function WelcomeScreen({
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
               <div className="mb-4 flex items-center justify-between gap-3 text-[11px] text-white/45">
                 <span className="font-ui-mono">
-                  Pratinjau: Timun Mas · Jawa Tengah
+                  {`Galeri Nusantara · ${FOLKLORE_STORIES.length} cerita rakyat · ${ALL_FOLKLORE_DOME_ITEMS.length} ilustrasi`}
                 </span>
                 <span className="hidden sm:inline">
-                  Geser atau klik panel untuk memperbesar
+                  Putar kubah 3D atau klik panel untuk memperbesar
                 </span>
               </div>
 
@@ -1391,7 +2792,7 @@ export function WelcomeScreen({
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-2">
                 <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
-                  Alur Studio
+                  <DecryptedText text="Alur Studio" />
                 </p>
                 <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-3xl">
                   Dari naskah daerah ke komik cetak dalam tiga langkah.
@@ -1407,48 +2808,10 @@ export function WelcomeScreen({
               </button>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-white/11 bg-[#141414]">
-              <div className="flex items-center justify-between border-b border-white/11 bg-[#171717] px-5 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="font-ui-mono ml-2 text-xs text-white/60">
-                    LENTERA Studio · Kanvas ISO A4
-                  </span>
-                </div>
-                <span className="hidden items-center gap-1.5 text-xs font-medium text-white/70 sm:inline-flex">
-                  <Volume2 className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
-                  Pembaca suara aktif
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 divide-y divide-white/11 md:grid-cols-3 md:divide-x md:divide-y-0">
-                {WORKFLOW_STEPS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <SpotlightCard key={item.step} className="space-y-3 p-6">
-                      <div className="flex items-center justify-between">
-                        <span className="font-ui-mono rounded-md bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-white/70">
-                          {item.step}
-                        </span>
-                        <Icon
-                          className="h-4 w-4 text-white/55"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <h3 className="font-heading text-lg font-semibold text-[#FAFAFA]">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-white/60">
-                        {item.desc}
-                      </p>
-                    </SpotlightCard>
-                  );
-                })}
-              </div>
-            </div>
+            <StudioWorkflowShowcase
+              onOpenAtlas={onOpenAtlas}
+              onSkipToStudio={onSkipToStudio}
+            />
           </AnimatedContent>
         </section>
 
