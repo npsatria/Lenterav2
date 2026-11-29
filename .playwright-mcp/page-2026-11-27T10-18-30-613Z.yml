@@ -1,0 +1,70 @@
+- generic [active] [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e128] [cursor=pointer]
+  - alert [ref=e132]: "LENTERA Studio: Editor komik cerita rakyat Nusantara"
+  - generic [ref=e133]:
+    - banner [ref=e134]:
+      - generic [ref=e135]:
+        - button "Kembali ke halaman awal" [ref=e136] [cursor=pointer]:
+          - img "LENTERA Studio" [ref=e140]
+          - generic [ref=e145]: Awal
+        - button "Buka panel alat" [ref=e146]: Alat
+        - button "Atlas Nusantara" [ref=e149]
+      - generic [ref=e154]:
+        - button "Urungkan" [disabled] [ref=e155]
+        - button "Ulangi" [disabled] [ref=e159]
+        - button "Tampilkan atau sembunyikan grid" [ref=e163]
+        - button "Tampilkan atau sembunyikan margin aman" [ref=e166]
+        - button "Perkecil kanvas" [ref=e170]
+        - generic [ref=e174]: 62%
+        - button "Perbesar kanvas" [ref=e175]
+      - generic [ref=e179]:
+        - button "Putar Cerita" [ref=e180]
+        - button "Buka inspektur properti" [ref=e183]:
+          - generic [ref=e186]: Properti
+        - button "Panduan studio" [ref=e187]:
+          - generic [ref=e191]: Panduan
+        - button "Info teknis RPL" [ref=e192]
+        - button "Simpan proyek JSON" [ref=e197]
+        - generic "Muat proyek JSON" [ref=e202] [cursor=pointer]
+        - button "Reset templat awal" [ref=e205]
+        - button "PNG" [ref=e209]
+        - button "PDF" [ref=e213]
+    - generic [ref=e218]:
+      - generic [ref=e221]:
+        - generic: Panel 1 (714×289)
+        - generic: Panel 2 (714×289)
+        - generic: Panel 3 (714×289)
+        - generic [ref=e225]: BIWAR SANG PENAKLUK NAGA
+        - generic [ref=e227]: CERITA LANGKA PAPUA TENGAH • SUKU KAMORO MIMIKA
+        - generic [ref=e229]: "LENTERA Papua Tengah • Konteks Numerasi: 3 tahap strategi & navigasi rawa sagu"
+        - generic [ref=e231]: "BABAK 1: Sungai di Tamanapia diteror naga raksasa. Warga Kamoro tak berani pergi memangkur sagu."
+        - generic [ref=e233]: Ibu, aku akan menyusuri 3 tikungan sungai dan menghentikan naga itu!
+        - generic [ref=e235]: SUNGAI INI MILIKKU! TAK ADA PERAHU BOLEH MELINTAS!
+        - generic: Margin Aman 40px
+        - generic: Siswa RPL • LENTERA • A4-PORTRAIT (794×1123px)
+      - generic [ref=e237]:
+        - generic [ref=e238]:
+          - generic [ref=e239]:
+            - button "Hal 1" [ref=e240]
+            - button "Hapus halaman aktif" [ref=e241]
+          - button "Hal 2" [ref=e246]
+          - button "Tambah halaman baru" [ref=e247]: Hal
+        - button "Misi 3/4" [ref=e250]
+      - region "Panduan LENTERA Studio" [ref=e254]:
+        - generic [ref=e255]:
+          - generic [ref=e256]:
+            - generic [ref=e259]: Panduan LENTERA
+            - generic [ref=e260]: 3/4
+          - button "Tutup panel panduan" [ref=e261]
+        - generic [ref=e265]:
+          - button "Saran" [ref=e266]
+          - button "Tur singkat" [ref=e267]
+        - generic [ref=e269]:
+          - generic [ref=e270]: Langkah 1 dari 3
+          - heading "1. Pilih cerita dan panel" [level=2] [ref=e271]
+          - paragraph [ref=e272]: Buka laci Alat di kiri untuk mengganti susunan panel, menambah stiker, atau memilih cerita di Atlas.
+          - button "Buka laci alat" [ref=e274]
+          - generic [ref=e277]:
+            - button "Lewati" [ref=e278]
+            - button "Lanjut" [ref=e280]
+          - paragraph [ref=e283]: Panduan ini muncul lagi saat halaman dimuat ulang selama penyimpanan otomatis belum dicentang.
