@@ -12,6 +12,7 @@ import {
   Feather,
   FileDown,
   Flame,
+  Github,
   Layers,
   Pause,
   Play,
@@ -203,6 +204,26 @@ const FAQ_ITEMS = [
   {
     q: "Bisakah menulis cerita rakyat daerah yang belum ada di daftar?",
     a: "Bisa. Gunakan tombol Tulis cerita daerah untuk menyusun naskah kustom beserta tokoh dan alur 3 babak yang langsung berubah menjadi kanvas komik.",
+  },
+  {
+    q: "Apakah perubahan di kanvas bisa dibatalkan?",
+    a: "Bisa. Gunakan tombol undo dan redo, atau tekan Ctrl/Cmd + Z (tambah Shift untuk redo). Riwayat menyimpan hingga 50 langkah.",
+  },
+  {
+    q: "Bisakah memakai gambar atau foto sendiri di komik?",
+    a: "Bisa. Unggah berkas PNG, JPG, atau WebP lewat panel aset. Jika penyimpanan cloud aktif, gambar dikirim ke layanan tersebut. Jika tidak, gambar tetap di browser.",
+  },
+  {
+    q: "Bagaimana melanjutkan karya di komputer lain?",
+    a: "Draf otomatis hanya tersimpan di browser yang sama. Simpan proyek sebagai berkas JSON, pindahkan berkasnya, lalu impor kembali di studio.",
+  },
+  {
+    q: "Apakah komik bisa dibacakan dengan suara?",
+    a: "Bisa. Mode baca cerita membacakan teks komik memakai fitur suara bawaan browser. Pilihan dan kualitas suara bergantung pada perangkat Anda.",
+  },
+  {
+    q: "Apakah draf karya saya aman dan privat?",
+    a: "Tidak ada akun, dan draf hanya disimpan di browser setelah Anda memberi izin. Di komputer bersama, orang lain yang memakai browser yang sama bisa melihat draf tersebut.",
   },
 ];
 
@@ -466,7 +487,8 @@ const LIGHT_RAYS_FRAGMENT_SHADER = `
   }
 `;
 
-const THREADS_FRAGMENT_SHADER = `
+// Port React Bits "Aurora" untuk useFullscreenShader (ogl).
+const AURORA_FRAGMENT_SHADER = `
   precision highp float;
 
   uniform float uTime;
@@ -474,49 +496,44 @@ const THREADS_FRAGMENT_SHADER = `
   uniform vec2 uMouse;
   varying vec2 vUv;
 
-  float hash1(float n) {
-    return fract(sin(n) * 43758.5453123);
+  vec3 permute(vec3 x) {
+    return mod(((x * 34.0) + 1.0) * x, 289.0);
   }
 
-  float waveNoise(float x) {
-    float i = floor(x);
-    float f = fract(x);
-    float u = f * f * (3.0 - 2.0 * f);
-    return mix(hash1(i), hash1(i + 1.0), u) * 2.0 - 1.0;
+  float snoise(vec2 v) {
+    const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+    vec2 i = floor(v + dot(v, C.yy));
+    vec2 x0 = v - i + dot(i, C.xx);
+    vec2 i1 = x0.x > x0.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec4 x12 = x0.xyxy + C.xxzz;
+    x12.xy -= i1;
+    i = mod(i, 289.0);
+    vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+    vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+    m = m * m;
+    m = m * m;
+    vec3 x = 2.0 * fract(p * C.www) - 1.0;
+    vec3 h = abs(x) - 0.5;
+    vec3 a0 = x - floor(x + 0.5);
+    m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+    vec3 g;
+    g.x = a0.x * x0.x + h.x * x0.y;
+    g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+    return 130.0 * dot(m, g);
   }
 
   void main() {
-    float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 uv = vUv;
-    float edgeFade = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x);
-    float vertFade = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.82, uv.y);
-    float mousePull = (0.5 - uMouse.y) * 0.16;
-    float mouseShift = (uMouse.x - 0.5) * 1.5;
-    float acc = 0.0;
+    vec3 green = vec3(0.0, 0.824, 0.580);
+    vec3 gold = vec3(0.988, 0.733, 0.0);
+    vec3 color = uv.x < 0.5
+      ? mix(green, gold, uv.x * 2.0)
+      : mix(gold, green, uv.x * 2.0 - 1.0);
 
-    for (int i = 0; i < 20; i++) {
-      float fi = float(i);
-      float p = fi / 19.0;
-      float amp = 0.055 + p * 0.08 + abs(uMouse.y - 0.5) * 0.06;
-      float freq = 2.4 + p * 1.4;
-      float speed = uTime * (0.22 + p * 0.08);
-      float n = waveNoise(uv.x * freq + speed + fi * 0.45 + mouseShift);
-      float s = sin(uv.x * (3.2 + p * 2.1) - uTime * 0.35 + fi * 0.35);
-      float yLine = 0.45 + (p - 0.5) * 0.56 + (n * 0.7 + s * 0.3) * amp + mousePull * (0.4 + p);
-      float dist = abs(uv.y - yLine);
-      float thickness = 0.0045 + p * 0.0022;
-      float line = smoothstep(thickness, 0.0, dist) + smoothstep(thickness * 4.5, 0.0, dist) * 0.28;
-      acc += line * (0.35 + 0.65 * (1.0 - abs(p - 0.5) * 1.4));
-    }
-
-    vec2 horizonCenter = vec2((uv.x - 0.5 - (uMouse.x - 0.5) * 0.14) * aspect * 0.55, uv.y - 0.28);
-    float auroraBand = exp(-dot(horizonCenter, horizonCenter) * 4.0);
-    float silkRipple = 0.55 + 0.45 * sin(uv.x * 5.0 - uTime * 0.45 + uv.y * 2.5);
-    float centerCalm = mix(0.55, 1.0, smoothstep(0.0, 0.42, abs(uv.y - 0.54)));
-
-    float combined = (acc * 0.24 + auroraBand * silkRipple * 0.24) * edgeFade * vertFade * centerCalm;
-    float alpha = clamp(combined, 0.0, 0.58);
-    vec3 color = vec3(0.95, 0.96, 1.0);
+    float wave = snoise(vec2(uv.x * 2.0 + uTime * 0.1 + (uMouse.x - 0.5) * 0.3, uTime * 0.25));
+    float height = exp(wave * 0.5);
+    float intensity = 0.6 * (uv.y * 2.0 - height + 0.2);
+    float alpha = smoothstep(-0.05, 0.45, intensity) * 0.55;
     gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
@@ -701,9 +718,9 @@ function LightRays({ className = "" }: { className?: string }) {
   );
 }
 
-function Threads({ className = "" }: { className?: string }) {
+function Aurora({ className = "" }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  useFullscreenShader(containerRef, THREADS_FRAGMENT_SHADER, 0.06);
+  useFullscreenShader(containerRef, AURORA_FRAGMENT_SHADER, 0.06);
 
   return (
     <div
@@ -711,7 +728,7 @@ function Threads({ className = "" }: { className?: string }) {
       aria-hidden="true"
       style={{
         background:
-          "radial-gradient(65% 55% at 50% 60%, rgba(255, 255, 255, 0.035), transparent 72%)",
+          "radial-gradient(60% 55% at 30% 0%, rgba(0, 210, 148, 0.22), transparent 70%), radial-gradient(55% 50% at 68% 0%, rgba(252, 187, 0, 0.18), transparent 70%)",
       }}
       className={className}
     />
@@ -3080,7 +3097,7 @@ export function WelcomeScreen({
         </section>
       </main>
 
-      {/* Footer + CTA Penutup Menyatu (Background React Bits Aurora/Silk + Threads pada layer atas blok CTA) */}
+      {/* Footer + CTA Penutup Menyatu (background React Bits Aurora di belakang konten) */}
       <footer className="relative overflow-hidden border-t border-white/11 bg-black px-4 pt-24 pb-28 sm:px-6 sm:pt-28 sm:pb-36">
         <div className="relative z-10">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
@@ -3116,17 +3133,28 @@ export function WelcomeScreen({
                 </button>
               </div>
             </AnimatedContent>
+            <AnimatedContent delayMs={300}>
+              <a
+                href="https://github.com/npsatria/Tugas-Lenterav2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 text-xs font-medium text-white/75 transition-colors hover:border-white/30 hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+              >
+                <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>Lihat repo lentera-studio di GitHub</span>
+              </a>
+            </AnimatedContent>
           </div>
         </div>
 
-        <Threads className="pointer-events-none absolute inset-0 z-20 mix-blend-screen" />
+        <Aurora className="pointer-events-none absolute inset-0 z-0" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-12 bg-gradient-to-b from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-12 bg-gradient-to-b from-black to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-12 bg-gradient-to-t from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-12 bg-gradient-to-t from-black to-transparent"
         />
       </footer>
 
