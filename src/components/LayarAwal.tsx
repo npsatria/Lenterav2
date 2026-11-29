@@ -22,7 +22,12 @@ import {
   X,
 } from "lucide-react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
-import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
+import {
+  FOLKLORE_IMAGES,
+  FOLKLORE_STORIES,
+  type NusantaraIsland,
+} from "../data/ceritaRakyat";
+import { REGION_LABELS } from "./PetaNusantara";
 
 interface WelcomeScreenProps {
   fontPreset?: string;
@@ -46,13 +51,15 @@ const NAV_ITEMS = [
 
 type NavSectionId = (typeof NAV_ITEMS)[number]["id"];
 
-const TEMPLATE_FILTERS = [
-  { id: "all", label: "Semua" },
-  { id: "langka", label: "Kisah Langka" },
-  { id: "klasik", label: "Cerita Klasik" },
-] as const;
+type TemplateFilterId = "all" | NusantaraIsland;
 
-type TemplateFilterId = (typeof TEMPLATE_FILTERS)[number]["id"];
+const TEMPLATE_FILTERS: { id: TemplateFilterId; label: string }[] = [
+  { id: "all", label: "Semua" },
+  ...(Object.keys(REGION_LABELS) as NusantaraIsland[]).map((id) => ({
+    id,
+    label: REGION_LABELS[id],
+  })),
+];
 
 interface DomeGalleryItem {
   id: string;
@@ -356,8 +363,8 @@ function AnimatedContent({
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      className={`transition-[opacity,translate,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none ${
+        visible ? "translate-y-0 opacity-100 blur-none" : "translate-y-8 opacity-0 blur-sm"
       } ${className}`}
     >
       {children}
@@ -2319,14 +2326,12 @@ export function WelcomeScreen({
     (activeId: TemplateFilterId, hoverId: TemplateFilterId | null) => {
       const container = filterNavRef.current;
       if (!container) return;
-      const containerRect = container.getBoundingClientRect();
 
       const activeBtn = filterBtnRefs.current[activeId];
       if (activeBtn) {
-        const btnRect = activeBtn.getBoundingClientRect();
         setActiveFilterPill({
-          left: btnRect.left - containerRect.left,
-          width: btnRect.width,
+          left: activeBtn.offsetLeft,
+          width: activeBtn.offsetWidth,
           ready: true,
         });
       }
@@ -2334,10 +2339,9 @@ export function WelcomeScreen({
       if (hoverId && hoverId !== activeId) {
         const hoverBtn = filterBtnRefs.current[hoverId];
         if (hoverBtn) {
-          const hoverRect = hoverBtn.getBoundingClientRect();
           setHoverFilterPill({
-            left: hoverRect.left - containerRect.left,
-            width: hoverRect.width,
+            left: hoverBtn.offsetLeft,
+            width: hoverBtn.offsetWidth,
             visible: true,
           });
           return;
@@ -2431,7 +2435,7 @@ export function WelcomeScreen({
     const filtered =
       templateFilter === "all"
         ? FOLKLORE_STORIES
-        : FOLKLORE_STORIES.filter((s) => s.rarity === templateFilter);
+        : FOLKLORE_STORIES.filter((s) => s.island === templateFilter);
 
     const withImageFirst = [...filtered].sort((a, b) => {
       const aHasImg = FOLKLORE_IMAGES.some((img) => img.storyId === a.id) ? 0 : 1;
@@ -2788,31 +2792,35 @@ export function WelcomeScreen({
           id="pratinjau"
           className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
-          <AnimatedContent className="mx-auto max-w-6xl space-y-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="space-y-2">
-                <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
-                  <DecryptedText text="Alur Studio" />
-                </p>
-                <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-3xl">
-                  Dari naskah daerah ke komik cetak dalam tiga langkah.
-                </h2>
+          <div className="mx-auto max-w-6xl space-y-8">
+            <AnimatedContent>
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
+                    <DecryptedText text="Alur Studio" />
+                  </p>
+                  <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-3xl">
+                    Dari naskah daerah ke komik cetak dalam tiga langkah.
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={onSkipToStudio}
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 text-sm font-medium text-white/80 transition-colors hover:text-[#FAFAFA]"
+                >
+                  <span>Masuk ke Studio</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onSkipToStudio}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 text-sm font-medium text-white/80 transition-colors hover:text-[#FAFAFA]"
-              >
-                <span>Masuk ke Studio</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </div>
+            </AnimatedContent>
 
-            <StudioWorkflowShowcase
-              onOpenAtlas={onOpenAtlas}
-              onSkipToStudio={onSkipToStudio}
-            />
-          </AnimatedContent>
+            <AnimatedContent delayMs={120}>
+              <StudioWorkflowShowcase
+                onOpenAtlas={onOpenAtlas}
+                onSkipToStudio={onSkipToStudio}
+              />
+            </AnimatedContent>
+          </div>
         </section>
 
         {/* Section 3 — Galeri Template Cerita (AnimatedContent + SpotlightCard) */}
@@ -2820,142 +2828,151 @@ export function WelcomeScreen({
           id="template-cerita"
           className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
-          <AnimatedContent className="mx-auto max-w-6xl space-y-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="space-y-2">
-                <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
-                  Pustaka Cerita
-                </p>
-                <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-3xl">
-                  Mulai dari template, bukan kanvas kosong.
-                </h2>
+          <div className="mx-auto max-w-6xl space-y-8">
+            <AnimatedContent>
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
+                    Pustaka Cerita
+                  </p>
+                  <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-3xl">
+                    Mulai dari template, bukan kanvas kosong.
+                  </h2>
+                </div>
+  
+                <div
+                  ref={filterNavRef}
+                  role="tablist"
+                  aria-label="Filter template cerita"
+                  onMouseLeave={() => setHoveredFilter(null)}
+                  className="relative inline-flex max-w-full overflow-x-auto rounded-full border border-white/11 bg-[#171717] p-1"
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      transform: `translateX(${hoverFilterPill.left}px)`,
+                      width: `${hoverFilterPill.width}px`,
+                      opacity: hoverFilterPill.visible ? 1 : 0,
+                    }}
+                    className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/[0.08] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      transform: `translateX(${activeFilterPill.left}px)`,
+                      width: `${activeFilterPill.width}px`,
+                      opacity: activeFilterPill.ready ? 1 : 0,
+                    }}
+                    className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[#E5E5E5] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  />
+                  {TEMPLATE_FILTERS.map((item) => {
+                    const isActive = templateFilter === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        ref={(el) => {
+                          filterBtnRefs.current[item.id] = el;
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onMouseEnter={() => setHoveredFilter(item.id)}
+                        onFocus={() => setHoveredFilter(item.id)}
+                        onBlur={() => setHoveredFilter(null)}
+                        onClick={() => setTemplateFilter(item.id)}
+                        className={`relative z-10 min-h-[34px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs transition-colors duration-200 ${
+                          isActive
+                            ? "font-semibold text-[#171717]"
+                            : "font-medium text-white/60 hover:text-[#FAFAFA]"
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-
-              <div
-                ref={filterNavRef}
-                role="tablist"
-                aria-label="Filter template cerita"
-                onMouseLeave={() => setHoveredFilter(null)}
-                className="relative inline-flex rounded-full border border-white/11 bg-[#171717] p-1"
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    transform: `translateX(${hoverFilterPill.left}px)`,
-                    width: `${hoverFilterPill.width}px`,
-                    opacity: hoverFilterPill.visible ? 1 : 0,
-                  }}
-                  className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/[0.08] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    transform: `translateX(${activeFilterPill.left}px)`,
-                    width: `${activeFilterPill.width}px`,
-                    opacity: activeFilterPill.ready ? 1 : 0,
-                  }}
-                  className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[#E5E5E5] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                />
-                {TEMPLATE_FILTERS.map((item) => {
-                  const isActive = templateFilter === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      ref={(el) => {
-                        filterBtnRefs.current[item.id] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onMouseEnter={() => setHoveredFilter(item.id)}
-                      onFocus={() => setHoveredFilter(item.id)}
-                      onBlur={() => setHoveredFilter(null)}
-                      onClick={() => setTemplateFilter(item.id)}
-                      className={`relative z-10 min-h-[34px] cursor-pointer rounded-full px-4 text-xs transition-colors duration-200 ${
-                        isActive
-                          ? "font-semibold text-[#171717]"
-                          : "font-medium text-white/60 hover:text-[#FAFAFA]"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            </AnimatedContent>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {curatedStories.map((story) => {
+              {curatedStories.map((story, index) => {
                 const thumb = FOLKLORE_IMAGES.find(
                   (img) => img.storyId === story.id
                 );
                 return (
-                  <SpotlightCard
+                  <AnimatedContent
                     key={`${templateFilter}-${story.id}`}
-                    className="group flex flex-col rounded-2xl border border-white/11 bg-[#141414] transition-colors hover:border-white/25"
+                    delayMs={(index % 3) * 100}
+                    className="flex"
                   >
-                    <article className="flex flex-1 flex-col">
-                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/11 bg-[#0D0D0D]">
-                        {thumb ? (
-                          <StoryCardImage src={thumb.src} alt={thumb.label} />
-                        ) : (
-                          <div className="flex h-full items-center justify-center gap-2 px-4 text-center text-xs text-white/60">
-                            <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Siap disusun di kanvas</span>
-                          </div>
-                        )}
-                        <span
-                          className={`font-ui-mono absolute top-3 right-3 z-20 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
-                            story.rarity === "langka"
-                              ? "bg-[#FCBB00] text-[#171717]"
-                              : "bg-black/75 text-[#FAFAFA] backdrop-blur-xs"
-                          }`}
-                        >
-                          {story.rarity === "langka" ? "Langka" : "Klasik"}
-                        </span>
-                      </div>
-
-                      <div className="relative z-20 flex flex-1 flex-col justify-between gap-4 p-5">
-                        <div className="space-y-1.5">
-                          <p className="text-xs font-medium text-white/55">
-                            {story.region}
-                          </p>
-                          <h3 className="font-heading text-lg font-semibold text-[#FAFAFA]">
-                            {story.title}
-                          </h3>
-                          <p className="line-clamp-2 text-xs leading-relaxed text-white/60">
-                            {story.summary}
-                          </p>
+                    <SpotlightCard
+                      className="group flex w-full flex-col rounded-2xl border border-white/11 bg-[#141414] transition-colors hover:border-white/25"
+                    >
+                      <article className="flex flex-1 flex-col">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/11 bg-[#0D0D0D]">
+                          {thumb ? (
+                            <StoryCardImage src={thumb.src} alt={thumb.label} />
+                          ) : (
+                            <div className="flex h-full items-center justify-center gap-2 px-4 text-center text-xs text-white/60">
+                              <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                              <span>Siap disusun di kanvas</span>
+                            </div>
+                          )}
+                          <span
+                            className={`font-ui-mono absolute top-3 right-3 z-20 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                              story.rarity === "langka"
+                                ? "bg-[#FCBB00] text-[#171717]"
+                                : "bg-black/75 text-[#FAFAFA] backdrop-blur-xs"
+                            }`}
+                          >
+                            {story.rarity === "langka" ? "Langka" : "Klasik"}
+                          </span>
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleUseTemplate(story.id)}
-                          className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#E5E5E5] hover:font-semibold hover:text-[#171717]"
-                        >
-                          <span>Pakai template</span>
-                          <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </article>
-                  </SpotlightCard>
+  
+                        <div className="relative z-20 flex flex-1 flex-col justify-between gap-4 p-5">
+                          <div className="space-y-1.5">
+                            <p className="text-xs font-medium text-white/55">
+                              {story.region}
+                            </p>
+                            <h3 className="font-heading text-lg font-semibold text-[#FAFAFA]">
+                              {story.title}
+                            </h3>
+                            <p className="line-clamp-2 text-xs leading-relaxed text-white/60">
+                              {story.summary}
+                            </p>
+                          </div>
+  
+                          <button
+                            type="button"
+                            onClick={() => handleUseTemplate(story.id)}
+                            className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-[#E5E5E5] hover:font-semibold hover:text-[#171717]"
+                          >
+                            <span>Pakai template</span>
+                            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </article>
+                    </SpotlightCard>
+                  </AnimatedContent>
                 );
               })}
             </div>
 
-            <div className="flex justify-center pt-2">
-              <button
-                type="button"
-                onClick={onOpenAtlas}
-                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
-              >
-                <Compass className="h-4 w-4 text-white/75" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  Lihat seluruh {FOLKLORE_STORIES.length} cerita di Atlas Nusantara
-                </span>
-              </button>
-            </div>
-          </AnimatedContent>
+            <AnimatedContent>
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={onOpenAtlas}
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
+                >
+                  <Compass className="h-4 w-4 text-white/75" strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    Lihat seluruh {FOLKLORE_STORIES.length} cerita di Atlas Nusantara
+                  </span>
+                </button>
+              </div>
+            </AnimatedContent>
+          </div>
         </section>
 
         {/* Section 4 — FAQ 2 Kolom Sticky Interaktif (SpotlightCard + ClickSpark + DecryptedText + AnimatedContent) */}
@@ -2963,8 +2980,8 @@ export function WelcomeScreen({
           id="tanya-jawab"
           className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
         >
-          <AnimatedContent className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-            <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+            <AnimatedContent className="space-y-3 lg:sticky lg:top-24 lg:self-start">
               <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
                 <DecryptedText text="Tanya Jawab" />
               </p>
@@ -2974,7 +2991,7 @@ export function WelcomeScreen({
               <p className="text-sm leading-relaxed text-white/60">
                 Berjalan penuh di peramban siswa maupun guru tanpa instalasi.
               </p>
-            </div>
+            </AnimatedContent>
 
             <ClickSpark className="space-y-3">
               {FAQ_ITEMS.map((item, index) => {
@@ -3059,41 +3076,47 @@ export function WelcomeScreen({
                 );
               })}
             </ClickSpark>
-          </AnimatedContent>
+          </div>
         </section>
       </main>
 
       {/* Footer + CTA Penutup Menyatu (Background React Bits Aurora/Silk + Threads pada layer atas blok CTA) */}
       <footer className="relative overflow-hidden border-t border-white/11 bg-black px-4 pt-24 pb-28 sm:px-6 sm:pt-28 sm:pb-36">
         <div className="relative z-10">
-          <AnimatedContent className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
-            <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-4xl">
-              Komik daerah berikutnya siap dibuat.
-            </h2>
-            <p className="max-w-[50ch] text-sm text-white/60">
-              Pilih kisah dari peta Nusantara atau langsung masuk ke kanvas studio.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <StarBorder>
+          <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+            <AnimatedContent>
+              <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-4xl">
+                Komik daerah berikutnya siap dibuat.
+              </h2>
+            </AnimatedContent>
+            <AnimatedContent delayMs={100}>
+              <p className="max-w-[50ch] text-sm text-white/60">
+                Pilih kisah dari peta Nusantara atau langsung masuk ke kanvas studio.
+              </p>
+            </AnimatedContent>
+            <AnimatedContent delayMs={200}>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <StarBorder>
+                  <button
+                    type="button"
+                    onClick={onOpenAtlas}
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[7px] bg-[#E5E5E5] px-5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                  >
+                    <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Buka atlas cerita</span>
+                  </button>
+                </StarBorder>
                 <button
                   type="button"
-                  onClick={onOpenAtlas}
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[7px] bg-[#E5E5E5] px-5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                  onClick={onSkipToStudio}
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
                 >
-                  <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Buka atlas cerita</span>
+                  <span>Buka studio</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
-              </StarBorder>
-              <button
-                type="button"
-                onClick={onSkipToStudio}
-                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
-              >
-                <span>Buka studio</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </div>
-          </AnimatedContent>
+              </div>
+            </AnimatedContent>
+          </div>
         </div>
 
         <Threads className="pointer-events-none absolute inset-0 z-20 mix-blend-screen" />
