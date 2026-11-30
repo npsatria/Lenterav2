@@ -23,24 +23,52 @@ Naga Emas Danau Ranau (Lampung), Cenderawasih Si Burung Bidadari (Papua Barat), 
 ## Alur gambar (sudah dibuat di Figma)
 File desain Figma (privat), halaman 16 sampai 19.
 
+Disusun dari buku PDF Labbineka (Naga Emas, Cenderawasih, Atuf) dan artikel Indonesia Kaya (Lahilote). Alur dipadatkan jadi 3 panel.
+
 | Cerita | Panel 1 | Panel 2 | Panel 3 | Pesan |
 |---|---|---|---|---|
-| [Naga Emas Danau Ranau](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0047/naga-emas-danau-ranau) | Naga meneror warga | Rakian Sukat bertapa lalu mengalahkan naga | Ia sakit kena kutukan; naga menyembuhkan | Berbuat baik, rela menolong |
-| [Cenderawasih](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0139/cenderawasih-si-burung-bidadari) | Kweiya memintal sayap | Berubah jadi cenderawasih | Keluarga menyusul, hinggap di pohon kayu hitam | Keluarga utama |
-| [Atuf](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/5d834d6773/atuf-sang-penakluk-matahari) | Matahari merugikan warga | Atuf melawannya dengan tombak ajaib | Lupa pesan nenek, jadi batu di Tanjung Lamdesar | Jangan lalai |
-| [Lahilote](https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-gorontalo-lahilote-dan-putri-kayangan/) | Selendang disembunyikan | Boilode menemukannya di antara periuk | Boilode pergi; jejak di batu Pantai Pohe | Jujur |
-
-## Koreksi setelah membaca cerita lengkap
-Tiga buku PDF Labbineka dan artikel Lahilote sudah dibaca. **Tabel alur di atas masih versi sinopsis.** Alur yang benar ada di caption Figma asset-lentera.
-
-| Cerita | Yang meleset | Panel yang perlu digambar ulang |
-|---|---|---|
-| Naga Emas | Ada sepasang naga penjaga pohon haru; danau terbentuk dari mata air setelah pertarungan; naga jantan mengutuk warga lalu kalah di gua; akar pohon haru jadi obat | 1, 2, 3 |
-| Cenderawasih | Kweiya remaja memintal di dalam pondok; ibunya (Baria) menyusul, lalu kedua adiknya; ayah tiri tidak ikut | 1, 2 |
-| Atuf | Matahari terbelah jadi bulan dan bintang; Atuf membatu dalam posisi duduk bersama Lasusu | 3 |
-| Lahilote | Ia menyusul ke Kayangan, lalu jatuh saat turun ke Bumi diterjang badai | 3 |
+| [Naga Emas Danau Ranau](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0047/naga-emas-danau-ranau) | Rakian Sukat melawan sepasang naga penjaga pohon haru; mahkota naga betina ditebas | Pohon haru ditebang; mata air membentuk danau | Wabah kutukan; naga jantan tunduk di gua, akar pohon haru jadi obat | Berbuat baik |
+| [Cenderawasih](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0139/cenderawasih-si-burung-bidadari) | Kweiya remaja memintal sayap di pondok | Kweiya jadi burung; ibunya menyusul, disaksikan dua adik | Cenderawasih dikenal dengan bulunya yang indah | Keluarga |
+| [Atuf](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/5d834d6773/atuf-sang-penakluk-matahari) | Matahari berulah; Atuf mendapat tombak ajaib | Matahari terbelah; jadi bulan dan bintang | Lupa pemali; Atuf dan Lasusu membatu | Jangan lalai |
+| [Lahilote](https://indonesiakaya.com/pustaka-indonesia/cerita-rakyat-gorontalo-lahilote-dan-putri-kayangan/) | Selendang disembunyikan | Boilode menemukannya di antara periuk | Setelah menyusul ke Kayangan, Lahilote jatuh diterjang badai; jejaknya di batu Pohe | Jujur |
 
 ## Sebelum dipakai di website
 - Gambar belum masuk website: perlu perubahan kode.
 - Busana, rumah adat, dan detail visual dari AI belum diverifikasi secara budaya.
 - Buku Labbineka mencantumkan larangan memperbanyak isi tanpa izin tertulis penerbit. Tulis ulang dengan kalimat sendiri, cantumkan sumber, dan minta izin bila ragu.
+
+## Cerita cadangan (dicari 29 Nov 2026, belum dibuatkan gambar)
+Di luar 19 halaman Figma. Ringkasan dari sinopsis di halaman Labbineka; buku lengkapnya belum dibaca.
+
+| Cerita | Provinsi | Inti |
+|---|---|---|
+| [Asal-Usul Danau Maninjau](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0009/asal-usul-danau-maninjau) | Sumatera Barat | Siti Rasani dan Giran dihukum meski tak bersalah; kawah menjadi danau |
+| [Antu Banyu](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0005/antu-banyu) | Sumatera Selatan | Erul, layang-layang, dan dusun di tepi sungai |
+| [Si Dayang Rindu](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0023/si-dayang-rindu) | Lampung | Pangeran Riyo dan Putri Dayang Rindu |
+| [Legenda Rawa Pening](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0117/legenda-rawa-pening) | Jawa Tengah | Naga Baro Klinting bertapa untuk lepas dari kutukan |
+| [Misteri Telaga Warna](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/5d835b8d2b/misteri-telaga-warna) | Jawa Barat | Putri yang lama dinanti raja dan ratu |
+| [Asal Mula Kotabaru](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0006/asal-mula-kotabaru) | Kalimantan Selatan | Raja muda melanggar adat leluhur |
+| [Putri Lumimuut](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0044/putri-lumimuut-asal-usul-etnis-minahasa) | Sulawesi Utara | Asal-usul etnis Minahasa |
+| [Panglima To Dilaling](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0054/panglima-to-dilaling) | Sulawesi Barat | Raja Balanipa yang ingin berkuasa seumur hidup |
+| [Buaya Laerisa Kayeli](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0015/buaya-laerisa-kayeli) | Maluku | Buaya baik yang menolong warga menyeberang |
+| [Karupet Si Anak Ikan Duyung](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0109/karupet-si-anak-ikan-duyung) | Papua Barat | Pemuda tangguh yang lahir dari ikan duyung |
+| [Kisah Dua Putri dan Si Raja Ular](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0089/kisah-dua-putri-dan-si-raja-ular) | Papua | Kakak beradik menolong dua burung terluka |
+| [Bukit Batu Suli](https://labbineka.kemendikdasmen.go.id/laman/bacacerita/0016/bukit-batu-suli) | Kalimantan Tengah | Tiga pemuda melawan raksasa langit |
+
+## Status Figma: 19 halaman x 6 panel
+Halaman 12 kini beralur Calon Arang, akar kisah Leak (sumber: [Wikipedia](https://id.wikipedia.org/wiki/Calon_Arang); versi akhir cerita berbeda antar sumber). Enam gambar Leak lama dipindah ke bawah sebagai referensi budaya. Halaman 14 tetap templat alur untuk cerita daerah, dan halaman 15 cerita rekaan (demo). Bagian "Koreksi" di atas sudah usang: semua panel yang tercantum sudah digambar ulang.
+
+## Cek caption halaman 01-11 dan 13 terhadap artikel Indonesia Kaya
+Hanya bagian awal dan tengah tiap artikel yang dibaca (potongan sekitar 6.000 karakter); sebagian akhir cerita tidak terbaca.
+
+| Halaman | Hasil |
+|---|---|
+| 08 Si Pahit Lidah | Sejalan di garis besar. Kutukan pada hewan (panel 3) tidak ada di artikel ini |
+| 10 Malin Kundang | Sejalan sampai badai; bagian membatu tidak ikut terbaca |
+| 11 Roro Jonggrang | Sejalan. Syarat sumur Jalatunda tidak dimuat di 6 panel |
+| 13 Danau Toba | Sejalan sampai kemarahan Toba; caption panel 3 diperbaiki. Akhir cerita tidak ikut terbaca |
+| 01 Biwar | **Versi berbeda:** di artikel, Biwar lahir di gua dan mengalahkan naga dengan batu besar, bukan jerat rakit dan tombak |
+| 02 Pesut Mahakam | **Versi berbeda:** di artikel ada ibu tiri, dan anak-anak melompat ke sungai setelah makan bubur panas |
+
+Untuk Biwar dan Pesut, caption mengikuti versi di website (`src/data/ceritaRakyat.ts`).
+Belum dicocokkan: 03, 04, 05, 06, 07, dan 09 (tidak ada artikelnya di daftar Indonesia Kaya yang terambil).
