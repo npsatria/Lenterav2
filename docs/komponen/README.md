@@ -184,6 +184,5 @@ Semua ada di `LayarAwal.tsx`, kecuali yang disebut lain. Hasilnya terlihat di da
 
 - [`BalonDialogSvg.tsx:99`](../../src/components/BalonDialogSvg.tsx#L99) (`SpeechBubbleSvg`): gambar balon dialog di kanvas.
 - [`PanelKiri.tsx:74`](../../src/components/PanelKiri.tsx#L74) (`PanelLayoutThumbnail`): ikon pilihan susunan panel.
-- [`FlexCarousel.tsx`](../../src/components/FlexCarousel.tsx): tidak diimpor file lain di `src/`, jadi mengeditnya tidak mengubah tampilan.
 
 Tampilan kanvas juga digambar ulang untuk ekspor di `src/lib/`. Perubahan tampilan balon atau layer perlu diterapkan di keduanya.

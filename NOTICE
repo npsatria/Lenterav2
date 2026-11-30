@@ -1,0 +1,24 @@
+LENTERA Studio
+Copyright 2026 npsatria
+
+Kecuali disebut di bawah, kode sumber di repo ini dilisensikan dengan
+Apache License 2.0 (lihat LICENSE).
+
+TIDAK tercakup Apache 2.0:
+
+1. Komponen React Bits (https://reactbits.dev), termasuk versi port dan
+   adaptasinya di src/components/LayarAwal.tsx (cari "React Bits").
+   Copyright (c) 2026 David Haz. Lisensi: MIT + Commons Clause License
+   Condition v1.0 (lihat licenses/react-bits-LICENSE.md). Komponen tersebut
+   tidak boleh dijual, disublisensikan, atau didistribusikan ulang tersendiri,
+   dalam bundel, atau sebagai versi port.
+
+2. Ilustrasi (public/assets/ dan docs/**/gambar/, docs/**/img/) serta naskah
+   cerita di src/data/ceritaRakyat.ts. Sebagian ilustrasi dibuat dengan AI
+   generatif (antara lain Figma AI); asal tiap berkas belum didokumentasikan
+   lengkap. Belum ada izin pemakaian ulang yang diberikan untuk bagian ini.
+   Cerita rakyat adalah warisan budaya; rujukan tertulis yang sudah dicek
+   tercantum pada kolom "sources" tiap cerita.
+
+Data peta di src/data/ dibangun dari paket world-atlas (lisensi ISC), yang
+bersumber dari Natural Earth (domain publik).

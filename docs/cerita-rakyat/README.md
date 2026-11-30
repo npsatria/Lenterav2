@@ -21,7 +21,7 @@ Naga Emas Danau Ranau (Lampung), Cenderawasih Si Burung Bidadari (Papua Barat), 
 | Nasihat dan keluarga | Bawang dan Kesuna, Lutung Kasarung, Ande-Ande Lumut, Batu Menangis, Nenek Pakande |
 
 ## Alur gambar (sudah dibuat di Figma)
-File: [asset-lentera](https://www.figma.com/design/WJKdAYtiu9Av2pPpU8LIt6/asset-lentera), halaman 16 sampai 19.
+File desain Figma (privat), halaman 16 sampai 19.
 
 | Cerita | Panel 1 | Panel 2 | Panel 3 | Pesan |
 |---|---|---|---|---|
