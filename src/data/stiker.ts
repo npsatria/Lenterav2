@@ -75,14 +75,18 @@ export const STICKER_CATALOG: StickerDef[] = [
     buildSvg: (primary, accent) => `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
         <circle cx="60" cy="60" r="54" fill="#18181B" stroke="${accent}" stroke-width="3"/>
-        <path d="M32 48 C30 22 90 22 88 48 L84 82 C78 96 42 96 36 82 Z" fill="${primary}" stroke="#FAF8F4" stroke-width="2.5"/>
-        <path d="M42 26 L60 12 L78 26 L70 36 L50 36 Z" fill="${accent}" stroke="#111" stroke-width="2"/>
-        <circle cx="48" cy="50" r="7" fill="#FEF08A" stroke="#111" stroke-width="2"/>
-        <circle cx="72" cy="50" r="7" fill="#FEF08A" stroke="#111" stroke-width="2"/>
-        <circle cx="48" cy="50" r="2.5" fill="#111"/>
-        <circle cx="72" cy="50" r="2.5" fill="#111"/>
-        <path d="M42 70 L46 60 L52 72 M78 70 L74 60 L68 72" fill="#FFF" stroke="#111" stroke-width="1.8"/>
-        <path d="M52 72 Q60 98 68 72 Z" fill="#EF4444" stroke="#111" stroke-width="2"/>
+        <path d="M38 32 C16 38 20 62 12 80 C18 80 22 76 24 72 C20 86 24 94 20 98 C30 96 34 88 34 82 C36 94 40 102 48 106 C44 90 40 72 40 58 Z" fill="#E7E5E4" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M82 32 C104 38 100 62 108 80 C102 80 98 76 96 72 C100 86 96 94 100 98 C90 96 86 88 86 82 C84 94 80 102 72 106 C76 90 80 72 80 58 Z" fill="#E7E5E4" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M32 46 C30 20 90 20 88 46 L84 72 C78 86 42 86 36 72 Z" fill="${primary}" stroke="#FAF8F4" stroke-width="2.5"/>
+        <path d="M42 24 L60 10 L78 24 L70 34 L50 34 Z" fill="${accent}" stroke="#111" stroke-width="2"/>
+        <circle cx="48" cy="47" r="7" fill="#FEF08A" stroke="#111" stroke-width="2"/>
+        <circle cx="72" cy="47" r="7" fill="#FEF08A" stroke="#111" stroke-width="2"/>
+        <circle cx="48" cy="47" r="2.5" fill="#111"/>
+        <circle cx="72" cy="47" r="2.5" fill="#111"/>
+        <path d="M52 70 C48 86 56 94 52 104 C52 115 68 115 68 104 C64 94 72 86 68 70 Z" fill="#EF4444" stroke="#111" stroke-width="2"/>
+        <path d="M60 74 Q56 90 60 108" fill="none" stroke="#111" stroke-width="1.2"/>
+        <path d="M42 66 L78 66 L74 73 L46 73 Z" fill="#450A0A" stroke="#111" stroke-width="1.8"/>
+        <path d="M43 66 L47 56 L53 68 Z M77 66 L73 56 L67 68 Z" fill="#FFF" stroke="#111" stroke-width="1.8"/>
       </svg>`,
   },
   {
@@ -111,12 +115,14 @@ export const STICKER_CATALOG: StickerDef[] = [
     buildSvg: (primary, accent) => `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
         <circle cx="60" cy="60" r="54" fill="#E0F2FE" stroke="#161614" stroke-width="3"/>
-        <path d="M14 84 Q38 74 60 84 Q82 94 106 84" fill="none" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
-        <path d="M24 72 C28 42 56 32 76 42 C90 48 94 62 82 68 C70 72 56 68 44 74 L30 84 L32 72 Z" fill="${primary}" stroke="#161614" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M52 38 L58 26 L64 38" fill="${primary}" stroke="#161614" stroke-width="2.5"/>
-        <circle cx="76" cy="52" r="3" fill="#161614"/>
-        <circle cx="77" cy="51" r="1" fill="#FFFFFF"/>
-        <path d="M78 60 Q84 62 88 58" fill="none" stroke="#161614" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14 90 Q38 80 60 90 Q82 100 106 90" fill="none" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M30 66 C22 58 14 55 11 58 C13 64 17 68 22 69 C17 72 13 77 14 82 C20 81 28 76 31 71 Z" fill="${primary}" stroke="#161614" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M45 49 Q47 40 51 41 Q54 44 60 45 Z" fill="${primary}" stroke="#161614" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M28 65 C36 50 56 43 76 43 C96 43 106 53 105 63 C104 74 92 79 76 78 C58 78 40 75 28 71 Z" fill="${primary}" stroke="#161614" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M72 73 C71 84 63 90 58 88 C60 82 63 76 66 72 Z" fill="${primary}" stroke="#161614" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="88" cy="58" r="3" fill="#161614"/>
+        <circle cx="89" cy="57" r="1" fill="#FFFFFF"/>
+        <path d="M89 69 Q97 71 103 66" fill="none" stroke="#161614" stroke-width="2" stroke-linecap="round"/>
       </svg>`,
   },
   {
@@ -267,12 +273,16 @@ export const STICKER_CATALOG: StickerDef[] = [
     buildSvg: (primary, accent) => `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
         <circle cx="60" cy="60" r="54" fill="#FAF8F4" stroke="#171717" stroke-width="2.5"/>
-        <path d="M60 88 V36" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>
-        <path d="M60 36 Q34 22 24 40 Q42 36 60 36 Z" fill="${primary}" stroke="#171717" stroke-width="2"/>
-        <path d="M60 36 Q86 22 96 40 Q78 36 60 36 Z" fill="${primary}" stroke="#171717" stroke-width="2"/>
-        <path d="M60 36 Q42 14 58 14 Q62 24 60 36 Z" fill="${primary}" stroke="#171717" stroke-width="2"/>
-        <ellipse cx="44" cy="92" rx="14" ry="9" fill="#C28840" stroke="#171717" stroke-width="2"/>
-        <ellipse cx="76" cy="92" rx="14" ry="9" fill="#A16207" stroke="#171717" stroke-width="2"/>
+        <path d="M44 32 Q30 12 16 36 Q32 28 44 32 Z M44 32 Q50 8 74 16 Q56 20 44 32 Z" fill="${primary}" stroke="#171717" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="43" cy="52" r="21" fill="${accent}" stroke="#171717" stroke-width="2.5"/>
+        <path d="M30 44 Q36 52 32 64 M48 36 Q58 46 56 62" fill="none" stroke="#171717" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="82" cy="54" r="20" fill="${accent}" stroke="#171717" stroke-width="2.5"/>
+        <circle cx="82" cy="54" r="14" fill="#FFFFFF" stroke="#171717" stroke-width="1.5"/>
+        <circle cx="82" cy="54" r="6" fill="#E7E5E4"/>
+        <path d="M18 90 C20 78 38 74 50 80 C62 82 70 90 58 94 C44 90 30 106 18 90 Z" fill="#C28840" stroke="#171717" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M61 94 C68 80 86 78 98 82 C108 88 98 98 84 99 C74 104 58 104 61 94 Z" fill="#8B4A62" stroke="#171717" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M30 83 Q33 88 31 94 M44 81 Q47 85 45 90 M76 85 Q79 91 77 98 M90 83 Q93 88 91 94" fill="none" stroke="#171717" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M18 90 Q12 93 11 98 M66 90 Q70 91 70 94 M102 88 Q108 90 110 95 M40 97 L38 103 M82 100 L83 106" fill="none" stroke="#171717" stroke-width="1.3" stroke-linecap="round"/>
       </svg>`,
   },
   {

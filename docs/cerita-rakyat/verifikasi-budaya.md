@@ -162,7 +162,7 @@ Isi kolom keputusan dengan **Sesuai**, **Perlu diperbaiki**, atau **Tidak dapat 
 | Panel atau stiker | Yang ditanyakan | Rujukan yang sudah ada | Keputusan peninjau | Catatan peninjau |
 |---|---|---|---|---|
 | 05: semua panel | Motif kain, hiasan kepala, senjata, rumah adat, dan benda budaya sesuai daerah? | Belum ada rujukan khusus |  |  |
-| 07-2, 07-4 (digambar ulang) | Busana, alu, lesung, rumah, dan batu sesuai Sasak? **Temuan terbuka, belum diperbaiki:** busana ibu dan anak tidak seragam | Belum ada rujukan khusus |  |  |
+| 07-2, 07-4 (digambar ulang) | Busana, alu, lesung, rumah, dan batu sesuai Sasak? 07-2 digambar ulang lagi agar busana serupa dengan 07-4 | Belum ada rujukan khusus |  |  |
 | 07: panel lain | Motif kain, hiasan kepala, senjata, rumah adat, dan benda budaya sesuai daerah? | Belum ada rujukan khusus |  |  |
 | 12-3 | Candi latar sesuai era Airlangga? | Perpusnas, deskripsi candi Jawa Timur (siluet terlalu kecil untuk dinilai) |  |  |
 | 12: panel lain | Motif kain, hiasan kepala, senjata, rumah adat, dan benda budaya sesuai daerah? | Belum ada rujukan khusus |  |  |
@@ -225,9 +225,9 @@ Isi kolom keputusan dengan **Sesuai**, **Perlu diperbaiki**, atau **Tidak dapat 
 | kapal-phinisi (kedua set) | Jumlah dan susunan layar tepat? | Jakarta Post dan UNESCO (hanya mendukung dua tiang) |  |  |
 | pesut-mahakam, vektor Figma | Letak dan bentuk sirip tepat? | Duke SEAMAP, FAO |  |  |
 | umbi-kelapa, vektor Figma | Jenis umbi tepat? | Label stiker |  |  |
-| pesut-mahakam, SVG website | **Temuan terbuka, belum diperbaiki:** sirip punggung tinggi di dekat kepala | Duke SEAMAP, FAO (bertentangan) |  |  |
-| topeng-bali, SVG website | **Temuan terbuka, belum diperbaiki:** tanpa rambut terurai, lidah pendek | MUDRA (bertentangan) |  |  |
-| umbi-kelapa, SVG website | **Temuan terbuka, belum diperbaiki:** bentuk umbi tidak dikenali | Label stiker (bertentangan) |  |  |
+| pesut-mahakam, SVG website | Sudah digambar ulang: sirip kecil di belakang tengah punggung. Sudah tepat? | Duke SEAMAP, FAO (temuan lama bertentangan) |  |  |
+| topeng-bali, SVG website | Sudah digambar ulang: rambut terurai dan lidah panjang. Sudah tepat? | MUDRA (temuan lama bertentangan) |  |  |
+| umbi-kelapa, SVG website | Sudah digambar ulang: kelapa dan umbi. Bentuk dan jenis umbi sudah tepat? | Label stiker (temuan lama bertentangan) |  |  |
 
 ---
 
@@ -236,3 +236,15 @@ Isi kolom keputusan dengan **Sesuai**, **Perlu diperbaiki**, atau **Tidak dapat 
 1 Des 2026: pengguna menyatakan sudah cek mandiri dan data visual cocok dengan Google. Ini bukan tinjauan ahli budaya. Status pada tabel di atas tidak diubah.
 
 Ekspor 186 panel dari Figma asset-lentera ada di `gambar-figma/NN/NN-p.webp` (NN halaman, p urutan panel). Stiker vektor tidak diekspor.
+
+---
+
+# Penyelesaian Sisa Temuan (1 Des 2026)
+
+Bagian ini menggantikan status "belum diperbaiki" untuk tiga stiker dan 07-2/07-4, serta catatan "stiker vektor tidak diekspor".
+
+- `pesut-mahakam`, `topeng-bali`, dan `umbi-kelapa` di `src/data/stiker.ts` digambar ulang. Hasil dirender dan dilihat oleh AI; ciri yang sebelumnya bertentangan sudah sesuai uraian rujukan.
+- 07-2 digambar ulang (1 panggilan berbayar). Busana ibu dan anak kini serupa dengan 07-4. Hash gambar sebelumnya: `3bb19bce710e4169764f1127abf6f76416b14354`.
+- 17 stiker vektor Figma diekspor ke `gambar-figma/15-stiker/`.
+
+**Seluruh gambar tetap belum terverifikasi** sampai peninjau ahli atau narasumber daerah mengisi daftar periksa.

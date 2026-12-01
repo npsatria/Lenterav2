@@ -1,0 +1,36 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="240" height="240" fill="#F5F5F5"/>
+<g id="candi">
+<g id="golden-finial">
+<path id="Vector" d="M108 49L109 39C113 35.6667 116.667 28.3333 120 17C122 25.6667 125.333 32.6667 130 38L132 49L126 54H113L108 49Z" fill="#D49A2A" stroke-width="3.2" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_2" d="M120 30L119 41L124 45" stroke-width="2.2" stroke-linecap="round" stroke="#171717"/>
+</g>
+<g id="spire">
+<path id="Vector_3" d="M103 49H136L138 58L133 62L136 73L147 76L149 86L143 90L150 102L161 104L164 115L155 121H85L77 115L80 104L92 101L99 90L92 86L94 76L105 73L108 62L101 58L103 49Z" fill="#57534E" stroke-width="3.4" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_4" d="M103 49H136L138 58H101L103 49Z" fill="#FAF8F4" stroke-width="2.6" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_5" d="M94 76H147L149 84H92L94 76Z" fill="#FAF8F4" stroke-width="2.6" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_6" d="M80 104H161L164 113H77L80 104Z" fill="#FAF8F4" stroke-width="2.6" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_7" d="M117 64L116 70M125 63L127 70M108 91L105 98M120 90V99M132 91L136 98" stroke-width="2.5" stroke-linecap="round" stroke="#171717"/>
+</g>
+<g id="temple-body">
+<path id="Vector_8" d="M85 116H155L160 129L175 133L180 145L174 151L178 188L190 195L185 205H55L50 195L62 188L66 151L60 145L65 133L80 129L85 116Z" fill="#57534E" stroke-width="3.6" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_9" d="M80 129L97 126L103 119H137L143 126L160 129L175 133L180 143L153 140L140 133H100L87 140L60 145L65 133L80 129Z" fill="#FAF8F4" stroke-width="2.8" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_10" d="M69 156L82 155M66 176H81M74 157L73 167H64M159 156H172M165 158L166 168H175M160 178L176 179" stroke-width="2.5" stroke-linecap="round" stroke="#171717"/>
+<path id="Vector_11" d="M72 183H79M161 148L168 149M89 121L94 120" stroke-width="2.2" stroke-linecap="round" stroke="#FAF8F4"/>
+</g>
+<g id="portal-carving">
+<path id="Vector_12" d="M83 195L85 160C85 152 89.6667 146 99 142L100 135L108 129L120 132L132 129L141 135L142 142C150.667 146 155 152 155 160L157 195L143 198H97L83 195Z" fill="#FAF8F4" stroke-width="3" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_13" d="M100 138L107 137L112 141L120 139L128 141L133 137L140 138L136 147L128 150L120 147L112 150L104 147L100 138Z" fill="#57534E" stroke-width="2.4" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_14" d="M98 195L99 164C99 158 102 153.667 108 151C112.667 149 116.667 145.667 120 141C123.333 145.667 127.333 149 132 151C138 153.667 141 158 141 164L143 195H98Z" fill="#171717" stroke-width="2.8" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_15" d="M92 165V177M148 165L149 179M90 184V191M149 186L150 192" stroke-width="2.1" stroke-linecap="round" stroke="#171717"/>
+<path id="Vector_16" d="M105 184V166C105 162.667 106.667 160 110 158" stroke-width="2.4" stroke-linecap="round" stroke="#57534E"/>
+</g>
+<g id="terraced-plinth">
+<path id="Vector_17" d="M55 190H87L94 197H146L154 190H185L190 199L185 205L199 207L205 219H35L40 208L54 205L49 199L55 190Z" fill="#57534E" stroke-width="3.4" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_18" d="M55 190H87L91 197L50 199L55 190ZM154 190H185L190 199L149 197L154 190Z" fill="#FAF8F4" stroke-width="2.6" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_19" d="M55 207H84M155 207H185M65 208V214M175 208V214M45 214H53M188 214H195" stroke-width="2.5" stroke-linecap="round" stroke="#171717"/>
+<path id="Vector_20" d="M99 190H141L143 198H149L151 207H158L162 219H78L82 207H89L91 198H97L99 190Z" fill="#FAF8F4" stroke-width="2.8" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_21" d="M97 198H143M89 207H151M85 213H154" stroke-width="2.5" stroke-linecap="round" stroke="#171717"/>
+</g>
+</g>
+</svg>

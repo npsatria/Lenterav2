@@ -1,0 +1,24 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="240" height="240" fill="#F5F5F5"/>
+<g id="pesut-mahakam">
+<g id="pesut-mahakam_2">
+<path id="Vector" d="M126 65C134 54 142 48 151 49C151 59 153 68 161 79L143 88L126 65Z" fill="#1B4D3E" stroke-width="4.5" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_2" d="M36 94C32 80 38 65 50 57C64 47 85 46 104 50C139 56 162 79 174 107C179 119 180 128 188 136C195 130 207 129 217 132C212 140 204 145 194 146C194 156 187 164 177 167C177 157 179 149 182 143C165 138 155 126 144 118C126 105 106 103 88 108C73 113 57 117 44 109C38 106 35 102 36 94Z" fill="#0F766E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_3" d="M42 100C59 105 74 100 88 96C111 90 133 99 148 113C158 123 167 133 180 139C165 135 155 124 143 117C122 105 105 105 88 110C68 116 49 115 42 100Z" fill="#FAF8F4"/>
+<path id="Vector_4" d="M99 101C105 111 105 125 97 137C113 137 125 125 125 113C124 107 119 102 115 100" fill="#1B4D3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_5" d="M38 96C45 101 55 101 63 97" stroke-width="3.2" stroke-linecap="round" stroke="#171717"/>
+<path id="Vector_6" d="M55 82C56 78 61 77 64 80C66 83 63 87 60 87C57 87 55 85 55 82Z" fill="#171717"/>
+<path id="Vector_7" d="M48 72C55 63 65 60 77 60" stroke-width="3" stroke-linecap="round" stroke="#FAF8F4"/>
+<path id="Vector_8" d="M88 60L97 62M104 65L112 68" stroke-width="2.5" stroke-linecap="round" stroke="#FAF8F4"/>
+<path id="Vector_9" d="M139 81L145 88M149 91L154 99M157 104L160 111" stroke-width="2.5" stroke-linecap="round" stroke="#171717"/>
+<path id="Vector_10" d="M112 115C112 121 109 126 106 128" stroke-width="2.4" stroke-linecap="round" stroke="#FAF8F4"/>
+<path id="Vector_11" d="M188 141L199 137M187 146L183 156" stroke-width="2.5" stroke-linecap="round" stroke="#171717"/>
+</g>
+<g id="river-ripples">
+<path id="Vector_12" d="M28 169C47 156 72 157 93 169C122 186 153 188 175 177" stroke-width="7" stroke-linecap="round" stroke="#171717"/>
+<path id="Vector_13" d="M28 169C47 156 72 157 93 169C122 186 153 188 175 177" stroke-width="3" stroke-linecap="round" stroke="#0F766E"/>
+<path id="Vector_14" d="M61 190C84 186 101 198 123 201C145 205 169 203 191 192" stroke-width="6" stroke-linecap="round" stroke="#171717"/>
+<path id="Vector_15" d="M61 190C84 186 101 198 123 201C145 205 169 203 191 192" stroke-width="2.5" stroke-linecap="round" stroke="#0F766E"/>
+</g>
+</g>
+</svg>

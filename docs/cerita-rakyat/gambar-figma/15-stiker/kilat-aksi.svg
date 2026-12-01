@@ -1,0 +1,35 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="240" height="240" fill="#F5F5F5"/>
+<g id="kilat-aksi">
+<g id="outer-ink-rays">
+<path id="Vector" d="M32 20L64 57L55 53L32 20Z" fill="#171717"/>
+<path id="Vector_2" d="M110 12L116 48L110 41V12Z" fill="#171717"/>
+<path id="Vector_3" d="M194 20L169 60L171 47L194 20Z" fill="#171717"/>
+<path id="Vector_4" d="M228 82L197 96L202 88L228 82Z" fill="#171717"/>
+<path id="Vector_5" d="M226 167L191 152H201L226 167Z" fill="#171717"/>
+<path id="Vector_6" d="M177 224L154 187L164 194L177 224Z" fill="#171717"/>
+<path id="Vector_7" d="M61 226L83 187L80 201L61 226Z" fill="#171717"/>
+<path id="Vector_8" d="M12 163L49 148L39 159L12 163Z" fill="#171717"/>
+<path id="Vector_9" d="M14 70L46 85L34 84L14 70Z" fill="#171717"/>
+</g>
+<g id="carved-action-flash">
+<path id="Vector_10" d="M24 37L83 76L81 43L106 74L135 19L136 72L157 58L153 88L216 42L180 104L211 107L185 125L226 141L180 145L191 172L163 158L174 207L137 172L119 220L111 176L84 195L91 163L29 205L63 148L24 141L55 122L15 99L65 102L54 77L77 88L24 37Z" fill="#D49A2A" stroke-width="4" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_11" d="M50 62L95 96L93 78L113 92L130 49L127 101L148 88L144 111L188 76L165 118L190 121L163 135L194 143L160 145L167 168L143 153L154 180L129 160L118 190L114 157L96 174L103 145L57 175L81 138L55 135L77 120L44 111L88 115L76 99L94 107L50 62Z" fill="#B83B24" stroke-width="3" stroke-linejoin="round" stroke="#171717"/>
+<path id="Vector_12" d="M75 89L109 111L115 92L122 115L144 105L137 123L164 106L150 132L168 137L144 143L145 158L126 146L117 166L111 143L86 154L99 134L78 126H106L75 89Z" fill="#FAF8F4" stroke-width="3.5" stroke-linejoin="round" stroke="#171717"/>
+</g>
+<g id="woodcut-incisions">
+<path id="Vector_13" d="M36 50L76 81H72L36 50Z" fill="#171717"/>
+<path id="Vector_14" d="M135 31L131 64L128 72L135 31Z" fill="#171717"/>
+<path id="Vector_15" d="M205 55L177 97L181 85L205 55Z" fill="#171717"/>
+<path id="Vector_16" d="M39 194L71 157L65 171L39 194Z" fill="#171717"/>
+<path id="Vector_17" d="M121 207L126 179L121 188V207Z" fill="#171717"/>
+<path id="Vector_18" d="M168 194L153 175L160 178L168 194Z" fill="#171717"/>
+<path id="Vector_19" d="M32 105L58 113L49 108L32 105Z" fill="#FAF8F4"/>
+<path id="Vector_20" d="M197 67L177 91L184 87L197 67Z" fill="#FAF8F4"/>
+<path id="Vector_21" d="M202 137L183 132L178 135L202 137Z" fill="#FAF8F4"/>
+<path id="Vector_22" d="M49 182L69 165L64 173L49 182Z" fill="#FAF8F4"/>
+<path id="Vector_23" d="M100 89L108 101L103 99L100 89Z" fill="#FAF8F4"/>
+<path id="Vector_24" d="M154 118L158 112L149 121L154 118Z" fill="#FAF8F4"/>
+</g>
+</g>
+</svg>
