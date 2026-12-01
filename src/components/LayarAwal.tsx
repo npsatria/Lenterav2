@@ -1835,8 +1835,8 @@ function StudioWorkflowShowcase({
                     }`}
                   >
                     <span className="font-ui-mono text-[11px]">{item.step}</span>
-                    <span className="truncate">
-                      {idx === 0 ? "Kisah" : idx === 1 ? "Kanvas" : "Ekspor"}
+                    <span className="truncate lowercase">
+                      {idx === 0 ? "kisah" : idx === 1 ? "kanvas" : "ekspor"}
                     </span>
                   </button>
                 );
@@ -1845,7 +1845,7 @@ function StudioWorkflowShowcase({
 
             {/* Mobile Active Copy Summary */}
             <div className="space-y-1.5 rounded-xl border border-white/11 bg-[#171717] p-3.5 lg:hidden">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-heading text-base font-semibold text-[#FAFAFA]">
                   {current.title}
                 </h3>
@@ -2711,7 +2711,7 @@ export function WelcomeScreen({
             <button
               type="button"
               onClick={onSkipToStudio}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-white/18 bg-white/[0.12] px-3 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+              className="hidden h-8 cursor-pointer items-center gap-1.5 rounded-md border border-white/18 bg-white/[0.12] px-3 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5] md:inline-flex"
             >
               <span>Buka studio</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -2723,22 +2723,35 @@ export function WelcomeScreen({
           <nav
             id="mobile-nav-drawer"
             aria-label="Navigasi mobile"
-            className="border-t border-white/[0.08] bg-black/95 px-4 py-3 backdrop-blur-md md:hidden"
+            className="border-t border-white/[0.08] bg-black/95 px-4 py-3.5 backdrop-blur-md md:hidden"
           >
-            <div className="flex flex-wrap items-center gap-2">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={(e) => {
-                    setMobileNavOpen(false);
-                    handleNavClick(e, item.id);
-                  }}
-                  className="inline-flex min-h-[36px] items-center rounded-full border border-white/12 bg-white/[0.05] px-3.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
-                >
-                  {item.label}
-                </a>
-              ))}
+            <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-3 gap-2">
+                {NAV_ITEMS.map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => {
+                      setMobileNavOpen(false);
+                      handleNavClick(e, item.id);
+                    }}
+                    className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] px-2.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  onSkipToStudio();
+                }}
+                className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+              >
+                <span>Buka studio</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              </button>
             </div>
           </nav>
         )}
@@ -2779,12 +2792,6 @@ export function WelcomeScreen({
           {/* 30% Scrim + 10% Fokus Puncak */}
           <div className="relative z-20 w-full bg-gradient-to-t from-black via-black/95 to-transparent pt-8 pb-10 sm:pt-12 sm:pb-14">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-              <div className="mb-3 flex items-center justify-end text-[11px] text-white/55">
-                <span className="hidden sm:inline">
-                  Putar kubah 3D atau klik panel untuk memperbesar
-                </span>
-              </div>
-
               <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
                 {/* Fokus #1: ShinyText Pill + BlurText H1 48px */}
                 <div className="space-y-4">

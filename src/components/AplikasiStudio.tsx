@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import {
   ArrowLeft,
+  Bot,
   CheckCircle2,
   ChevronDown,
   Code2,
@@ -13,13 +14,17 @@ import {
   FolderOpen,
   Grid,
   HelpCircle,
+  MessageSquarePlus,
   PanelRight,
   Play,
   Plus,
   Redo2,
   RotateCcw,
   Save,
+  Send,
   ShieldCheck,
+  Sparkles,
+  Sticker,
   Trash2,
   Undo2,
   X,
@@ -85,8 +90,14 @@ export function StudioApp() {
   const [showReaderModal, setShowReaderModal] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiMessages, setAiMessages] = useState<
+    { role: "agent" | "user"; text: string }[]
+  >([]);
   // Selama draf belum dilanjutkan, dibuang, atau diganti, autosave tidak boleh menimpanya.
   const drafTertahanRef = useRef(false);
+  const pinchDistRef = useRef<number | null>(null);
+  const pinchStartZoomRef = useRef<number>(0.62);
 
   const doc = history.present;
   const pages = useMemo(() => getDocPages(doc), [doc]);
@@ -106,6 +117,73 @@ export function StudioApp() {
   function openRightPanel(v: boolean) {
     setRightOpen(v);
     if (v && isCompactViewport()) setLeftOpen(false);
+  }
+
+  function handleCanvasWheel(e: React.WheelEvent<HTMLDivElement>) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    setZoom((z) =>
+      Math.max(0.35, Math.min(1.4, +(z - e.deltaY * 0.002).toFixed(2)))
+    );
+  }
+
+  function handleCanvasTouchStart(e: React.TouchEvent<HTMLDivElement>) {
+    if (e.touches.length !== 2) return;
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    pinchDistRef.current = Math.hypot(dx, dy);
+    pinchStartZoomRef.current = zoom;
+  }
+
+  function handleCanvasTouchMove(e: React.TouchEvent<HTMLDivElement>) {
+    if (e.touches.length !== 2 || pinchDistRef.current === null) return;
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const dist = Math.hypot(dx, dy);
+    const ratio = dist / Math.max(1, pinchDistRef.current);
+    setZoom(
+      Math.max(
+        0.35,
+        Math.min(1.4, +(pinchStartZoomRef.current * ratio).toFixed(2))
+      )
+    );
+  }
+
+  function handleCanvasTouchEnd() {
+    pinchDistRef.current = null;
+  }
+
+  function buildAiGuideReply(question: string): string {
+    const q = question.toLowerCase();
+    const story = FOLKLORE_STORIES.find((s) => s.id === doc.storyId);
+    const nextMission = missions.find((m) => !m.done);
+
+    if (q.includes("margin") || q.includes("grid") || q.includes("kanvas")) {
+      return `Kanvas "${doc.title}" memakai ukuran ${doc.width}×${doc.height}px (${Math.round(zoom * 100)}%). ${
+        doc.showSafeMargin ? "Margin aman aktif." : "Aktifkan Margin di bar atas agar teks tidak terpotong."
+      } Gunakan cubit 2 jari atau Ctrl+Scroll untuk zoom.`;
+    }
+    if (q.includes("dialog") || q.includes("ide") || q.includes("cerita")) {
+      return story
+        ? `Untuk "${story.title}", coba sorot pesan: "${story.moral}" atau fakta "${story.numerasiFacts[0] ?? ""}". Klik "+ Dialog" di bawah untuk langsung menaruh balon bicara.`
+        : `Klik "+ Dialog" di bawah untuk menambahkan balon percakapan pada halaman ${activePageIndex + 1}.`;
+    }
+    if (nextMission) {
+      return `Fokus berikutnya (${nextMission.pillar}): "${nextMission.label}" — ${nextMission.detail}. Gunakan tombol aksi cepat di bawah.`;
+    }
+    return `Semua 4 pilar misi di "${doc.title}" (${pages.length} halaman) sudah lengkap. Klik "Putar Cerita" atau "Ekspor PDF".`;
+  }
+
+  function handleAskAiAgent(rawPrompt: string) {
+    const text = rawPrompt.trim();
+    if (!text) return;
+    const reply = buildAiGuideReply(text);
+    setAiMessages((prev) => [
+      ...prev.slice(-4),
+      { role: "user", text },
+      { role: "agent", text: reply },
+    ]);
+    setAiPrompt("");
   }
 
   useEffect(() => {
@@ -420,18 +498,18 @@ export function StudioApp() {
       ) : (
         <div className="flex h-screen flex-col overflow-hidden bg-black text-[#FAFAFA]">
           {/* Opsi A Topbar 3-Zona Gelap (Hick's Law & Anti-Clipping) */}
-          <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-white/11 bg-[#171717]/90 px-3 backdrop-blur-md">
+          <header className="flex h-14 shrink-0 items-center justify-between gap-2 overflow-x-auto border-b border-white/11 bg-[#171717]/90 px-3 whitespace-nowrap backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {/* Zona Kiri: Awal + Pengalih Cerita Aktif */}
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 md:min-w-0 md:flex-1">
               <button
                 type="button"
                 onClick={() => setView("welcome")}
                 aria-label="Kembali ke halaman awal"
                 title="Halaman Awal"
-                className="flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                className="flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-2.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[36px] sm:px-3"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-white/70" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden sm:inline">Awal</span>
+                <span>Awal</span>
               </button>
 
               <button
@@ -439,11 +517,11 @@ export function StudioApp() {
                 onClick={() => setAtlasModal({ open: true, mode: "atlas" })}
                 aria-label={`Ganti cerita: ${doc.title}`}
                 title={doc.title}
-                className="flex min-h-[36px] min-w-0 max-w-[350px] shrink cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626]"
+                className="flex min-h-[34px] max-w-[165px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-2.5 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[36px] sm:max-w-[240px] sm:px-3 lg:max-w-[340px]"
               >
                 <Compass className="h-3.5 w-3.5 shrink-0 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden truncate sm:inline">{doc.title}</span>
-                <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-white/60 sm:block" strokeWidth={1.75} aria-hidden="true" />
+                <span className="truncate">{doc.title}</span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/60" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
@@ -466,7 +544,7 @@ export function StudioApp() {
                 }`}
               >
                 <Grid className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden lg:inline">Grid</span>
+                <span>Grid</span>
               </button>
 
               <button
@@ -486,7 +564,7 @@ export function StudioApp() {
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden lg:inline">Margin</span>
+                <span>Margin</span>
               </button>
 
               <button
@@ -497,12 +575,12 @@ export function StudioApp() {
                 className="flex min-h-[28px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#00D294] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
               >
                 <Play className="h-3 w-3 fill-current" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden md:inline">Putar Cerita</span>
+                <span>Putar Cerita</span>
               </button>
             </div>
 
             {/* Zona Kanan: Status Toast, Properti, Panduan & Slide-Over Ekspor */}
-            <div className="flex flex-1 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap">
+            <div className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap md:flex-1">
               {statusMsg && (
                 <span className="hidden rounded-full border border-[#00D294]/35 bg-[#00D294]/12 px-3 py-1 text-xs font-medium text-[#00D294] xl:inline-block">
                   {statusMsg}
@@ -515,14 +593,14 @@ export function StudioApp() {
                 aria-label={
                   rightOpen ? "Tutup inspektur properti" : "Buka inspektur properti"
                 }
-                className={`flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
+                className={`flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition sm:min-h-[36px] sm:px-3 ${
                   rightOpen
                     ? "border-[#E5E5E5] bg-[#262626] font-semibold text-[#FAFAFA]"
                     : "border-white/15 bg-[#141414] text-white/80 hover:bg-[#262626] hover:text-[#FAFAFA]"
                 }`}
               >
                 <PanelRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden sm:inline">Properti</span>
+                <span>Properti</span>
               </button>
 
               <button
@@ -535,14 +613,14 @@ export function StudioApp() {
                 }}
                 aria-label="Panduan studio"
                 title="Panduan studio"
-                className={`flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
+                className={`flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition sm:min-h-[36px] sm:px-3 ${
                   guideOpen
                     ? "border-[#FCBB00]/50 bg-[#FCBB00]/15 text-[#FCBB00]"
                     : "border-white/15 bg-[#141414] text-white/80 hover:bg-[#262626] hover:text-[#FAFAFA]"
                 }`}
               >
                 <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden md:inline">Panduan</span>
+                <span>Panduan</span>
               </button>
 
               <button
@@ -550,10 +628,10 @@ export function StudioApp() {
                 onClick={() => setExportSheetOpen(true)}
                 aria-label="Ekspor"
                 title="Ekspor"
-                className="flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E5E5E5] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 sm:px-4"
+                className="flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E5E5E5] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 sm:min-h-[36px] sm:px-4"
               >
                 <FileDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden sm:inline">Ekspor</span>
+                <span>Ekspor</span>
               </button>
             </div>
           </header>
@@ -589,7 +667,13 @@ export function StudioApp() {
 
             {/* Kanvas + Floating Glass Docks */}
             <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-black">
-              <div className="flex min-h-0 flex-1 flex-col pb-28 md:pb-16">
+              <div
+                onWheel={handleCanvasWheel}
+                onTouchStart={handleCanvasTouchStart}
+                onTouchMove={handleCanvasTouchMove}
+                onTouchEnd={handleCanvasTouchEnd}
+                className="flex min-h-0 flex-1 flex-col pb-28 md:pb-16"
+              >
                 <CanvasStage
                   doc={doc}
                   zoom={zoom}
@@ -603,18 +687,18 @@ export function StudioApp() {
 
               {/* Floating Bottom Glass Docks (Unified Responsif) */}
               <div
-                className={`pointer-events-none absolute inset-x-3 bottom-16 z-30 flex flex-wrap items-center justify-center gap-2 md:inset-x-4 md:bottom-4 md:justify-start ${
+                className={`pointer-events-none absolute inset-x-2 bottom-14 z-30 flex flex-wrap items-center justify-center gap-1.5 sm:inset-x-3 sm:gap-2 md:inset-x-4 md:bottom-4 md:justify-start ${
                   guideOpen ? "hidden md:flex md:pr-[23.5rem]" : "md:pr-[10.5rem]"
                 }`}
               >
-                <div className="pointer-events-auto hidden items-center gap-1 rounded-full border border-white/15 bg-[#171717]/90 px-2.5 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md md:flex">
+                <div className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/15 bg-[#171717]/90 px-1.5 py-0.5 text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md sm:gap-1 sm:px-2.5 sm:py-1 sm:text-xs">
                   <button
                     type="button"
                     disabled={history.past.length === 0}
                     onClick={() => dispatch({ type: "UNDO" })}
                     aria-label="Urungkan"
                     title="Urungkan (Cmd/Ctrl+Z)"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
                   >
                     <Undo2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -624,12 +708,12 @@ export function StudioApp() {
                     onClick={() => dispatch({ type: "REDO" })}
                     aria-label="Ulangi"
                     title="Ulangi (Cmd/Ctrl+Shift+Z)"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
                   >
                     <Redo2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
 
-                  <div className="mx-1 h-4 w-px bg-white/15" />
+                  <div className="mx-0.5 h-3.5 w-px bg-white/15 sm:mx-1 sm:h-4" />
 
                   <button
                     type="button"
@@ -638,7 +722,7 @@ export function StudioApp() {
                     }
                     aria-label="Perkecil kanvas"
                     title="Perkecil"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626]"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] sm:h-8 sm:w-8"
                   >
                     <ZoomOut className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -646,7 +730,7 @@ export function StudioApp() {
                     type="button"
                     onClick={() => setZoom(0.62)}
                     title="Reset zoom ke pas layar (62%)"
-                    className="font-ui-mono min-h-[32px] cursor-pointer rounded-full px-2 text-center text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    className="font-ui-mono min-h-[28px] cursor-pointer rounded-full px-1.5 text-center text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[32px] sm:px-2 sm:text-xs"
                   >
                     {Math.round(zoom * 100)}%
                   </button>
@@ -657,13 +741,13 @@ export function StudioApp() {
                     }
                     aria-label="Perbesar kanvas"
                     title="Perbesar"
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626]"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] sm:h-8 sm:w-8"
                   >
                     <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="pointer-events-auto flex flex-wrap items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#171717]/90 px-3 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-[#171717]/90 px-2 py-0.5 text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1 sm:text-xs">
                   <div className="flex items-center gap-1">
                     {pages.map((p, idx) => {
                       const active = idx === activePageIndex;
@@ -682,7 +766,7 @@ export function StudioApp() {
                               dispatch({ type: "SELECT_PAGE", index: idx });
                               setSelectedId(null);
                             }}
-                            className="min-h-[32px] cursor-pointer px-3 py-1 text-xs"
+                            className="min-h-[28px] cursor-pointer px-2 py-0.5 text-[11px] sm:min-h-[32px] sm:px-3 sm:py-1 sm:text-xs"
                           >
                             Hal {idx + 1}
                           </button>
@@ -695,7 +779,7 @@ export function StudioApp() {
                                 dispatch({ type: "DELETE_PAGE", index: idx });
                                 setSelectedId(null);
                               }}
-                              className="flex h-7 w-6 cursor-pointer items-center justify-center pr-1.5 text-[#171717]/70 hover:text-[#B83B24]"
+                              className="flex h-6 w-5 cursor-pointer items-center justify-center pr-1 text-[#171717]/70 hover:text-[#B83B24] sm:h-7 sm:w-6 sm:pr-1.5"
                             >
                               <Trash2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                             </button>
@@ -711,14 +795,14 @@ export function StudioApp() {
                         setSelectedId(null);
                         flashStatus("Halaman baru ditambah.");
                       }}
-                      className="flex min-h-[32px] cursor-pointer items-center gap-1 rounded-full border border-dashed border-white/25 px-2.5 py-1 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                      className="flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full border border-dashed border-white/25 px-2 py-0.5 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[32px] sm:px-2.5 sm:py-1 sm:text-xs"
                     >
                       <Plus className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                       <span>Hal</span>
                     </button>
                   </div>
 
-                  <div className="h-4 w-px bg-white/15" />
+                  <div className="h-3.5 w-px bg-white/15 sm:h-4" />
 
                   <button
                     type="button"
@@ -726,9 +810,9 @@ export function StudioApp() {
                       setRightTab("misi");
                       openRightPanel(true);
                     }}
-                    className="font-ui-mono flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[#00D294] hover:bg-[#262626]"
+                    className="font-ui-mono flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#00D294] hover:bg-[#262626] sm:min-h-[32px] sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>Misi {doneMissionCount}/4</span>
                   </button>
                 </div>
@@ -773,36 +857,174 @@ export function StudioApp() {
               </div>
             )}
 
-            {/* Always-Accessible Interactive AI Guide Assistant */}
-            <StudioGuideAssistant
-              open={guideOpen}
-              avoidRightPanel={rightOpen}
-              activeTab={guideTab}
-              onChangeTab={setGuideTab}
-              onToggleOpen={setGuideOpen}
-              hasConsented={hasConsented}
-              onSkipTour={handleSkipTour}
-              onCompleteTour={handleCompleteTour}
-              onCloseGuide={handleCloseGuide}
-              doc={doc}
-              missions={missions}
-              onAddPage={() => {
-                dispatch({ type: "ADD_PAGE" });
-                setSelectedId(null);
-                flashStatus("Halaman baru ditambah.");
-              }}
-              onOpenLeft={() => openLeftPanel(true)}
-              onOpenRight={() => {
-                setRightTab("misi");
-                openRightPanel(true);
-              }}
-              onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
-              onOpenReader={() => setShowReaderModal(true)}
-              onExportPdf={() => handleExport("pdf")}
-              onBackToWelcome={() => setView("welcome")}
-              onInsertHelperBubble={insertHelperBubble}
-              onInsertHelperSticker={insertHelperSticker}
-            />
+            {!guideOpen && (
+              <StudioGuideAssistant
+                open={false}
+                avoidRightPanel={rightOpen}
+                activeTab={guideTab}
+                onChangeTab={setGuideTab}
+                onToggleOpen={setGuideOpen}
+                hasConsented={hasConsented}
+                onSkipTour={handleSkipTour}
+                onCompleteTour={handleCompleteTour}
+                onCloseGuide={handleCloseGuide}
+                doc={doc}
+                missions={missions}
+                onAddPage={() => {
+                  dispatch({ type: "ADD_PAGE" });
+                  setSelectedId(null);
+                  flashStatus("Halaman baru ditambah.");
+                }}
+                onOpenLeft={() => openLeftPanel(true)}
+                onOpenRight={() => {
+                  setRightTab("misi");
+                  openRightPanel(true);
+                }}
+                onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
+                onOpenReader={() => setShowReaderModal(true)}
+                onExportPdf={() => handleExport("pdf")}
+                onBackToWelcome={() => setView("welcome")}
+                onInsertHelperBubble={insertHelperBubble}
+                onInsertHelperSticker={insertHelperSticker}
+              />
+            )}
+
+            {guideOpen && (
+              <section
+                aria-label="Agen AI LENTERA Studio"
+                className={`fixed bottom-4 z-40 flex max-h-[calc(100dvh-5rem)] w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414]/95 text-[#FAFAFA] shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-md ${
+                  rightOpen ? "right-4 lg:right-[304px]" : "right-4"
+                }`}
+              >
+                <div className="flex items-center justify-between border-b border-white/11 bg-[#171717] px-3.5 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#00D294]/15 text-[#00D294]">
+                      <Bot className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-heading text-xs font-semibold text-[#FAFAFA]">
+                          Agen AI LENTERA
+                        </span>
+                        <span className="rounded-full bg-[#00D294]/18 px-1.5 py-0.5 text-[10px] font-semibold text-[#00D294]">
+                          {doneMissionCount}/4
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-white/55">
+                        Asisten kanvas · Hal {activePageIndex + 1}/{pages.length}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCloseGuide}
+                    aria-label="Tutup agen panduan"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-[#FAFAFA]"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-xs">
+                  <div className="rounded-xl border border-[#00D294]/25 bg-[#00D294]/10 p-2.5 leading-relaxed text-white/85">
+                    <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#00D294]">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Arahan aktif</span>
+                    </div>
+                    <p>{buildAiGuideReply("langkah berikutnya")}</p>
+                  </div>
+
+                  {aiMessages.length > 0 && (
+                    <div className="space-y-2">
+                      {aiMessages.map((msg, idx) => (
+                        <div
+                          key={idx}
+                          className={`rounded-xl px-3 py-2 text-[11px] leading-relaxed ${
+                            msg.role === "user"
+                              ? "ml-6 border border-white/12 bg-white/[0.06] text-[#FAFAFA]"
+                              : "mr-4 border border-white/10 bg-[#1B1B1B] text-white/80"
+                          }`}
+                        >
+                          {msg.text}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {["Langkah berikutnya", "Cek margin", "Ide dialog"].map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => handleAskAiAgent(q)}
+                        className="cursor-pointer rounded-full border border-white/12 bg-[#171717] px-2.5 py-1 text-[11px] text-white/75 hover:border-white/25 hover:text-[#FAFAFA]"
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5 border-t border-white/10 pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        insertHelperBubble(
+                          "speech",
+                          "Mari kita lanjutkan kisahnya!",
+                          "Balon Dialog AI"
+                        )
+                      }
+                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#171717] px-2 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <MessageSquarePlus className="h-3 w-3 text-[#FCBB00]" aria-hidden="true" />
+                      <span>Dialog</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={insertHelperSticker}
+                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#171717] px-2 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <Sticker className="h-3 w-3 text-[#00D294]" aria-hidden="true" />
+                      <span>Stiker</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRightTab("misi");
+                        openRightPanel(true);
+                      }}
+                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#171717] px-2 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    >
+                      <CheckCircle2 className="h-3 w-3 text-[#00D294]" aria-hidden="true" />
+                      <span>Misi</span>
+                    </button>
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleAskAiAgent(aiPrompt);
+                  }}
+                  className="flex items-center gap-1.5 border-t border-white/11 bg-[#171717] p-2.5"
+                >
+                  <input
+                    type="text"
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder="Tanya agen AI komik..."
+                    className="min-h-[34px] flex-1 rounded-lg border border-white/12 bg-[#0D0D0D] px-2.5 text-xs text-[#FAFAFA] placeholder:text-white/40 focus:border-[#00D294] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Kirim ke agen AI"
+                    className="flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#00D294] text-[#171717] hover:opacity-90"
+                  >
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </form>
+              </section>
+            )}
           </div>
         </div>
       )}
