@@ -94,6 +94,34 @@ export function StudioApp() {
   const missions = useMemo(() => evaluateLenteraMissions(doc), [doc]);
   const doneMissionCount = missions.filter((m) => m.done).length;
 
+  function isCompactViewport() {
+    return typeof window !== "undefined" && window.matchMedia("(max-width: 1023.98px)").matches;
+  }
+
+  function openLeftPanel(v: boolean) {
+    setLeftOpen(v);
+    if (v && isCompactViewport()) setRightOpen(false);
+  }
+
+  function openRightPanel(v: boolean) {
+    setRightOpen(v);
+    if (v && isCompactViewport()) setLeftOpen(false);
+  }
+
+  useEffect(() => {
+    if (view !== "studio") return;
+    const raf = requestAnimationFrame(() => {
+      const bottomReserve = window.innerWidth < 768 ? 112 : 64;
+      const availW = window.innerWidth - 57 - 64;
+      const availH = window.innerHeight - 56 - bottomReserve - 64;
+      const fit = Math.min(availW / doc.width, availH / doc.height);
+      setZoom(Math.max(0.35, Math.min(0.62, +fit.toFixed(2))));
+    });
+    return () => cancelAnimationFrame(raf);
+    // Hanya sesuaikan zoom awal setiap kali masuk tampilan studio.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
   useEffect(() => {
     try {
       const consented = readConsentStatus();
@@ -394,13 +422,13 @@ export function StudioApp() {
           {/* Opsi A Topbar 3-Zona Gelap (Hick's Law & Anti-Clipping) */}
           <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-white/11 bg-[#171717]/90 px-3 backdrop-blur-md">
             {/* Zona Kiri: Awal + Pengalih Cerita Aktif */}
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setView("welcome")}
                 aria-label="Kembali ke halaman awal"
                 title="Halaman Awal"
-                className="flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                className="flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-white/70" strokeWidth={1.75} aria-hidden="true" />
                 <span className="hidden sm:inline">Awal</span>
@@ -409,16 +437,18 @@ export function StudioApp() {
               <button
                 type="button"
                 onClick={() => setAtlasModal({ open: true, mode: "atlas" })}
-                className="flex min-h-[36px] max-w-[220px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626] sm:max-w-[290px] lg:max-w-[350px]"
+                aria-label={`Ganti cerita: ${doc.title}`}
+                title={doc.title}
+                className="flex min-h-[36px] min-w-0 max-w-[350px] shrink cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626]"
               >
                 <Compass className="h-3.5 w-3.5 shrink-0 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
-                <span className="truncate">{doc.title}</span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/60" strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden truncate sm:inline">{doc.title}</span>
+                <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-white/60 sm:block" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
             {/* Zona Tengah: Segmented Pill Tampilan & Putar Cerita */}
-            <div className="flex items-center gap-1 rounded-full bg-[#262626] p-1">
+            <div className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#262626] p-1">
               <button
                 type="button"
                 aria-label="Tampilkan atau sembunyikan grid"
@@ -462,15 +492,17 @@ export function StudioApp() {
               <button
                 type="button"
                 onClick={() => setShowReaderModal(true)}
-                className="flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full bg-[#00D294] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                aria-label="Putar Cerita"
+                title="Putar Cerita"
+                className="flex min-h-[28px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#00D294] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
               >
                 <Play className="h-3 w-3 fill-current" strokeWidth={1.75} aria-hidden="true" />
-                <span>Putar Cerita</span>
+                <span className="hidden md:inline">Putar Cerita</span>
               </button>
             </div>
 
             {/* Zona Kanan: Status Toast, Properti, Panduan & Slide-Over Ekspor */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-1 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap">
               {statusMsg && (
                 <span className="hidden rounded-full border border-[#00D294]/35 bg-[#00D294]/12 px-3 py-1 text-xs font-medium text-[#00D294] xl:inline-block">
                   {statusMsg}
@@ -479,7 +511,7 @@ export function StudioApp() {
 
               <button
                 type="button"
-                onClick={() => setRightOpen((v) => !v)}
+                onClick={() => openRightPanel(!rightOpen)}
                 aria-label={
                   rightOpen ? "Tutup inspektur properti" : "Buka inspektur properti"
                 }
@@ -516,56 +548,66 @@ export function StudioApp() {
               <button
                 type="button"
                 onClick={() => setExportSheetOpen(true)}
-                className="flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                aria-label="Ekspor"
+                title="Ekspor"
+                className="flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E5E5E5] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 sm:px-4"
               >
                 <FileDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Ekspor</span>
+                <span className="hidden sm:inline">Ekspor</span>
               </button>
             </div>
           </header>
 
           {/* Main Workspace */}
           <div className="relative flex min-h-0 flex-1 overflow-hidden">
-            {/* Icon Rail Permanen + Collapsible Drawer */}
-            <LeftSidebar
-              open={leftOpen}
-              onToggleOpen={setLeftOpen}
-              hasConsented={hasConsented}
-              doc={doc}
-              onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
-              onLoadStory={(storyId) => {
-                dispatch({ type: "LOAD_STORY", storyId });
-                setSelectedId(null);
-                flashStatus("Templat cerita dimuat.");
-              }}
-              onSetPreset={(presetId) =>
-                dispatch({ type: "SET_PRESET", presetId })
-              }
-              onSetLayout={(layoutId) =>
-                dispatch({ type: "SET_LAYOUT", layoutId })
-              }
-              onUpdateMeta={(patch) => dispatch({ type: "UPDATE_META", patch })}
-              onAddLayer={(layer) => {
-                dispatch({ type: "ADD_LAYER", layer });
-                handleSelectLayer(layer.id);
-              }}
-            />
+            {/* Icon Rail Permanen + Collapsible Drawer (Overlay di < lg) */}
+            <div className="relative z-40 flex w-[57px] shrink-0 lg:w-auto">
+              <LeftSidebar
+                open={leftOpen}
+                onToggleOpen={openLeftPanel}
+                hasConsented={hasConsented}
+                doc={doc}
+                onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
+                onLoadStory={(storyId) => {
+                  dispatch({ type: "LOAD_STORY", storyId });
+                  setSelectedId(null);
+                  flashStatus("Templat cerita dimuat.");
+                }}
+                onSetPreset={(presetId) =>
+                  dispatch({ type: "SET_PRESET", presetId })
+                }
+                onSetLayout={(layoutId) =>
+                  dispatch({ type: "SET_LAYOUT", layoutId })
+                }
+                onUpdateMeta={(patch) => dispatch({ type: "UPDATE_META", patch })}
+                onAddLayer={(layer) => {
+                  dispatch({ type: "ADD_LAYER", layer });
+                  handleSelectLayer(layer.id);
+                }}
+              />
+            </div>
 
             {/* Kanvas + Floating Glass Docks */}
             <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-black">
-              <CanvasStage
-                doc={doc}
-                zoom={zoom}
-                selectedId={selectedId}
-                onSelect={handleSelectLayer}
-                onUpdateLayer={(id, patch, record) =>
-                  dispatch({ type: "UPDATE_LAYER", id, patch, record })
-                }
-              />
+              <div className="flex min-h-0 flex-1 flex-col pb-28 md:pb-16">
+                <CanvasStage
+                  doc={doc}
+                  zoom={zoom}
+                  selectedId={selectedId}
+                  onSelect={handleSelectLayer}
+                  onUpdateLayer={(id, patch, record) =>
+                    dispatch({ type: "UPDATE_LAYER", id, patch, record })
+                  }
+                />
+              </div>
 
-              {/* Floating Bottom-Left Glass Dock: Undo, Redo & Zoom (Fitts's Law) */}
-              <div className="pointer-events-none absolute bottom-4 left-4 z-30 hidden md:flex">
-                <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-[#171717]/90 px-2.5 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
+              {/* Floating Bottom Glass Docks (Unified Responsif) */}
+              <div
+                className={`pointer-events-none absolute inset-x-3 bottom-16 z-30 flex flex-wrap items-center justify-center gap-2 md:inset-x-4 md:bottom-4 md:justify-start ${
+                  guideOpen ? "hidden md:flex md:pr-[23.5rem]" : "md:pr-[10.5rem]"
+                }`}
+              >
+                <div className="pointer-events-auto hidden items-center gap-1 rounded-full border border-white/15 bg-[#171717]/90 px-2.5 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md md:flex">
                   <button
                     type="button"
                     disabled={history.past.length === 0}
@@ -620,11 +662,8 @@ export function StudioApp() {
                     <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
-              </div>
 
-              {/* Floating Bottom-Center Page & Mission Glass Dock */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">
-                <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-[#171717]/90 px-3 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#171717]/90 px-3 py-1 text-xs shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md">
                   <div className="flex items-center gap-1">
                     {pages.map((p, idx) => {
                       const active = idx === activePageIndex;
@@ -685,7 +724,7 @@ export function StudioApp() {
                     type="button"
                     onClick={() => {
                       setRightTab("misi");
-                      setRightOpen(true);
+                      openRightPanel(true);
                     }}
                     className="font-ui-mono flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-[#00D294] hover:bg-[#262626]"
                   >
@@ -696,28 +735,42 @@ export function StudioApp() {
               </div>
             </div>
 
-            {rightOpen && (
-              <RightInspector
-                doc={doc}
-                selectedId={selectedId}
-                activeTab={rightTab}
-                onChangeTab={setRightTab}
-                onSelect={handleSelectLayer}
-                onUpdateLayer={(id, patch, record) =>
-                  dispatch({ type: "UPDATE_LAYER", id, patch, record })
-                }
-                onMoveOrder={(id, dir) =>
-                  dispatch({ type: "MOVE_LAYER_ORDER", id, dir })
-                }
-                onDuplicate={(id) => dispatch({ type: "DUPLICATE_LAYER", id })}
-                onDelete={(id) => {
-                  dispatch({ type: "DELETE_LAYER", id });
-                  if (selectedId === id) setSelectedId(null);
+            {(leftOpen || rightOpen) && (
+              <button
+                type="button"
+                aria-label="Tutup panel"
+                onClick={() => {
+                  setLeftOpen(false);
+                  setRightOpen(false);
                 }}
-                onUpdateAuthor={(author) =>
-                  dispatch({ type: "UPDATE_META", patch: { author } })
-                }
+                className="absolute inset-0 z-30 cursor-default bg-black/50 lg:hidden"
               />
+            )}
+
+            {rightOpen && (
+              <div className="absolute inset-y-0 right-0 z-40 flex lg:static lg:z-auto">
+                <RightInspector
+                  doc={doc}
+                  selectedId={selectedId}
+                  activeTab={rightTab}
+                  onChangeTab={setRightTab}
+                  onSelect={handleSelectLayer}
+                  onUpdateLayer={(id, patch, record) =>
+                    dispatch({ type: "UPDATE_LAYER", id, patch, record })
+                  }
+                  onMoveOrder={(id, dir) =>
+                    dispatch({ type: "MOVE_LAYER_ORDER", id, dir })
+                  }
+                  onDuplicate={(id) => dispatch({ type: "DUPLICATE_LAYER", id })}
+                  onDelete={(id) => {
+                    dispatch({ type: "DELETE_LAYER", id });
+                    if (selectedId === id) setSelectedId(null);
+                  }}
+                  onUpdateAuthor={(author) =>
+                    dispatch({ type: "UPDATE_META", patch: { author } })
+                  }
+                />
+              </div>
             )}
 
             {/* Always-Accessible Interactive AI Guide Assistant */}
@@ -738,10 +791,10 @@ export function StudioApp() {
                 setSelectedId(null);
                 flashStatus("Halaman baru ditambah.");
               }}
-              onOpenLeft={() => setLeftOpen(true)}
+              onOpenLeft={() => openLeftPanel(true)}
               onOpenRight={() => {
                 setRightTab("misi");
-                setRightOpen(true);
+                openRightPanel(true);
               }}
               onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
               onOpenReader={() => setShowReaderModal(true)}

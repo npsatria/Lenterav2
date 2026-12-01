@@ -2025,7 +2025,8 @@ function StudioWorkflowShowcase({
                 className="h-2 w-2 shrink-0 rounded-full"
               />
               <span className="truncate">
-                Langkah {current.step} · Pratinjau Meja Kerja
+                Langkah {current.step}
+                <span className="hidden sm:inline"> · Pratinjau Meja Kerja</span>
               </span>
             </span>
             <span className="font-ui-mono shrink-0 whitespace-nowrap text-[11px] text-white/60 tabular-nums">
