@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useReducer, useState } from "react";
+import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -84,6 +85,8 @@ export function StudioApp() {
   const [showReaderModal, setShowReaderModal] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  // Selama draf belum dilanjutkan, dibuang, atau diganti, autosave tidak boleh menimpanya.
+  const drafTertahanRef = useRef(false);
 
   const doc = history.present;
   const pages = useMemo(() => getDocPages(doc), [doc]);
@@ -103,6 +106,7 @@ export function StudioApp() {
         if (parsed && Array.isArray(parsed.layers) && Array.isArray(parsed.panels)) {
           parsedDraft = normalizeDocument(parsed);
           setSavedDraft(parsedDraft);
+          drafTertahanRef.current = true;
         }
       }
       cleanupStaleOnboardingState(consented, Boolean(parsedDraft));
@@ -114,7 +118,7 @@ export function StudioApp() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || !hasConsented) return;
+    if (!hydrated || !hasConsented || drafTertahanRef.current) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
     } catch {
@@ -123,6 +127,24 @@ export function StudioApp() {
       );
     }
   }, [doc, hydrated, hasConsented]);
+
+  // Tautan "Jadikan komik" dari Ruang Baca: /?cerita=<id>
+  useEffect(() => {
+    if (!hydrated) return;
+    const url = new URL(window.location.href);
+    const storyId = url.searchParams.get("cerita");
+    if (storyId === null) return;
+    // Parameter dihapus lebih dulu agar muat ulang tidak mengganti draf lagi.
+    url.searchParams.delete("cerita");
+    window.history.replaceState(window.history.state, "", url);
+    if (!FOLKLORE_STORIES.some((s) => s.id === storyId)) return;
+    if (!bolehGantiDraf()) return;
+    dispatch({ type: "LOAD_STORY", storyId });
+    enterStudio();
+    flashStatus("Template cerita dimuat ke kanvas.");
+    // Hanya sekali setelah hidrasi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
   useEffect(() => {
     if (view !== "studio") return;
@@ -162,7 +184,18 @@ export function StudioApp() {
     }
   }
 
+  /** Dipanggil sebelum membuka dokumen lain selagi draf tersimpan belum disentuh. */
+  function bolehGantiDraf() {
+    return (
+      !drafTertahanRef.current ||
+      window.confirm("Draf tersimpan akan diganti. Lanjutkan?")
+    );
+  }
+
   function enterStudio() {
+    drafTertahanRef.current = false;
+    // Salinan draf lama tidak boleh ditawarkan lagi setelah studio dibuka.
+    setSavedDraft(null);
     setView("studio");
     if (
       shouldAutoShowStudioGuide({
@@ -333,6 +366,7 @@ export function StudioApp() {
             enterStudio();
           }}
           onDiscardDraft={() => {
+            drafTertahanRef.current = false;
             setSavedDraft(null);
             resetStudioGuide();
             setGuideDismissedInMemory(false);
@@ -344,8 +378,11 @@ export function StudioApp() {
           }}
           onOpenAtlas={() => setAtlasModal({ open: true, mode: "atlas" })}
           onOpenCustomWizard={() => setAtlasModal({ open: true, mode: "custom" })}
-          onSkipToStudio={enterStudio}
+          onSkipToStudio={() => {
+            if (bolehGantiDraf()) enterStudio();
+          }}
           onSelectStoryTemplate={(storyId) => {
+            if (!bolehGantiDraf()) return;
             dispatch({ type: "LOAD_STORY", storyId });
             setSelectedId(null);
             enterStudio();
@@ -844,12 +881,14 @@ export function StudioApp() {
         onClose={() => setAtlasModal((m) => ({ ...m, open: false }))}
         activeStoryId={doc.storyId}
         onSelectStory={(storyId) => {
+          if (!bolehGantiDraf()) return;
           dispatch({ type: "LOAD_STORY", storyId });
           setSelectedId(null);
           enterStudio();
           flashStatus("Cerita dimuat ke kanvas.");
         }}
         onCreateCustomStory={(input) => {
+          if (!bolehGantiDraf()) return;
           dispatch({ type: "CREATE_CUSTOM_STORY", input });
           setSelectedId(null);
           enterStudio();

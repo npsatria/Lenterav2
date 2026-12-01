@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
@@ -2761,16 +2762,24 @@ export function WelcomeScreen({
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Magnet>
-                      <button
-                        type="button"
-                        onClick={onOpenAtlas}
+                      <Link
+                        href="/baca"
                         className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-[13px] font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
                       >
-                        <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Buka atlas cerita</span>
+                        <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Baca Cerita</span>
                         <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                      </button>
+                      </Link>
                     </Magnet>
+
+                    <button
+                      type="button"
+                      onClick={onOpenAtlas}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-[#FAFAFA] backdrop-blur-xs transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                    >
+                      <Compass className="h-4 w-4 text-white/75" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Buka atlas cerita</span>
+                    </button>
 
                     <button
                       type="button"

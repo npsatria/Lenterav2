@@ -17,7 +17,14 @@ npm run dev
 
 Upload gambar ke cloud bersifat opsional. Salin `.env.example` ke `.env.local` lalu isi. Nilai `NEXT_PUBLIC_*` terlihat di browser, jadi batasi upload preset Anda (format, ukuran, folder).
 
+## Ruang Baca dan Kartu Baca
+Alur: baca (`/baca`), kuis literasi dan numerasi (lulus 4 dari 5), lalu unduh Kartu Baca ber-QR. Guru memeriksa keasliannya di `/verifikasi`. Kuis memerlukan env `KARTU_SECRET`. Naskah ada di `src/data/bacaan.ts`; soal dan kunci ada di `src/server/soalKuis.ts`.
+
+Batasnya: kartu asli hanya membuktikan kartu diterbitkan server, **bukan** bahwa siswa membaca sendiri. Tanpa database, percobaan tidak bisa dibatasi dan jeda percobaan ulang bisa diakali. Kunci jawaban bisa dibaca siapa pun jika repo ini public. Guru perlu mencocokkan hasil pindaian dengan kartu dan memeriksa alamat situs.
+
 ## Privasi
+Saat mengirim kuis, nama dan kelas dikirim ke server untuk ditandatangani. Keduanya tidak disimpan di server maupun di browser, tetapi tertanam di kode QR kartu.
+
 Draf disimpan di `localStorage` browser setelah pengguna setuju. Jika upload cloud diaktifkan, gambar yang diunggah dikirim ke penyedia yang dikonfigurasi (misalnya Cloudinary).
 
 ## Pengujian & Build
