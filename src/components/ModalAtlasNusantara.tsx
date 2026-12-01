@@ -10,6 +10,8 @@ import {
   Feather,
   Layers,
   MapPin,
+  Maximize2,
+  Minimize2,
   Sparkles,
   X,
 } from "lucide-react";
@@ -48,6 +50,27 @@ const MODAL_TABS = [
 type ModalMode = (typeof MODAL_TABS)[number]["id"];
 
 const ACT_LABELS = ["Awal", "Konflik", "Akhir"];
+
+const NUMBER_UNIT_PATTERN =
+  /(\b\d+(?:[.,]\d+)?(?:\s?(?:halaman|pusaka|menit|detik|tahun|pulau|orang|candi|babak|panel|km²|km|ha|cm|px|jam|hari|kali|ekor|buah|%|m|×)(?![A-Za-z]))?)/gi;
+
+function renderFormattedNumbers(text: string): React.ReactNode {
+  const parts = text.split(NUMBER_UNIT_PATTERN);
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (/^\d/.test(part)) {
+      return (
+        <span
+          key={idx}
+          className="font-ui-mono mx-0.5 inline-block rounded-md border border-white/12 bg-white/[0.08] px-1.5 py-0.5 text-[11px] font-semibold text-[#FAFAFA] tabular-nums"
+        >
+          {part}
+        </span>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
 
 function buildTemplateInfo(story: FolkloreStory): TemplateInfo {
   const pages = story.buildStarterDoc().pages ?? [];
@@ -157,16 +180,18 @@ function NumerasiPreviewCard({ challenge }: { challenge: NumerasiChallenge }) {
 
   return (
     <SpotlightCard className="rounded-xl border border-white/11 bg-[#171717]/80 p-4">
-      <div className="relative z-20 space-y-2.5">
+      <div className="relative z-20 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading text-xs font-semibold text-[#FAFAFA]">
-            Tantangan angka
+            Latihan hitungan cerita
           </h3>
-          <span className="font-ui-mono rounded-full border border-white/12 bg-white/[0.05] px-2 py-0.5 text-[10px] text-[#00D294]">
-            Coba jawab
+          <span className="font-ui-mono rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[10px] text-[#00D294]">
+            Pilih jawaban
           </span>
         </div>
-        <p className="text-xs leading-relaxed text-white/75">{challenge.question}</p>
+        <p className="text-xs leading-relaxed text-white/80">
+          {renderFormattedNumbers(challenge.question)}
+        </p>
         <div className="grid grid-cols-2 gap-2">
           {challenge.options.map((opt, idx) => {
             const active = picked === idx;
@@ -221,6 +246,7 @@ export function NusantaraAtlasModal({
 
   const [mode, setMode] = useState<ModalMode>(initialMode);
   const [islandFilter, setIslandFilter] = useState<NusantaraIsland | "all">("all");
+  const [mapExpanded, setMapExpanded] = useState(false);
   const [previewId, setPreviewId] = useState<string>(activeStoryId);
   const [tabPill, setTabPill] = useState<{ left: number; width: number; ready: boolean }>({
     left: 0,
@@ -325,7 +351,7 @@ export function NusantaraAtlasModal({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto flex max-h-[90vh] w-[min(96vw,68rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414] p-0 text-[#FAFAFA] shadow-[0_24px_80px_rgba(0,0,0,0.85)] backdrop:bg-black/80 backdrop:backdrop-blur-xs"
+      className="m-auto flex max-h-[92vh] w-[min(96vw,74rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414] p-0 text-[#FAFAFA] shadow-[0_24px_80px_rgba(0,0,0,0.85)] backdrop:bg-black/80 backdrop:backdrop-blur-xs"
     >
       <style>{`
         @keyframes modal-fade-slide {
@@ -362,7 +388,7 @@ export function NusantaraAtlasModal({
               Atlas Nusantara
             </h1>
             <p className="text-xs text-white/60">
-              Pilih satu kisah dari peta untuk melihat rinciannya, atau tulis cerita daerah sendiri.
+              Pilih kisah dari peta daerah, atau tulis naskah baru dari sekolah dan keluarga.
             </p>
           </div>
         </div>
@@ -424,27 +450,46 @@ export function NusantaraAtlasModal({
           className="atlas-fade-in flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row"
         >
           {/* Kiri: Peta Nusantara & Daftar Cerita */}
-          <div className="flex flex-col border-b border-white/11 bg-[#111111] md:w-[49%] md:border-r md:border-b-0">
+          <div
+            className={`flex flex-col border-b border-white/11 bg-[#111111] transition-[width] duration-300 md:border-r md:border-b-0 ${
+              mapExpanded ? "md:w-[66%]" : "md:w-[52%]"
+            }`}
+          >
             <div className="space-y-3 border-b border-white/11 bg-[#141414] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-white/60">
+                <p className="text-xs text-white/65">
                   {islandFilter === "all"
-                    ? "Klik pulau untuk memperbesar peta, lalu pilih titik cerita."
+                    ? `Seluruh ${FOLKLORE_STORIES.length} cerita Nusantara sudah terpetakan. Klik pulau atau titik cerita.`
                     : `${REGION_LABELS[islandFilter]}: ${filtered.length} cerita`}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => handleSelectIsland("all")}
-                  disabled={islandFilter === "all"}
-                  className="font-ui-mono cursor-pointer rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12] disabled:cursor-default disabled:border-white/10 disabled:bg-transparent disabled:text-white/45"
-                >
-                  {islandFilter === "all"
-                    ? `${FOLKLORE_STORIES.length} cerita`
-                    : "Lihat seluruh peta"}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectIsland("all")}
+                    disabled={islandFilter === "all"}
+                    className="font-ui-mono cursor-pointer rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12] disabled:cursor-default disabled:border-white/10 disabled:bg-transparent disabled:text-white/45"
+                  >
+                    {islandFilter === "all"
+                      ? `${FOLKLORE_STORIES.length} cerita`
+                      : "Semua pulau"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapExpanded((v) => !v)}
+                    aria-label={mapExpanded ? "Kembalikan ukuran peta" : "Perbesar peta Nusantara"}
+                    title={mapExpanded ? "Ukuran normal" : "Perbesar peta"}
+                    className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white/75 transition-colors hover:bg-white/[0.14] hover:text-[#FAFAFA] md:inline-flex"
+                  >
+                    {mapExpanded ? (
+                      <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-white/15 bg-[#0A0A0A] p-2">
+              <div className="overflow-hidden rounded-xl border border-[#2C4A52]/70 bg-[#0D1A1F] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                 <NusantaraMap
                   stories={FOLKLORE_STORIES}
                   covers={covers}
@@ -455,36 +500,32 @@ export function NusantaraAtlasModal({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/55">
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-full border border-white/40 bg-[#B83B24]" />
-                    Cerita langka
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="inline-block h-2.5 w-2.5 rounded-full border border-white/40 bg-[#1B4D3E]" />
-                    Cerita klasik
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {(Object.keys(REGION_LABELS) as NusantaraIsland[]).map((island) => {
-                    const active = islandFilter === island;
-                    return (
-                      <button
-                        key={island}
-                        type="button"
-                        onClick={() => handleSelectIsland(active ? "all" : island)}
-                        className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                          active
-                            ? "bg-[#E5E5E5] text-[#171717]"
-                            : "bg-white/[0.05] text-white/60 hover:bg-white/[0.12] hover:text-[#FAFAFA]"
+              <div className="flex flex-wrap gap-1.5">
+                {(Object.keys(REGION_LABELS) as NusantaraIsland[]).map((island) => {
+                  const active = islandFilter === island;
+                  const count = FOLKLORE_STORIES.filter((s) => s.island === island).length;
+                  return (
+                    <button
+                      key={island}
+                      type="button"
+                      onClick={() => handleSelectIsland(active ? "all" : island)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        active
+                          ? "border-[#E5E5E5] bg-[#E5E5E5] text-[#171717]"
+                          : "border-white/10 bg-white/[0.04] text-white/70 hover:border-white/25 hover:bg-white/[0.1] hover:text-[#FAFAFA]"
+                      }`}
+                    >
+                      <span>{REGION_LABELS[island]}</span>
+                      <span
+                        className={`font-ui-mono text-[10px] tabular-nums ${
+                          active ? "text-[#171717]/75" : "text-white/45"
                         }`}
                       >
-                        {REGION_LABELS[island]}
-                      </button>
-                    );
-                  })}
-                </div>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -499,7 +540,7 @@ export function NusantaraAtlasModal({
                     type="button"
                     onClick={() => setPreviewId(story.id)}
                     aria-current={isSelected}
-                    className={`flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                    className={`flex w-full cursor-pointer items-center gap-3.5 px-4 py-3 text-left transition-colors ${
                       isSelected
                         ? "border-l-2 border-[#E5E5E5] bg-white/[0.09]"
                         : "hover:bg-white/[0.04]"
@@ -509,25 +550,18 @@ export function NusantaraAtlasModal({
                       <img
                         src={cover}
                         alt=""
-                        className="h-11 w-[4.5rem] shrink-0 rounded-lg border border-white/15 bg-[#0D0D0D] object-cover"
+                        className="h-12 w-[4.75rem] shrink-0 rounded-lg border border-white/15 bg-[#0D0D0D] object-cover"
                       />
                     ) : (
-                      <span className="h-11 w-[4.5rem] shrink-0 rounded-lg border border-white/10 bg-[#171717]" />
+                      <span className="h-12 w-[4.75rem] shrink-0 rounded-lg border border-white/10 bg-[#171717]" />
                     )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-heading text-sm font-semibold text-[#FAFAFA]">
-                          {story.title}
-                        </span>
-                        {story.rarity === "langka" && (
-                          <span className="font-ui-mono rounded-full bg-[#FCBB00] px-2 py-0.5 text-[10px] font-semibold text-[#171717] uppercase">
-                            Langka
-                          </span>
-                        )}
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="font-heading truncate text-sm font-semibold text-[#FAFAFA]">
+                        {story.title}
                       </div>
-                      <p className="mt-0.5 flex items-center gap-1 text-xs text-white/55">
+                      <p className="flex items-center gap-1.5 text-xs text-white/60">
                         <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        {story.region}
+                        <span className="truncate">{story.region}</span>
                       </p>
                     </div>
                   </button>
@@ -538,7 +572,7 @@ export function NusantaraAtlasModal({
 
           {/* Kanan: Detail cerita */}
           <div className="flex flex-1 flex-col justify-between overflow-y-auto bg-[#141414]">
-            <article key={selectedStory.id} className="atlas-fade-in space-y-5 p-5">
+            <article key={selectedStory.id} className="atlas-fade-in space-y-5 p-5 sm:p-6">
               {info?.cover && (
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-[#0D0D0D]">
                   <div
@@ -556,38 +590,30 @@ export function NusantaraAtlasModal({
 
               <header className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 text-xs font-medium text-[#FAFAFA]">
-                    {selectedStory.region}
-                  </span>
-                  <span
-                    className={`font-ui-mono rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      selectedStory.rarity === "langka"
-                        ? "bg-[#FCBB00] text-[#171717]"
-                        : "bg-[#00D294]/15 text-[#00D294]"
-                    }`}
-                  >
-                    {selectedStory.rarity === "langka" ? "Cerita langka" : "Cerita klasik"}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium text-[#FAFAFA]">
+                    <MapPin className="h-3 w-3 text-[#FCBB00]" aria-hidden="true" />
+                    <span>{selectedStory.region}</span>
                   </span>
                 </div>
                 <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA]">
                   {selectedStory.title}
                 </h2>
                 <p className="text-xs text-white/55">
-                  Dituturkan dalam {selectedStory.oralSource}
+                  Sumber tutur: {selectedStory.oralSource}
                 </p>
               </header>
 
-              <p className="measure-prose text-sm leading-relaxed text-white/75">
+              <p className="measure-prose text-sm leading-relaxed text-white/80">
                 {selectedStory.summary}
               </p>
 
               {/* Detail tambahan: Pesan moral cerita */}
               <SpotlightCard className="rounded-xl border border-white/11 bg-[#171717]/80 p-4">
-                <div className="relative z-20 space-y-1">
+                <div className="relative z-20 space-y-1.5">
                   <h3 className="font-heading text-xs font-semibold text-[#FCBB00]">
                     Pesan cerita
                   </h3>
-                  <p className="text-xs leading-relaxed text-white/75">
+                  <p className="text-xs leading-relaxed text-white/80">
                     {selectedStory.moral}
                   </p>
                 </div>
@@ -603,15 +629,15 @@ export function NusantaraAtlasModal({
                 <h3 className="font-heading text-xs font-semibold text-[#FAFAFA]">
                   Tokoh dan latar
                 </h3>
-                <dl className="mt-2 space-y-1.5 text-xs">
+                <dl className="mt-2.5 space-y-2 text-xs">
                   {selectedStory.characters.map((c) => (
-                    <div key={c.name} className="flex gap-2">
+                    <div key={c.name} className="flex gap-2.5">
                       <dt className="shrink-0 font-semibold text-[#FAFAFA]">{c.name}</dt>
-                      <dd className="text-white/60">{c.role}</dd>
+                      <dd className="text-white/65">{c.role}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-2.5 text-xs leading-relaxed text-white/70">
+                <p className="mt-3 text-xs leading-relaxed text-white/75">
                   {selectedStory.setting}
                 </p>
               </section>
@@ -620,7 +646,7 @@ export function NusantaraAtlasModal({
                 <h3 className="font-heading text-xs font-semibold text-[#FAFAFA]">
                   Alur tiga babak
                 </h3>
-                <ol className="mt-2.5 space-y-2.5">
+                <ol className="mt-3 space-y-3">
                   {selectedStory.acts.map((act, i) => (
                     <li key={i} className="flex items-start gap-3">
                       {info?.images[i] ? (
@@ -644,12 +670,14 @@ export function NusantaraAtlasModal({
               {info && info.pages.length > 0 && (
                 <section className="border-t border-white/11 pt-4">
                   <h3 className="font-heading text-xs font-semibold text-[#FAFAFA]">
-                    Isi kanvas di studio
+                    Isi kanvas studio
                   </h3>
-                  <p className="mt-1 text-xs text-white/60">
-                    {info.pages.length} halaman A4 dan {info.images.length} ilustrasi siap diedit.
+                  <p className="mt-1 text-xs text-white/65">
+                    {renderFormattedNumbers(
+                      `${info.pages.length} halaman A4 dan ${info.images.length} ilustrasi siap diedit.`
+                    )}
                   </p>
-                  <ul className="mt-2 space-y-1 text-xs text-white/75">
+                  <ul className="mt-2.5 space-y-1.5 text-xs text-white/75">
                     {info.pages.map((p, i) => (
                       <li key={i} className="flex items-center gap-2">
                         <Layers className="h-3.5 w-3.5 shrink-0 text-white/45" aria-hidden="true" />
@@ -664,11 +692,19 @@ export function NusantaraAtlasModal({
 
               <section className="border-t border-white/11 pt-4">
                 <h3 className="font-heading text-xs font-semibold text-[#00D294]">
-                  Angka dalam cerita
+                  Hitungan dalam cerita
                 </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-white/75">
+                <ul className="mt-2.5 grid gap-2">
                   {selectedStory.numerasiFacts.map((fact, idx) => (
-                    <li key={idx}>{fact}</li>
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#171717]/75 px-3.5 py-2.5 text-xs leading-relaxed text-white/80"
+                    >
+                      <span className="font-ui-mono mt-0.5 shrink-0 text-[11px] font-semibold text-[#00D294] tabular-nums">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span>{renderFormattedNumbers(fact)}</span>
+                    </li>
                   ))}
                 </ul>
               </section>
