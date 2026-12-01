@@ -248,3 +248,9 @@ Bagian ini menggantikan status "belum diperbaiki" untuk tiga stiker dan 07-2/07-
 - 17 stiker vektor Figma diekspor ke `gambar-figma/15-stiker/`.
 
 **Seluruh gambar tetap belum terverifikasi** sampai peninjau ahli atau narasumber daerah mengisi daftar periksa.
+
+---
+
+# Stiker Lukis (1 Des 2026)
+
+16 stiker gaya gouache dibuat di Figma asset-lentera halaman 15 dan diekspor dengan latar transparan ke `gambar-figma/15-stiker-lukis/`. Belum dipasang di website. `kepiting-danau` dan `kapal-phinisi` digambar ulang. Susunan 7 layar pinisi belum dikonfirmasi rujukan. Stiker ini **belum terverifikasi** secara budaya.
