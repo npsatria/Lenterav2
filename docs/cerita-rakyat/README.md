@@ -72,3 +72,12 @@ Hanya bagian awal dan tengah tiap artikel yang dibaca (potongan sekitar 6.000 ka
 
 Untuk Biwar dan Pesut, caption mengikuti versi di website (`src/data/ceritaRakyat.ts`).
 Belum dicocokkan: 03, 04, 05, 06, 07, dan 09 (tidak ada artikelnya di daftar Indonesia Kaya yang terambil).
+
+## Penyelesaian di asset-lentera (30 Nov 2026)
+Bagian ini menggantikan status dan daftar "belum dicocokkan" di atas.
+
+- Halaman 01-13: caption sudah dibandingkan dengan sumber dan tiap halaman punya catatan sumber di kanvas. Lima caption diperbaiki. Biwar, Pesut, Batu Badaong, dan Suri Ikun tetap memakai versi website karena sumber pembanding memuat versi lain.
+- Pembanding halaman 03-07 dan 09: Good News From Indonesia (Sigarlaki, Batu Badaong, Suri Ikun), Wikipedia Inggris (Hainuwele, Timun Mas), buku Batu Goloq Kantor Bahasa NTB.
+- 12 cerita cadangan sudah menjadi halaman 20-31, masing-masing 6 panel. Sumbernya buku Labbineka yang dibaca per potongan, bukan utuh.
+- Total file: 31 halaman. Belum dipasang di website.
+- Sebelum tayang: baca buku utuh untuk memastikan alur halaman 20-31, periksa detail budaya gambar, dan minta izin penerbit bila ragu.
