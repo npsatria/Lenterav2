@@ -281,7 +281,7 @@ export function StudioGuideAssistant({
   return (
     <section
       aria-label="Panduan LENTERA Studio"
-      className={`fixed bottom-4 z-40 flex w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414]/95 text-[#FAFAFA] shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-md ${positionClass}`}
+      className={`fixed bottom-4 z-40 flex max-h-[calc(100dvh-5rem)] w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414]/95 text-[#FAFAFA] shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-md ${positionClass}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-white/11 bg-[#171717] px-3.5 py-2.5">

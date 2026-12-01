@@ -709,13 +709,13 @@ export function LeftSidebar({
 
                 <div className="border-t border-white/11 pt-3">
                   <h3 className="text-xs font-semibold text-[#FAFAFA]">Warna kertas</h3>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
                     {BG_SWATCHES.map((sw) => (
                       <button
                         key={sw.hex}
                         type="button"
                         onClick={() => onUpdateMeta({ background: sw.hex })}
-                        className={`flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] transition ${
+                        className={`flex min-h-[34px] cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] transition ${
                           doc.background === sw.hex
                             ? "border-[#E5E5E5] bg-[#262626] font-semibold text-[#FAFAFA]"
                             : "border-white/11 bg-[#171717] text-white/75 hover:bg-[#262626]"
@@ -723,7 +723,7 @@ export function LeftSidebar({
                       >
                         <span
                           style={{ backgroundColor: sw.hex }}
-                          className="h-3 w-3 shrink-0 rounded-full border border-white/30"
+                          className="h-3 w-3 shrink-0 rounded-full border border-white/35"
                         />
                         <span className="truncate">{sw.label.split(" ")[0]}</span>
                       </button>

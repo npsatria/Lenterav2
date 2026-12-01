@@ -202,7 +202,7 @@ export function RightInspector({
                                 primaryColor: e.target.value,
                               })
                             }
-                            className="mt-1 h-9 w-full cursor-pointer rounded-lg border border-white/15 bg-[#171717]"
+                            className="mt-1 h-9 w-full cursor-pointer rounded-lg border border-white/30 bg-[#262626] p-1"
                           />
                         </label>
                         <label className="block">
@@ -217,7 +217,7 @@ export function RightInspector({
                                 accentColor: e.target.value,
                               })
                             }
-                            className="mt-1 h-9 w-full cursor-pointer rounded-lg border border-white/15 bg-[#171717]"
+                            className="mt-1 h-9 w-full cursor-pointer rounded-lg border border-white/30 bg-[#262626] p-1"
                           />
                         </label>
                       </div>
@@ -303,7 +303,7 @@ export function RightInspector({
                                   fillColor: e.target.value,
                                 })
                               }
-                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/15 bg-[#171717]"
+                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/30 bg-[#262626] p-1"
                             />
                           </label>
                           <label className="block">
@@ -316,7 +316,7 @@ export function RightInspector({
                                   textColor: e.target.value,
                                 })
                               }
-                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/15 bg-[#171717]"
+                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/30 bg-[#262626] p-1"
                             />
                           </label>
                         </div>
@@ -399,7 +399,7 @@ export function RightInspector({
                               onChange={(e) =>
                                 onUpdateLayer(selected.id, { color: e.target.value })
                               }
-                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/15 bg-[#171717]"
+                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/30 bg-[#262626] p-1"
                             />
                           </label>
                           <label className="block">
@@ -414,7 +414,7 @@ export function RightInspector({
                               onChange={(e) =>
                                 onUpdateLayer(selected.id, { bgColor: e.target.value })
                               }
-                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/15 bg-[#171717]"
+                              className="mt-0.5 h-[34px] w-full cursor-pointer rounded-lg border border-white/30 bg-[#262626] p-1"
                             />
                           </label>
                         </div>
