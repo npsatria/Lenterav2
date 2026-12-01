@@ -15,6 +15,7 @@ import {
   Flame,
   Github,
   Layers,
+  Menu,
   Pause,
   Play,
   Plus,
@@ -356,16 +357,19 @@ function SpotlightCard({
 function AnimatedContent({
   children,
   delayMs = 0,
+  immediate = false,
   className = "",
 }: {
   children: React.ReactNode;
   delayMs?: number;
+  immediate?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (immediate) return;
     const el = ref.current;
     if (!el) return;
     const observer = new IntersectionObserver(
@@ -375,18 +379,20 @@ function AnimatedContent({
           observer.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.04, rootMargin: "80px 0px 60px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [immediate]);
+
+  const isShown = immediate || visible;
 
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-[opacity,translate,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none ${
-        visible ? "translate-y-0 opacity-100 blur-none" : "translate-y-8 opacity-0 blur-sm"
+      style={{ transitionDelay: `${immediate ? 0 : delayMs}ms` }}
+      className={`transition-[opacity,translate,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none ${
+        isShown ? "translate-y-0 opacity-100 blur-none" : "translate-y-5 opacity-0 blur-[2px]"
       } ${className}`}
     >
       {children}
@@ -525,17 +531,15 @@ const AURORA_FRAGMENT_SHADER = `
 
   void main() {
     vec2 uv = vUv;
-    // Merah di atas memudar ke putih, mengikuti susunan bendera.
-    vec3 red = vec3(0.808, 0.067, 0.149);
-    vec3 white = vec3(1.0);
-    float flag = smoothstep(0.64, 0.88, uv.y);
-    vec3 color = mix(white, red, flag);
+    vec3 amber = vec3(0.988, 0.733, 0.0);
+    vec3 mist = vec3(0.95, 0.96, 1.0);
+    float warmth = smoothstep(0.18, 0.65, uv.y);
+    vec3 color = mix(mist, amber, warmth * 0.45);
 
     float wave = snoise(vec2(uv.x * 2.0 + uTime * 0.1 + (uMouse.x - 0.5) * 0.3, uTime * 0.25));
-    float height = exp(wave * 0.5);
-    float intensity = 0.6 * (uv.y * 2.0 - height + 0.2);
-    // Bagian putih diredupkan agar teks putih tetap terbaca.
-    float alpha = smoothstep(-0.05, 0.45, intensity) * mix(0.24, 0.75, flag);
+    float edgeMask = smoothstep(0.0, 0.2, uv.y) * smoothstep(1.0, 0.58, uv.y);
+    float band = exp(-pow((uv.y - 0.46 + wave * 0.14) * 3.1, 2.0));
+    float alpha = clamp(band * edgeMask * 0.24, 0.0, 0.24);
     gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
@@ -730,7 +734,7 @@ function Aurora({ className = "" }: { className?: string }) {
       aria-hidden="true"
       style={{
         background:
-          "linear-gradient(180deg, rgba(206, 17, 38, 0.5) 0%, rgba(206, 17, 38, 0.2) 22%, rgba(255, 255, 255, 0.1) 40%, transparent 62%)",
+          "radial-gradient(75% 60% at 50% 42%, rgba(252, 187, 0, 0.12), rgba(255, 255, 255, 0.05) 45%, transparent 78%)",
       }}
       className={className}
     />
@@ -831,10 +835,14 @@ function DomeGallery({
   }, []);
 
   const radius = useMemo(() => {
+    const responsiveFloor =
+      stageSize.width < 640
+        ? Math.max(250, Math.round(stageSize.width * 0.78))
+        : Math.min(minRadius, Math.max(300, Math.round(stageSize.width * 0.65)));
     const basis =
       Math.min(stageSize.width, stageSize.height) * 1.15 * fit +
       stageSize.width * 0.28;
-    return Math.max(minRadius, Math.min(maxRadius, Math.round(basis)));
+    return Math.max(responsiveFloor, Math.min(maxRadius, Math.round(basis)));
   }, [stageSize.width, stageSize.height, fit, minRadius, maxRadius]);
 
   const tileW = useMemo(
@@ -1051,7 +1059,7 @@ function DomeGallery({
           perspectiveOrigin: "50% 50%",
           touchAction: "pan-y",
         }}
-        className={`relative h-full w-full overflow-hidden select-none ${
+        className={`relative h-full min-h-[340px] w-full overflow-hidden select-none ${
           isDraggingUI ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
@@ -1117,7 +1125,7 @@ function DomeGallery({
         <div
           aria-hidden="true"
           style={{
-            background: `radial-gradient(ellipse 72% 68% at 50% 50%, transparent 46%, ${overlayBlurColor} 100%)`,
+            background: `radial-gradient(ellipse 78% 74% at 50% 50%, transparent 50%, ${overlayBlurColor} 100%)`,
           }}
           className="pointer-events-none absolute inset-0 z-10"
         />
@@ -1384,13 +1392,10 @@ function StoryCardImage({ src, alt }: { src: string; alt: string }) {
 
   return (
     <>
-      <img
-        src={effectiveSrc}
-        alt=""
+      <div
         aria-hidden="true"
-        loading="eager"
-        decoding="async"
-        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-xl brightness-75"
+        style={{ backgroundImage: `url(${effectiveSrc})` }}
+        className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-xl brightness-75"
       />
       <div
         aria-hidden="true"
@@ -1840,7 +1845,7 @@ function StudioWorkflowShowcase({
                 <h3 className="font-heading text-base font-semibold text-[#FAFAFA]">
                   {current.title}
                 </h3>
-                <span className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/75">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-white/75">
                   <CountUp key={`mob-${stepTick}`} to={current.metricValue} suffix={current.metricSuffix} />
                 </span>
               </div>
@@ -2009,15 +2014,17 @@ function StudioWorkflowShowcase({
           />
 
           <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="font-ui-mono inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141414]/85 px-3 py-1 text-[11px] font-medium text-white/80 backdrop-blur-xs">
+            <span className="font-ui-mono inline-flex min-w-0 items-center gap-2 truncate rounded-full border border-white/15 bg-[#141414]/85 px-3 py-1 text-[11px] font-medium whitespace-nowrap text-white/80 backdrop-blur-xs">
               <span
                 aria-hidden="true"
                 style={{ backgroundColor: current.accent }}
-                className="h-2 w-2 rounded-full"
+                className="h-2 w-2 shrink-0 rounded-full"
               />
-              Langkah {current.step} · Pratinjau Meja Kerja
+              <span className="truncate">
+                Langkah {current.step} · Pratinjau Meja Kerja
+              </span>
             </span>
-            <span className="font-ui-mono text-[11px] text-white/60 tabular-nums">
+            <span className="font-ui-mono shrink-0 whitespace-nowrap text-[11px] text-white/60 tabular-nums">
               0{activeStep + 1} / 0{WORKFLOW_STEPS.length}
             </span>
           </div>
@@ -2231,11 +2238,13 @@ export function WelcomeScreen({
   const scrollAnimRef = useRef<number | null>(null);
 
   const [dismissedDraftModal, setDismissedDraftModal] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [faqScrambleKeys, setFaqScrambleKeys] = useState<number[]>(() =>
     FAQ_ITEMS.map(() => 0)
   );
   const [templateFilter, setTemplateFilter] = useState<TemplateFilterId>("all");
+  const [hasChangedFilter, setHasChangedFilter] = useState(false);
   const [hoveredFilter, setHoveredFilter] = useState<TemplateFilterId | null>(null);
   const [activeFilterPill, setActiveFilterPill] = useState<{
     left: number;
@@ -2614,14 +2623,15 @@ export function WelcomeScreen({
         }
       `}</style>
 
-      {/* Header Kaca Redup dengan PillNav Halus */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.07] bg-gradient-to-b from-black/85 via-black/55 to-black/25 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-6">
+      {/* Header Kaca Redup dengan PillNav Halus (Terpusat di Desktop + Drawer Mobile) */}
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.07] bg-gradient-to-b from-black/85 via-black/60 to-black/30 backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <div className="flex items-center justify-self-start">
             <button
               type="button"
               onClick={() => {
                 setActiveSection(null);
+                setMobileNavOpen(false);
                 smoothScrollToY(0);
               }}
               className="inline-flex cursor-pointer items-center gap-2.5 rounded-lg py-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
@@ -2637,47 +2647,62 @@ export function WelcomeScreen({
                 LENTERA
               </span>
             </button>
-
-            <nav
-              ref={navRef}
-              aria-label="Navigasi halaman awal"
-              onMouseLeave={() => setHoveredSection(null)}
-              className="relative hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 md:flex"
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  transform: `translateX(${pillStyle.left}px)`,
-                  width: `${pillStyle.width}px`,
-                  opacity: pillStyle.visible ? 1 : 0,
-                }}
-                className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/[0.12] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              />
-              {NAV_ITEMS.map((item) => {
-                const isActive = (hoveredSection ?? activeSection) === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    ref={(el) => {
-                      linkRefs.current[item.id] = el;
-                    }}
-                    href={`#${item.id}`}
-                    onMouseEnter={() => setHoveredSection(item.id)}
-                    onFocus={() => setHoveredSection(item.id)}
-                    onBlur={() => setHoveredSection(null)}
-                    onClick={(e) => handleNavClick(e, item.id)}
-                    className={`relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5] ${
-                      isActive ? "text-[#FAFAFA]" : "text-white/60 hover:text-[#FAFAFA]"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-            </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <nav
+            ref={navRef}
+            aria-label="Navigasi halaman awal"
+            onMouseLeave={() => setHoveredSection(null)}
+            className="relative hidden items-center gap-1 justify-self-center rounded-full border border-white/[0.08] bg-white/[0.03] p-1 md:flex"
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translateX(${pillStyle.left}px)`,
+                width: `${pillStyle.width}px`,
+                opacity: pillStyle.visible ? 1 : 0,
+              }}
+              className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/[0.12] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            />
+            {NAV_ITEMS.map((item) => {
+              const isActive = (hoveredSection ?? activeSection) === item.id;
+              return (
+                <a
+                  key={item.id}
+                  ref={(el) => {
+                    linkRefs.current[item.id] = el;
+                  }}
+                  href={`#${item.id}`}
+                  onMouseEnter={() => setHoveredSection(item.id)}
+                  onFocus={() => setHoveredSection(item.id)}
+                  onBlur={() => setHoveredSection(null)}
+                  onClick={(e) => handleNavClick(e, item.id)}
+                  className={`relative z-10 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5] ${
+                    isActive ? "text-[#FAFAFA]" : "text-white/60 hover:text-[#FAFAFA]"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2 justify-self-end">
+            <button
+              type="button"
+              aria-expanded={mobileNavOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileNavOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-white/[0.05] text-[#FAFAFA] transition-colors hover:bg-white/[0.12] md:hidden"
+            >
+              {mobileNavOpen ? (
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={onSkipToStudio}
@@ -2688,6 +2713,30 @@ export function WelcomeScreen({
             </button>
           </div>
         </div>
+
+        {mobileNavOpen && (
+          <nav
+            id="mobile-nav-drawer"
+            aria-label="Navigasi mobile"
+            className="border-t border-white/[0.08] bg-black/95 px-4 py-3 backdrop-blur-md md:hidden"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    setMobileNavOpen(false);
+                    handleNavClick(e, item.id);
+                  }}
+                  className="inline-flex min-h-[36px] items-center rounded-full border border-white/12 bg-white/[0.05] px-3.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="flex-1">
@@ -2697,7 +2746,7 @@ export function WelcomeScreen({
           <LightRays className="pointer-events-none absolute inset-0 z-0" />
 
           {/* 60% Dominan: Kubah 3D DomeGallery Seluruh Cerita Rakyat Nusantara */}
-          <div className="relative z-10 h-[48svh] min-h-[340px] w-full flex-1 sm:h-[58svh] lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-[200px] lg:h-auto">
+          <div className="relative z-10 h-[350px] w-full sm:h-[420px] lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-[200px] lg:h-auto">
             <DomeGallery
               items={ALL_FOLKLORE_DOME_ITEMS}
               fit={0.62}
@@ -2714,21 +2763,18 @@ export function WelcomeScreen({
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b from-black/70 to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-10 bg-gradient-to-b from-black/75 to-transparent sm:h-16"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-28 bg-gradient-to-t from-black via-black/60 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-black via-black/70 to-transparent sm:h-24"
             />
           </div>
 
           {/* 30% Scrim + 10% Fokus Puncak */}
           <div className="relative z-20 w-full bg-gradient-to-t from-black via-black/95 to-transparent pt-8 pb-10 sm:pt-12 sm:pb-14">
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-              <div className="mb-4 flex items-center justify-between gap-3 text-[11px] text-white/45">
-                <span className="font-ui-mono">
-                  {`Galeri Nusantara · ${FOLKLORE_STORIES.length} cerita rakyat · ${ALL_FOLKLORE_DOME_ITEMS.length} ilustrasi`}
-                </span>
+              <div className="mb-3 flex items-center justify-end text-[11px] text-white/55">
                 <span className="hidden sm:inline">
                   Putar kubah 3D atau klik panel untuk memperbesar
                 </span>
@@ -2737,7 +2783,7 @@ export function WelcomeScreen({
               <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
                 {/* Fokus #1: ShinyText Pill + BlurText H1 48px */}
                 <div className="space-y-4">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/11 bg-[#141414]/80 px-3 py-1 text-xs font-medium backdrop-blur-sm">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/11 bg-[#141414]/85 px-3 py-1 text-xs font-medium backdrop-blur-sm">
                     <Sparkles
                       className="h-3.5 w-3.5 text-white/60"
                       strokeWidth={1.75}
@@ -2754,8 +2800,8 @@ export function WelcomeScreen({
                 </div>
 
                 {/* Fokus #2: Subjudul 2-Baris + Magnet Primary CTA (#E5E5E5) + Secondary Glass CTA */}
-                <div className="space-y-4">
-                  <p className="max-w-[36ch] text-sm leading-relaxed font-normal text-white/60">
+                <div className="space-y-3.5">
+                  <p className="max-w-[38ch] text-sm leading-relaxed font-normal text-white/65">
                     Susun panel, dialog, dan fakta numerasi Nusantara, lalu unduh
                     PDF cetak atau dengarkan di browser.
                   </p>
@@ -2780,18 +2826,20 @@ export function WelcomeScreen({
                       <Compass className="h-4 w-4 text-white/75" strokeWidth={1.75} aria-hidden="true" />
                       <span>Buka atlas cerita</span>
                     </button>
+                  </div>
 
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={onOpenCustomWizard}
-                      className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-4 text-[13px] font-medium text-[#FAFAFA] backdrop-blur-xs transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-white/75 underline-offset-4 transition-colors hover:text-[#FAFAFA] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
                     >
                       <Feather
-                        className="h-4 w-4 text-white/75"
+                        className="h-3.5 w-3.5 text-[#FCBB00]"
                         strokeWidth={1.75}
                         aria-hidden="true"
                       />
-                      <span>Tulis cerita daerah</span>
+                      <span>Atau tulis cerita daerah sendiri →</span>
                     </button>
                   </div>
 
@@ -2817,9 +2865,9 @@ export function WelcomeScreen({
         {/* Section 2 — Studio Preview Frame (AnimatedContent + SpotlightCard) */}
         <section
           id="pratinjau"
-          className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
+          className="scroll-mt-20 border-t border-white/11 py-20 sm:py-24"
         >
-          <div className="mx-auto max-w-6xl space-y-8">
+          <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
             <AnimatedContent>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
@@ -2853,9 +2901,9 @@ export function WelcomeScreen({
         {/* Section 3 — Galeri Template Cerita (AnimatedContent + SpotlightCard) */}
         <section
           id="template-cerita"
-          className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
+          className="scroll-mt-20 border-t border-white/11 py-20 sm:py-24"
         >
-          <div className="mx-auto max-w-6xl space-y-8">
+          <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
             <AnimatedContent>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
@@ -2906,7 +2954,10 @@ export function WelcomeScreen({
                         onMouseEnter={() => setHoveredFilter(item.id)}
                         onFocus={() => setHoveredFilter(item.id)}
                         onBlur={() => setHoveredFilter(null)}
-                        onClick={() => setTemplateFilter(item.id)}
+                        onClick={() => {
+                          setHasChangedFilter(true);
+                          setTemplateFilter(item.id);
+                        }}
                         className={`relative z-10 min-h-[34px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs transition-colors duration-200 ${
                           isActive
                             ? "font-semibold text-[#171717]"
@@ -2930,6 +2981,7 @@ export function WelcomeScreen({
                   <AnimatedContent
                     key={`${templateFilter}-${story.id}`}
                     delayMs={(index % 3) * 100}
+                    immediate={hasChangedFilter}
                     className="flex"
                   >
                     <SpotlightCard
@@ -3005,9 +3057,9 @@ export function WelcomeScreen({
         {/* Section 4 — FAQ 2 Kolom Sticky Interaktif (SpotlightCard + ClickSpark + DecryptedText + AnimatedContent) */}
         <section
           id="tanya-jawab"
-          className="scroll-mt-20 border-t border-white/11 px-4 py-20 sm:px-6 sm:py-24"
+          className="scroll-mt-20 border-t border-white/11 py-20 sm:py-24"
         >
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr]">
             <AnimatedContent className="space-y-3 lg:sticky lg:top-24 lg:self-start">
               <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
                 <DecryptedText text="Tanya Jawab" />
@@ -3107,21 +3159,25 @@ export function WelcomeScreen({
         </section>
       </main>
 
-      {/* Footer + CTA Penutup Menyatu (background React Bits Aurora di belakang konten) */}
-      <footer className="relative overflow-hidden border-t border-white/11 bg-black px-4 pt-24 pb-28 sm:px-6 sm:pt-28 sm:pb-36">
-        <div className="relative z-10">
+      {/* Footer + CTA Penutup Menyatu (Aurora hangat/perak memudar mulus tanpa garis keras) */}
+      <footer className="relative overflow-hidden bg-black pt-20 pb-20 sm:pt-24 sm:pb-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+        />
+        <div className="relative z-10 px-4 sm:px-6">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
             <AnimatedContent>
               <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-4xl">
                 Komik daerah berikutnya siap dibuat.
               </h2>
             </AnimatedContent>
-            <AnimatedContent delayMs={100}>
-              <p className="max-w-[50ch] text-sm text-white/60">
+            <AnimatedContent delayMs={80}>
+              <p className="max-w-[54ch] text-sm text-white/60">
                 Pilih kisah dari peta Nusantara atau langsung masuk ke kanvas studio.
               </p>
             </AnimatedContent>
-            <AnimatedContent delayMs={200}>
+            <AnimatedContent delayMs={140}>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <StarBorder>
                   <button
@@ -3143,12 +3199,12 @@ export function WelcomeScreen({
                 </button>
               </div>
             </AnimatedContent>
-            <AnimatedContent delayMs={300}>
+            <AnimatedContent delayMs={200}>
               <a
                 href="https://github.com/npsatria/Tugas-Lenterav2"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
               >
                 <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Lihat repo lentera-studio di GitHub</span>
@@ -3160,11 +3216,11 @@ export function WelcomeScreen({
         <Aurora className="pointer-events-none absolute inset-0 z-0" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-12 bg-gradient-to-b from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-20 bg-gradient-to-b from-black to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-12 bg-gradient-to-t from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-black to-transparent"
         />
       </footer>
 

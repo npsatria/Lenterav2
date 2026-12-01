@@ -409,7 +409,7 @@ export function StudioApp() {
               <button
                 type="button"
                 onClick={() => setAtlasModal({ open: true, mode: "atlas" })}
-                className="flex min-h-[36px] max-w-[230px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626]"
+                className="flex min-h-[36px] max-w-[220px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-3 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626] sm:max-w-[290px] lg:max-w-[350px]"
               >
                 <Compass className="h-3.5 w-3.5 shrink-0 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
                 <span className="truncate">{doc.title}</span>
@@ -723,6 +723,7 @@ export function StudioApp() {
             {/* Always-Accessible Interactive AI Guide Assistant */}
             <StudioGuideAssistant
               open={guideOpen}
+              avoidRightPanel={rightOpen}
               activeTab={guideTab}
               onChangeTab={setGuideTab}
               onToggleOpen={setGuideOpen}

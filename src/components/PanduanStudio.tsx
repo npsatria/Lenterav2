@@ -28,6 +28,7 @@ export type GuideTab = "saran" | "tour";
 
 interface StudioGuideAssistantProps {
   open: boolean;
+  avoidRightPanel?: boolean;
   activeTab: GuideTab;
   onChangeTab: (tab: GuideTab) => void;
   onToggleOpen: (next: boolean) => void;
@@ -65,6 +66,7 @@ const TOUR_STEPS = [
 
 export function StudioGuideAssistant({
   open,
+  avoidRightPanel = false,
   activeTab,
   onChangeTab,
   onToggleOpen,
@@ -89,23 +91,24 @@ export function StudioGuideAssistant({
   const doneCount = missions.filter((m) => m.done).length;
   const nextIncomplete = missions.find((m) => !m.done) ?? null;
   const activeStory = FOLKLORE_STORIES.find((s) => s.id === doc.storyId);
+  const positionClass = avoidRightPanel ? "right-4 lg:right-[304px]" : "right-4";
 
   function renderSmartSuggestion() {
     if (!nextIncomplete) {
       return (
         <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B4D3E]">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#00D294]">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             Semua 4 pilar LENTERA terpenuhi.
           </div>
-          <p className="text-xs leading-relaxed text-[#5C574F]">
+          <p className="text-xs leading-relaxed text-white/65">
             Komik ini sudah bisa diputar dengan suara atau diunduh ke PDF.
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={onOpenReader}
-              className="flex items-center gap-1.5 rounded-sm bg-[#B83B24] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#9B301C]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#00D294] px-3 py-1.5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
             >
               <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               Putar cerita
@@ -113,7 +116,7 @@ export function StudioGuideAssistant({
             <button
               type="button"
               onClick={onExportPdf}
-              className="flex items-center gap-1.5 rounded-sm bg-[#1B4D3E] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-3 py-1.5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
             >
               <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
               Unduh PDF
@@ -126,17 +129,17 @@ export function StudioGuideAssistant({
     if (nextIncomplete.id === "visual") {
       return (
         <div className="space-y-2.5">
-          <div className="text-xs font-bold text-[#B83B24]">
+          <div className="text-xs font-semibold text-[#FCBB00]">
             Berikutnya · Komik visual
           </div>
-          <p className="text-xs leading-relaxed text-[#5C574F]">
+          <p className="text-xs leading-relaxed text-white/65">
             {nextIncomplete.detail}. Tambah halaman baru atau masukkan gambar lewat laci Alat.
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={onAddPage}
-              className="flex items-center gap-1.5 rounded-sm bg-[#1B4D3E] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-3 py-1.5 text-xs font-semibold text-[#171717] hover:opacity-90"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Tambah halaman
@@ -144,7 +147,7 @@ export function StudioGuideAssistant({
             <button
               type="button"
               onClick={onOpenLeft}
-              className="flex items-center gap-1.5 rounded-sm border border-[#E5E0D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-[#171717] px-3 py-1.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
             >
               <PanelLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Buka alat
@@ -160,10 +163,10 @@ export function StudioGuideAssistant({
         "Tulis dialog tokoh utama sesuai pesan cerita.";
       return (
         <div className="space-y-2.5">
-          <div className="text-xs font-bold text-[#B83B24]">
+          <div className="text-xs font-semibold text-[#FCBB00]">
             Berikutnya · Literasi
           </div>
-          <p className="text-xs leading-relaxed text-[#5C574F]">
+          <p className="text-xs leading-relaxed text-white/65">
             {nextIncomplete.detail}. Tambah satu balon dialog lagi agar percakapan tokoh lebih jelas.
           </p>
           <button
@@ -171,7 +174,7 @@ export function StudioGuideAssistant({
             onClick={() =>
               onInsertHelperBubble("speech", sampleDialog, "Dialog Tambahan")
             }
-            className="flex items-center gap-1.5 rounded-sm bg-[#1B4D3E] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
+            className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-3 py-1.5 text-xs font-semibold text-[#171717] hover:opacity-90"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
             Tambah balon dialog
@@ -186,10 +189,10 @@ export function StudioGuideAssistant({
         "3 babak cerita disusun dengan margin cetak 40px.";
       return (
         <div className="space-y-2.5">
-          <div className="text-xs font-bold text-[#B83B24]">
+          <div className="text-xs font-semibold text-[#FCBB00]">
             Berikutnya · Numerasi
           </div>
-          <p className="text-xs leading-relaxed text-[#5C574F]">
+          <p className="text-xs leading-relaxed text-white/65">
             {nextIncomplete.detail}. Masukkan satu fakta angka daerah atau rapikan posisi elemen di dalam margin.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -202,7 +205,7 @@ export function StudioGuideAssistant({
                   "Kotak Fakta Numerasi"
                 )
               }
-              className="flex items-center gap-1.5 rounded-sm bg-[#1B4D3E] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-3 py-1.5 text-xs font-semibold text-[#171717] hover:opacity-90"
             >
               <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
               Tambah fakta numerasi
@@ -210,7 +213,7 @@ export function StudioGuideAssistant({
             <button
               type="button"
               onClick={onOpenRight}
-              className="flex items-center gap-1.5 rounded-sm border border-[#E5E0D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-[#171717] px-3 py-1.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
             >
               <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
               Buka properti
@@ -222,17 +225,17 @@ export function StudioGuideAssistant({
 
     return (
       <div className="space-y-2.5">
-        <div className="text-xs font-bold text-[#B83B24]">
+        <div className="text-xs font-semibold text-[#FCBB00]">
           Berikutnya · Terampil berkarya
         </div>
-        <p className="text-xs leading-relaxed text-[#5C574F]">
+        <p className="text-xs leading-relaxed text-white/65">
           {nextIncomplete.detail}. Pasang satu stiker daerah atau pakai gaya balon yang berbeda.
         </p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={onInsertHelperSticker}
-            className="flex items-center gap-1.5 rounded-sm bg-[#1B4D3E] px-3 py-1.5 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
+            className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-3 py-1.5 text-xs font-semibold text-[#171717] hover:opacity-90"
           >
             <Sticker className="h-3.5 w-3.5" aria-hidden="true" />
             Pasang stiker
@@ -246,7 +249,7 @@ export function StudioGuideAssistant({
                 "Balon Teriak"
               )
             }
-            className="flex items-center gap-1.5 rounded-sm border border-[#E5E0D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+            className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-[#171717] px-3 py-1.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
             Tambah balon teriak
@@ -262,11 +265,11 @@ export function StudioGuideAssistant({
         type="button"
         onClick={() => onToggleOpen(true)}
         aria-label="Buka panduan LENTERA"
-        className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-md border border-[#171717] bg-[#FAF8F4] px-3.5 py-2 text-xs font-bold text-[#171717] shadow-[4px_4px_0px_#171717] transition hover:bg-[#F1ECE2]"
+        className={`fixed bottom-4 z-40 flex cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-[#141414]/95 px-3.5 py-2 text-xs font-semibold text-[#FAFAFA] shadow-[0_14px_34px_rgba(0,0,0,0.72)] backdrop-blur-md transition hover:bg-[#262626] ${positionClass}`}
       >
-        <Sparkles className="h-4 w-4 text-[#B83B24]" aria-hidden="true" />
+        <Sparkles className="h-4 w-4 text-[#FCBB00]" aria-hidden="true" />
         <span>Panduan</span>
-        <span className="rounded-xs bg-[#1B4D3E] px-1.5 py-0.5 font-mono-num text-[11px] font-bold text-[#FAF8F4]">
+        <span className="font-ui-mono rounded-full bg-[#00D294]/18 px-1.5 py-0.5 text-[11px] font-semibold text-[#00D294]">
           {doneCount}/4
         </span>
       </button>
@@ -278,16 +281,16 @@ export function StudioGuideAssistant({
   return (
     <section
       aria-label="Panduan LENTERA Studio"
-      className="fixed right-4 bottom-4 z-40 flex w-[min(92vw,22rem)] flex-col overflow-hidden rounded-md border border-[#171717] bg-[#FAF8F4] text-[#171717] shadow-[6px_6px_0px_#171717]"
+      className={`fixed bottom-4 z-40 flex w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414]/95 text-[#FAFAFA] shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-md ${positionClass}`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#E5E0D8] bg-[#F1ECE2] px-3.5 py-2.5">
+      <div className="flex items-center justify-between border-b border-white/11 bg-[#171717] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#B83B24]" aria-hidden="true" />
-          <span className="font-display text-sm font-bold">
+          <Sparkles className="h-4 w-4 text-[#FCBB00]" aria-hidden="true" />
+          <span className="font-heading text-sm font-semibold text-[#FAFAFA]">
             Panduan LENTERA
           </span>
-          <span className="rounded-xs bg-[#1B4D3E]/12 px-1.5 py-0.5 font-mono-num text-[11px] font-bold text-[#1B4D3E]">
+          <span className="font-ui-mono rounded-full bg-[#00D294]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#00D294]">
             {doneCount}/4
           </span>
         </div>
@@ -295,21 +298,21 @@ export function StudioGuideAssistant({
           type="button"
           onClick={onCloseGuide}
           aria-label="Tutup panel panduan"
-          className="rounded-sm p-1 text-[#5C574F] hover:bg-white hover:text-[#171717]"
+          className="cursor-pointer rounded-full p-1 text-white/60 hover:bg-white/[0.08] hover:text-[#FAFAFA]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* Mode Switch Tabs */}
-      <div className="grid grid-cols-2 border-b border-[#E5E0D8] bg-[#FAF8F4] text-xs font-semibold">
+      <div className="grid grid-cols-2 border-b border-white/11 bg-[#141414] text-xs font-semibold">
         <button
           type="button"
           onClick={() => onChangeTab("saran")}
-          className={`py-2 transition ${
+          className={`cursor-pointer py-2 transition ${
             activeTab === "saran"
-              ? "border-b-2 border-[#1B4D3E] text-[#1B4D3E]"
-              : "text-[#5C574F] hover:text-[#171717]"
+              ? "border-b-2 border-[#00D294] text-[#00D294]"
+              : "text-white/60 hover:text-[#FAFAFA]"
           }`}
         >
           Saran
@@ -317,10 +320,10 @@ export function StudioGuideAssistant({
         <button
           type="button"
           onClick={() => onChangeTab("tour")}
-          className={`py-2 transition ${
+          className={`cursor-pointer py-2 transition ${
             activeTab === "tour"
-              ? "border-b-2 border-[#1B4D3E] text-[#1B4D3E]"
-              : "text-[#5C574F] hover:text-[#171717]"
+              ? "border-b-2 border-[#00D294] text-[#00D294]"
+              : "text-white/60 hover:text-[#FAFAFA]"
           }`}
         >
           Tur singkat
@@ -333,23 +336,23 @@ export function StudioGuideAssistant({
           <>
             {renderSmartSuggestion()}
 
-            <div className="border-t border-[#E5E0D8] pt-3">
-              <div className="mb-2 text-[11px] font-semibold text-[#5C574F]">
+            <div className="border-t border-white/11 pt-3">
+              <div className="mb-2 text-[11px] font-medium text-white/55">
                 Pintasan
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={onOpenAtlas}
-                  className="flex items-center gap-1 rounded-sm border border-[#E5E0D8] bg-white px-2 py-1 text-[11px] font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+                  className="flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
                 >
-                  <Compass className="h-3 w-3 text-[#1B4D3E]" aria-hidden="true" />
+                  <Compass className="h-3 w-3 text-[#00D294]" aria-hidden="true" />
                   Ganti cerita
                 </button>
                 <button
                   type="button"
                   onClick={onOpenLeft}
-                  className="flex items-center gap-1 rounded-sm border border-[#E5E0D8] bg-white px-2 py-1 text-[11px] font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+                  className="flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
                 >
                   <PanelLeft className="h-3 w-3" aria-hidden="true" />
                   Alat
@@ -357,7 +360,7 @@ export function StudioGuideAssistant({
                 <button
                   type="button"
                   onClick={onOpenRight}
-                  className="flex items-center gap-1 rounded-sm border border-[#E5E0D8] bg-white px-2 py-1 text-[11px] font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+                  className="flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
                 >
                   <PanelRight className="h-3 w-3" aria-hidden="true" />
                   Properti
@@ -365,7 +368,7 @@ export function StudioGuideAssistant({
                 <button
                   type="button"
                   onClick={onBackToWelcome}
-                  className="flex items-center gap-1 rounded-sm border border-[#E5E0D8] bg-white px-2 py-1 text-[11px] font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+                  className="flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
                 >
                   <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                   Layar awal
@@ -375,13 +378,13 @@ export function StudioGuideAssistant({
           </>
         ) : (
           <div className="space-y-3">
-            <div className="text-xs font-bold text-[#B83B24]">
+            <div className="font-ui-mono text-xs font-semibold text-[#FCBB00]">
               Langkah {tourIndex + 1} dari {TOUR_STEPS.length}
             </div>
-            <h2 className="font-display text-base font-bold text-[#171717]">
+            <h2 className="font-heading text-base font-semibold text-[#FAFAFA]">
               {currentTour.title}
             </h2>
-            <p className="font-subtitle text-xs leading-relaxed text-[#5C574F]">
+            <p className="text-xs leading-relaxed text-white/65">
               {currentTour.body}
             </p>
 
@@ -391,7 +394,7 @@ export function StudioGuideAssistant({
                 <button
                   type="button"
                   onClick={onOpenLeft}
-                  className="flex items-center gap-1.5 rounded-sm border border-[#1B4D3E]/40 bg-[#1B4D3E]/8 px-2.5 py-1.5 text-xs font-semibold text-[#1B4D3E] hover:bg-[#1B4D3E] hover:text-[#FAF8F4]"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#00D294]/35 bg-[#00D294]/12 px-2.5 py-1.5 text-xs font-semibold text-[#00D294] hover:bg-[#00D294] hover:text-[#171717]"
                 >
                   <PanelLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   Buka laci alat
@@ -401,7 +404,7 @@ export function StudioGuideAssistant({
                 <button
                   type="button"
                   onClick={onOpenRight}
-                  className="flex items-center gap-1.5 rounded-sm border border-[#1B4D3E]/40 bg-[#1B4D3E]/8 px-2.5 py-1.5 text-xs font-semibold text-[#1B4D3E] hover:bg-[#1B4D3E] hover:text-[#FAF8F4]"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#00D294]/35 bg-[#00D294]/12 px-2.5 py-1.5 text-xs font-semibold text-[#00D294] hover:bg-[#00D294] hover:text-[#171717]"
                 >
                   <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />
                   Buka properti
@@ -411,7 +414,7 @@ export function StudioGuideAssistant({
                 <button
                   type="button"
                   onClick={onOpenReader}
-                  className="flex items-center gap-1.5 rounded-sm border border-[#B83B24]/40 bg-[#B83B24]/10 px-2.5 py-1.5 text-xs font-semibold text-[#B83B24] hover:bg-[#B83B24] hover:text-[#FAF8F4]"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#00D294]/35 bg-[#00D294]/12 px-2.5 py-1.5 text-xs font-semibold text-[#00D294] hover:bg-[#00D294] hover:text-[#171717]"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   Buka Putar Cerita
@@ -419,14 +422,14 @@ export function StudioGuideAssistant({
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-[#E5E0D8] pt-3">
+            <div className="flex items-center justify-between gap-2 border-t border-white/11 pt-3">
               <button
                 type="button"
                 onClick={() => {
                   onSkipTour();
                   onChangeTab("saran");
                 }}
-                className="text-xs font-semibold text-[#5C574F] hover:text-[#171717]"
+                className="cursor-pointer text-xs font-medium text-white/60 hover:text-[#FAFAFA]"
               >
                 Lewati
               </button>
@@ -435,7 +438,7 @@ export function StudioGuideAssistant({
                   <button
                     type="button"
                     onClick={() => setTourIndex((i) => Math.max(0, i - 1))}
-                    className="flex items-center gap-0.5 rounded-sm border border-[#E5E0D8] bg-white px-2.5 py-1 text-xs font-semibold text-[#171717] hover:bg-[#F1ECE2]"
+                    className="flex cursor-pointer items-center gap-0.5 rounded-lg border border-white/12 bg-[#171717] px-2.5 py-1 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Kembali
@@ -451,7 +454,7 @@ export function StudioGuideAssistant({
                       onChangeTab("saran");
                     }
                   }}
-                  className="flex items-center gap-0.5 rounded-sm bg-[#1B4D3E] px-3 py-1 text-xs font-bold text-[#FAF8F4] hover:bg-[#153D31]"
+                  className="flex cursor-pointer items-center gap-0.5 rounded-lg bg-[#E5E5E5] px-3 py-1 text-xs font-semibold text-[#171717] hover:opacity-90"
                 >
                   {tourIndex < TOUR_STEPS.length - 1 ? "Lanjut" : "Selesai"}
                   {tourIndex < TOUR_STEPS.length - 1 && (
@@ -469,13 +472,13 @@ export function StudioGuideAssistant({
                     onCompleteTour();
                     onToggleOpen(false);
                   }}
-                  className="text-[11px] font-medium text-[#5C574F] underline hover:text-[#171717]"
+                  className="cursor-pointer text-[11px] font-medium text-white/55 underline hover:text-[#FAFAFA]"
                 >
                   Jangan tampilkan lagi
                 </button>
               </div>
             ) : (
-              <p className="text-[11px] leading-snug text-[#5C574F]">
+              <p className="text-[11px] leading-snug text-white/55">
                 Panduan ini muncul lagi saat halaman dimuat ulang selama penyimpanan otomatis belum dicentang.
               </p>
             )}

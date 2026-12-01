@@ -686,21 +686,21 @@ export function LeftSidebar({
                           key={lay.id}
                           type="button"
                           onClick={() => onSetLayout(lay.id)}
-                          className={`flex min-h-[56px] cursor-pointer items-center gap-2 rounded-xl border p-2 text-left text-xs transition ${
+                          className={`flex min-h-[72px] cursor-pointer flex-col items-start justify-between gap-2 rounded-xl border p-2.5 text-left text-xs transition ${
                             active
                               ? "border-[#E5E5E5] bg-[#262626] text-[#FAFAFA]"
                               : "border-white/11 bg-[#171717] text-white/80 hover:bg-[#262626]"
                           }`}
                         >
-                          <PanelLayoutThumbnail layoutId={lay.id} />
-                          <div className="min-w-0">
-                            <div className="truncate font-semibold leading-tight">
-                              {lay.label}
-                            </div>
-                            <div className="font-ui-mono mt-0.5 text-[10px] text-white/60">
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <PanelLayoutThumbnail layoutId={lay.id} />
+                            <span className="font-ui-mono rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/65">
                               {lay.count} panel
-                            </div>
+                            </span>
                           </div>
+                          <span className="text-[11px] font-semibold leading-snug">
+                            {lay.label}
+                          </span>
                         </button>
                       );
                     })}
