@@ -35,3 +35,10 @@ test("waktu baca dan skor", () => {
   assert.equal(hitungSkor({ a: "1", b: "2" }, { a: "1", b: "x", c: "1" }), 1);
   assert.equal(hitungSkor({ a: "1" }, null), 0);
 });
+
+test("nama tak terlihat ditolak dan spasi sisa dirapatkan", () => {
+  for (const kosong of ["‎", "‏؜", "⁠­", "ㅤ", "ᅟ"]) {
+    assert.equal(rapikanIsian(kosong, 60), null, JSON.stringify(kosong));
+  }
+  assert.equal(rapikanIsian("Ayu \u0000 Lestari‎", 60), "Ayu Lestari");
+});

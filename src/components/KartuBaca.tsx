@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Download } from "lucide-react";
 import type { TokenKartu } from "../lib/kartuBaca";
+import { namaBerkasKartu } from "../lib/namaBerkas";
 
 const LEBAR = 1080;
 const TINGGI = 1350;
@@ -79,7 +80,7 @@ export function KartuBaca({ token, data, judul }: { token: string; data: TokenKa
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kartu-baca-${data.ceritaId}.png`;
+      a.download = namaBerkasKartu(data.nama, data.ceritaId);
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }, "image/png");
@@ -107,6 +108,7 @@ export function KartuBaca({ token, data, judul }: { token: string; data: TokenKa
         <span>Unduh PNG</span>
       </button>
       <p className="text-sm font-medium">Unduh kartu sebelum menutup halaman. Kartu tidak disimpan.</p>
+      <p className="text-sm">Setelah diunduh, kirim kartu ini ke gurumu lewat WhatsApp atau Google Classroom.</p>
     </div>
   );
 }

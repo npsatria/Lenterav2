@@ -6,6 +6,7 @@ import {
   hitungSkor,
   minBacaMs,
   rapikanIsian,
+  type TokenKartu,
 } from "../../../../lib/kartuBaca";
 import { bacaBadan, galat, rahasiaKartu } from "../../../../server/jawabApi";
 import { SOAL_KUIS } from "../../../../server/soalKuis";
@@ -37,11 +38,15 @@ export async function POST(req: Request) {
   // Skor tidak dikirim saat gagal, agar jawaban tidak bisa ditebak satu per satu.
   if (skor < SKOR_LULUS) return Response.json({ lulus: false });
 
-  return Response.json({
-    lulus: true,
-    kartu: buatToken(
-      { jenis: "kartu", nama, kelas, ceritaId: mulai.ceritaId, skor, total: soal.length, waktu: sekarang },
-      rahasia
-    ),
-  });
+  const data: TokenKartu = {
+    jenis: "kartu",
+    nama,
+    kelas,
+    ceritaId: mulai.ceritaId,
+    skor,
+    total: soal.length,
+    waktu: sekarang,
+  };
+  // data ikut dikirim agar HP tidak perlu permintaan kedua yang bisa gagal.
+  return Response.json({ lulus: true, kartu: buatToken(data, rahasia), data });
 }

@@ -7,6 +7,7 @@ import {
   type FolkloreStory,
   type NusantaraIsland,
 } from "../data/ceritaRakyat";
+import { BACAAN } from "../data/bacaan";
 import type { CustomStoryInput } from "../lib/pengelolaState";
 import { PANEL_LAYOUT_META } from "../lib/hitunganKanvas";
 import type { ImageLayer } from "../types/tipeStudio";
@@ -104,6 +105,9 @@ export function NusantaraAtlasModal({
     FOLKLORE_STORIES.find((s) => s.id === previewId) ??
     filtered[0] ??
     FOLKLORE_STORIES[0];
+  // Sumber versi cerita hanya ada untuk naskah yang benar-benar dibaca (Ruang Baca).
+  const sumberCerita =
+    BACAAN.find((b) => b.ceritaId === selectedStory?.id)?.sumber ?? [];
 
   function handleSelectIsland(island: NusantaraIsland | "all") {
     setIslandFilter(island);
@@ -375,16 +379,33 @@ export function NusantaraAtlasModal({
                 <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
                   {selectedStory.heritage}
                 </p>
+                <h4 className="mt-2 text-xs font-semibold text-[#171717]">Sumber cerita</h4>
+                {sumberCerita.length > 0 ? (
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-[#5C574F]">
+                    {sumberCerita.map((s) => (
+                      <li key={s.judul}>
+                        {s.url ? (
+                          <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                            {s.judul}
+                          </a>
+                        ) : (
+                          s.judul
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1 text-xs text-[#5C574F]">Belum ada rujukan.</p>
+                )}
+                <h4 className="mt-2 text-xs font-semibold text-[#171717]">Rujukan fakta</h4>
                 {selectedStory.sources.length > 0 ? (
-                  <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-[#5C574F]">
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-[#5C574F]">
                     {selectedStory.sources.map((src) => (
                       <li key={src}>{src}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1.5 text-xs text-[#5C574F]">
-                    Belum ada rujukan tertulis yang kami cek. Minta guru memeriksa versi cerita ini.
-                  </p>
+                  <p className="mt-1 text-xs text-[#5C574F]">Belum ada rujukan.</p>
                 )}
               </section>
 

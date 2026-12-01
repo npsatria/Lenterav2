@@ -13,3 +13,18 @@ test("setiap bacaan 400-700 kata, punya sumber, dan merujuk cerita yang ada", ()
     assert.ok(katalog.includes(`id: "${b.ceritaId}"`), b.ceritaId);
   }
 });
+
+test("pesut disebut lumba-lumba air tawar, bukan sekadar mirip", () => {
+  const teks = BACAAN.find((b) => b.ceritaId === "pesut-mahakam")!.paragraf.join(" ");
+  assert.ok(teks.includes("lumba-lumba air tawar"));
+  assert.ok(!teks.includes("mirip lumba-lumba"));
+});
+
+test("kelompok C1 tersedia di Ruang Baca", () => {
+  const ids = BACAAN.map((b) => b.ceritaId);
+  for (const id of ["biwar-naga", "malin-kundang", "batu-golog"]) assert.ok(ids.includes(id), id);
+});
+
+test("Batu Badaong tersedia di Ruang Baca", () => {
+  assert.ok(BACAAN.some((b) => b.ceritaId === "batu-badaong"));
+});

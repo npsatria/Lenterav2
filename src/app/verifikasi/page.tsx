@@ -1,12 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FOLKLORE_STORIES } from "../../data/ceritaRakyat";
 import type { TokenKartu } from "../../lib/kartuBaca";
 
 type Hasil =
   | { status: "kosong" | "memeriksa" | "tidak-sah" }
-  | { status: "asli"; data: TokenKartu }
+  | { status: "asli"; data: TokenKartu; judul: string }
   | { status: "galat"; pesan: string };
 
 /** Menerima token saja atau alamat lengkap hasil pindaian. */
@@ -28,7 +27,7 @@ export default function VerifikasiPage() {
       });
       const isi = await res.json();
       if (!res.ok) return setHasil({ status: "galat", pesan: isi.galat ?? "Pemeriksaan gagal." });
-      setHasil(isi.asli ? { status: "asli", data: isi.data } : { status: "tidak-sah" });
+      setHasil(isi.asli ? { status: "asli", data: isi.data, judul: isi.judul } : { status: "tidak-sah" });
     } catch {
       setHasil({ status: "galat", pesan: "Tidak bisa menghubungi server. Ini belum berarti kartu palsu." });
     }
@@ -80,7 +79,7 @@ export default function VerifikasiPage() {
               <p className="text-lg font-bold">Kartu ASLI</p>
               <p>Nama: {hasil.data.nama}</p>
               <p>Kelas: {hasil.data.kelas}</p>
-              <p>Cerita: {FOLKLORE_STORIES.find((s) => s.id === hasil.data.ceritaId)?.title ?? hasil.data.ceritaId}</p>
+              <p>Cerita: {hasil.judul}</p>
               <p>Skor: {hasil.data.skor}/{hasil.data.total}</p>
               <p>Tanggal: {new Date(hasil.data.waktu).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })}</p>
             </div>

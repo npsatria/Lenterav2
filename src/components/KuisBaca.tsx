@@ -60,13 +60,6 @@ export function KuisBaca({ ceritaId, judul }: { ceritaId: string; judul: string 
     void mintaSesi();
   }
 
-  async function ambilKartu(token: string) {
-    const { isi } = await kirimApi("verifikasi", { kartu: token });
-    if (!isi.asli) throw new Error("kartu tidak terbaca");
-    setKartu({ token, data: isi.data });
-    setPesan("");
-  }
-
   async function kirim(e: React.FormEvent) {
     e.preventDefault();
     if (!sesi) return;
@@ -85,7 +78,8 @@ export function KuisBaca({ ceritaId, judul }: { ceritaId: string; judul: string 
       } else if (!isi.lulus) {
         gantiSesi("Belum lulus (minimal 4 dari 5 benar). Baca lagi ceritanya. Percobaan berikutnya menunggu waktu baca dari awal.");
       } else {
-        await ambilKartu(isi.kartu);
+        setKartu({ token: isi.kartu, data: isi.data });
+        setPesan("");
       }
     } catch {
       setPutus(true);

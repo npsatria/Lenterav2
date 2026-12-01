@@ -14,7 +14,9 @@ TIDAK tercakup Apache 2.0:
    dalam bundel, atau sebagai versi port.
 
 2. Ilustrasi (public/assets/ dan docs/**/gambar/, docs/**/img/) serta naskah
-   cerita di src/data/ceritaRakyat.ts. Sebagian ilustrasi dibuat dengan AI
+   cerita di src/data/ceritaRakyat.ts dan src/data/bacaan.ts (diceritakan
+   ulang dari sumber pihak lain yang dicantumkan pada tiap cerita). Sebagian
+   ilustrasi dibuat dengan AI
    generatif (antara lain Figma AI); asal tiap berkas belum didokumentasikan
    lengkap. Belum ada izin pemakaian ulang yang diberikan untuk bagian ini.
    Cerita rakyat adalah warisan budaya; rujukan tertulis yang sudah dicek

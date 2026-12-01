@@ -45,8 +45,9 @@ export function rapikanIsian(nilai: unknown, maks: number): string | null {
   const rapi = nilai
     .normalize("NFC")
     .replace(/\s+/g, " ")
-    // Karakter kontrol dan pembalik arah teks (bisa mengelabui tampilan nama).
-    .replace(/[\p{Cc}​‪-‮⁦-⁩]/gu, "")
+    // Karakter kontrol dan tak terlihat (termasuk pembalik arah teks) bisa mengelabui tampilan nama.
+    .replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "")
+    .replace(/ {2,}/g, " ")
     .trim();
   return rapi.length > 0 && rapi.length <= maks ? rapi : null;
 }
