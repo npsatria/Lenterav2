@@ -531,15 +531,19 @@ const AURORA_FRAGMENT_SHADER = `
 
   void main() {
     vec2 uv = vUv;
-    vec3 amber = vec3(0.988, 0.733, 0.0);
-    vec3 mist = vec3(0.95, 0.96, 1.0);
-    float warmth = smoothstep(0.18, 0.65, uv.y);
-    vec3 color = mix(mist, amber, warmth * 0.45);
+    // Merah di atas memudar ke putih, mengikuti susunan bendera tanpa garis potong keras.
+    vec3 red = vec3(0.835, 0.075, 0.165);
+    vec3 white = vec3(1.0);
+    float flag = smoothstep(0.46, 0.80, uv.y);
+    vec3 color = mix(white, red, flag);
 
-    float wave = snoise(vec2(uv.x * 2.0 + uTime * 0.1 + (uMouse.x - 0.5) * 0.3, uTime * 0.25));
-    float edgeMask = smoothstep(0.0, 0.2, uv.y) * smoothstep(1.0, 0.58, uv.y);
-    float band = exp(-pow((uv.y - 0.46 + wave * 0.14) * 3.1, 2.0));
-    float alpha = clamp(band * edgeMask * 0.24, 0.0, 0.24);
+    float waveA = snoise(vec2(uv.x * 2.1 + uTime * 0.22 + (uMouse.x - 0.5) * 0.55, uTime * 0.28));
+    float waveB = snoise(vec2(uv.x * 3.4 - uTime * 0.16 + (uMouse.y - 0.5) * 0.35, uTime * 0.36 + 4.2));
+    float height = exp((waveA * 0.7 + waveB * 0.3) * 0.52);
+    float intensity = 0.65 * (uv.y * 2.0 - height + 0.25);
+    float topFeather = smoothstep(1.0, 0.90, uv.y);
+    // Bagian putih diredupkan agar teks putih tetap terbaca, merah tetap kaya dan berombak.
+    float alpha = smoothstep(-0.05, 0.45, intensity) * mix(0.28, 0.78, flag) * topFeather;
     gl_FragColor = vec4(color * alpha, alpha);
   }
 `;
@@ -734,7 +738,7 @@ function Aurora({ className = "" }: { className?: string }) {
       aria-hidden="true"
       style={{
         background:
-          "radial-gradient(75% 60% at 50% 42%, rgba(252, 187, 0, 0.12), rgba(255, 255, 255, 0.05) 45%, transparent 78%)",
+          "linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(206, 17, 38, 0.52) 16%, rgba(206, 17, 38, 0.24) 34%, rgba(255, 255, 255, 0.12) 52%, transparent 76%)",
       }}
       className={className}
     />
@@ -3159,8 +3163,8 @@ export function WelcomeScreen({
         </section>
       </main>
 
-      {/* Footer + CTA Penutup Menyatu (Aurora hangat/perak memudar mulus tanpa garis keras) */}
-      <footer className="relative overflow-hidden bg-black pt-20 pb-20 sm:pt-24 sm:pb-24">
+      {/* Footer + CTA Penutup Menyatu (Aurora Merah-Putih berombak mulus di belakang konten) */}
+      <footer className="relative overflow-hidden bg-black pt-24 pb-24 sm:pt-28 sm:pb-28">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
@@ -3172,39 +3176,41 @@ export function WelcomeScreen({
                 Komik daerah berikutnya siap dibuat.
               </h2>
             </AnimatedContent>
-            <AnimatedContent delayMs={80}>
-              <p className="max-w-[54ch] text-sm text-white/60">
+            <AnimatedContent delayMs={100}>
+              <p className="max-w-[54ch] text-sm text-white/65">
                 Pilih kisah dari peta Nusantara atau langsung masuk ke kanvas studio.
               </p>
             </AnimatedContent>
-            <AnimatedContent delayMs={140}>
+            <AnimatedContent delayMs={200}>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <StarBorder>
-                  <button
-                    type="button"
-                    onClick={onOpenAtlas}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[7px] bg-[#E5E5E5] px-5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
-                  >
-                    <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Buka atlas cerita</span>
-                  </button>
-                </StarBorder>
+                <Magnet>
+                  <StarBorder>
+                    <button
+                      type="button"
+                      onClick={onOpenAtlas}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[7px] bg-[#E5E5E5] px-5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                    >
+                      <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Buka atlas cerita</span>
+                    </button>
+                  </StarBorder>
+                </Magnet>
                 <button
                   type="button"
                   onClick={onSkipToStudio}
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-5 text-xs font-medium text-[#FAFAFA] backdrop-blur-xs transition-[background-color,transform] duration-200 hover:scale-[1.02] hover:bg-white/[0.12]"
                 >
                   <span>Buka studio</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </AnimatedContent>
-            <AnimatedContent delayMs={200}>
+            <AnimatedContent delayMs={300}>
               <a
                 href="https://github.com/npsatria/Tugas-Lenterav2"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/80 backdrop-blur-xs transition-[background-color,transform] duration-200 hover:scale-[1.02] hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
               >
                 <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Lihat repo lentera-studio di GitHub</span>
@@ -3216,11 +3222,11 @@ export function WelcomeScreen({
         <Aurora className="pointer-events-none absolute inset-0 z-0" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-20 bg-gradient-to-b from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-10 bg-gradient-to-b from-black to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-black to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-12 bg-gradient-to-t from-black to-transparent"
         />
       </footer>
 
