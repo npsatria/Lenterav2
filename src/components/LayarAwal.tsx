@@ -2692,7 +2692,7 @@ export function WelcomeScreen({
             })}
           </nav>
 
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="ml-auto flex items-center gap-2 justify-self-end md:ml-0">
             <button
               type="button"
               aria-expanded={mobileNavOpen}
@@ -2718,15 +2718,37 @@ export function WelcomeScreen({
             </button>
           </div>
         </div>
+      </header>
 
-        {mobileNavOpen && (
-          <nav
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <button
+            type="button"
+            aria-label="Tutup menu navigasi"
+            onClick={() => setMobileNavOpen(false)}
+            className="absolute inset-0 cursor-default bg-black/65 backdrop-blur-xs"
+          />
+          <aside
             id="mobile-nav-drawer"
             aria-label="Navigasi mobile"
-            className="border-t border-white/[0.08] bg-black/95 px-4 py-3.5 backdrop-blur-md md:hidden"
+            className="absolute inset-y-0 right-0 flex w-[min(80vw,18rem)] flex-col justify-between border-l border-white/12 bg-[#0D0D0D]/95 p-5 shadow-[-16px_0_40px_rgba(0,0,0,0.8)] backdrop-blur-md"
           >
-            <div className="flex flex-col gap-2">
-              <div className="grid grid-cols-3 gap-2">
+            <div>
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="font-heading text-sm font-semibold text-[#FAFAFA]">
+                  Navigasi
+                </span>
+                <button
+                  type="button"
+                  aria-label="Tutup menu navigasi"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-white/15 bg-white/[0.05] text-[#FAFAFA] hover:bg-white/[0.12]"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+
+              <nav aria-label="Menu mobile" className="mt-4 flex flex-col gap-2">
                 {NAV_ITEMS.map((item) => (
                   <a
                     key={item.id}
@@ -2735,27 +2757,28 @@ export function WelcomeScreen({
                       setMobileNavOpen(false);
                       handleNavClick(e, item.id);
                     }}
-                    className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] px-2.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
+                    className="inline-flex min-h-[42px] items-center rounded-lg border border-white/12 bg-white/[0.05] px-3.5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
                   >
                     {item.label}
                   </a>
                 ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileNavOpen(false);
-                  onSkipToStudio();
-                }}
-                className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
-              >
-                <span>Buka studio</span>
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              </button>
+              </nav>
             </div>
-          </nav>
-        )}
-      </header>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                onSkipToStudio();
+              }}
+              className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+            >
+              <span>Buka studio</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </aside>
+        </div>
+      )}
 
       <main className="flex-1">
         {/* Section 1 — Welcome Screen Full-Bleed 100svh (LightRays WebGL + 60-30-10 + React Bits) */}
