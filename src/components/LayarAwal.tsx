@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -2225,10 +2226,7 @@ export function WelcomeScreen({
   const resumeDialogRef = useRef<HTMLDialogElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Partial<Record<NavSectionId, HTMLAnchorElement | null>>>({});
-  const filterNavRef = useRef<HTMLDivElement>(null);
-  const filterBtnRefs = useRef<
-    Partial<Record<TemplateFilterId, HTMLButtonElement | null>>
-  >({});
+  const filterDropdownRef = useRef<HTMLDivElement>(null);
   const scrollAnimRef = useRef<number | null>(null);
 
   const [dismissedDraftModal, setDismissedDraftModal] = useState(false);
@@ -2238,19 +2236,9 @@ export function WelcomeScreen({
     FAQ_ITEMS.map(() => 0)
   );
   const [templateFilter, setTemplateFilter] = useState<TemplateFilterId>("all");
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [showAllTemplates, setShowAllTemplates] = useState(false);
   const [hasChangedFilter, setHasChangedFilter] = useState(false);
-  const [hoveredFilter, setHoveredFilter] = useState<TemplateFilterId | null>(null);
-  const [activeFilterPill, setActiveFilterPill] = useState<{
-    left: number;
-    width: number;
-    ready: boolean;
-  }>({ left: 0, width: 0, ready: false });
-  const [hoverFilterPill, setHoverFilterPill] = useState<{
-    left: number;
-    width: number;
-    visible: boolean;
-  }>({ left: 0, width: 0, visible: false });
   const [activeSection, setActiveSection] = useState<NavSectionId | null>(null);
   const [hoveredSection, setHoveredSection] = useState<NavSectionId | null>(null);
   const [pillStyle, setPillStyle] = useState<{
@@ -2345,63 +2333,26 @@ export function WelcomeScreen({
     return () => window.removeEventListener("resize", onResize);
   }, [activeSection, hoveredSection, syncPillPosition]);
 
-  const syncFilterPills = useCallback(
-    (activeId: TemplateFilterId, hoverId: TemplateFilterId | null) => {
-      const container = filterNavRef.current;
-      if (!container) return;
-
-      const activeBtn = filterBtnRefs.current[activeId];
-      if (activeBtn) {
-        setActiveFilterPill({
-          left: activeBtn.offsetLeft,
-          width: activeBtn.offsetWidth,
-          ready: true,
-        });
-      }
-
-      if (hoverId && hoverId !== activeId) {
-        const hoverBtn = filterBtnRefs.current[hoverId];
-        if (hoverBtn) {
-          setHoverFilterPill({
-            left: hoverBtn.offsetLeft,
-            width: hoverBtn.offsetWidth,
-            visible: true,
-          });
-          return;
-        }
-      }
-      setHoverFilterPill((prev) =>
-        prev.visible ? { ...prev, visible: false } : prev
-      );
-    },
-    []
-  );
-
   useEffect(() => {
-    const raf = requestAnimationFrame(() =>
-      syncFilterPills(templateFilter, hoveredFilter)
-    );
-    return () => cancelAnimationFrame(raf);
-  }, [templateFilter, hoveredFilter, syncFilterPills]);
-
-  useEffect(() => {
-    const onResize = () => syncFilterPills(templateFilter, hoveredFilter);
-    window.addEventListener("resize", onResize);
-
-    let cancelled = false;
-    if (typeof document !== "undefined" && "fonts" in document) {
-      document.fonts.ready.then(() => {
-        if (!cancelled) {
-          syncFilterPills(templateFilter, hoveredFilter);
-        }
-      });
+    if (!filterMenuOpen) return;
+    function handlePointerDown(e: MouseEvent) {
+      if (
+        filterDropdownRef.current &&
+        !filterDropdownRef.current.contains(e.target as Node)
+      ) {
+        setFilterMenuOpen(false);
+      }
     }
-
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setFilterMenuOpen(false);
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      cancelled = true;
-      window.removeEventListener("resize", onResize);
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [templateFilter, hoveredFilter, syncFilterPills]);
+  }, [filterMenuOpen]);
 
   useEffect(() => {
     return () => {
@@ -2930,7 +2881,7 @@ export function WelcomeScreen({
           className="scroll-mt-20 border-t border-white/11 py-20 sm:py-24"
         >
           <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
-            <AnimatedContent>
+            <AnimatedContent className="relative z-30">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
                   <p className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
@@ -2940,60 +2891,109 @@ export function WelcomeScreen({
                     Mulai dari template, bukan kanvas kosong.
                   </h2>
                 </div>
-  
-                <div
-                  ref={filterNavRef}
-                  role="tablist"
-                  aria-label="Filter template cerita"
-                  onMouseLeave={() => setHoveredFilter(null)}
-                  className="relative inline-flex max-w-full overflow-x-auto rounded-full border border-white/11 bg-[#171717] p-1"
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      transform: `translateX(${hoverFilterPill.left}px)`,
-                      width: `${hoverFilterPill.width}px`,
-                      opacity: hoverFilterPill.visible ? 1 : 0,
-                    }}
-                    className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-white/[0.08] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  />
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      transform: `translateX(${activeFilterPill.left}px)`,
-                      width: `${activeFilterPill.width}px`,
-                      opacity: activeFilterPill.ready ? 1 : 0,
-                    }}
-                    className="pointer-events-none absolute inset-y-1 left-0 rounded-full bg-[#E5E5E5] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  />
-                  {TEMPLATE_FILTERS.map((item) => {
-                    const isActive = templateFilter === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        ref={(el) => {
-                          filterBtnRefs.current[item.id] = el;
-                        }}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onMouseEnter={() => setHoveredFilter(item.id)}
-                        onFocus={() => setHoveredFilter(item.id)}
-                        onBlur={() => setHoveredFilter(null)}
-                        onClick={() => {
-                          setHasChangedFilter(true);
-                          setTemplateFilter(item.id);
-                        }}
-                        className={`relative z-10 min-h-[34px] shrink-0 cursor-pointer whitespace-nowrap rounded-full px-4 text-xs transition-colors duration-200 ${
-                          isActive
-                            ? "font-semibold text-[#171717]"
-                            : "font-medium text-white/60 hover:text-[#FAFAFA]"
+
+                {/* React-Bits Compact Filter Popover (Magnet + ClickSpark + SpotlightCard) */}
+                <div ref={filterDropdownRef} className="relative flex items-center gap-1.5">
+                  <Magnet strength={0.18} maxOffset={3}>
+                    <button
+                      type="button"
+                      aria-expanded={filterMenuOpen}
+                      aria-haspopup="listbox"
+                      onClick={() => setFilterMenuOpen((prev) => !prev)}
+                      className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border border-white/[0.12] bg-[#111827] px-3.5 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#818CF8]/60 hover:bg-[#1E293B]"
+                    >
+                      <Compass className="h-3.5 w-3.5 text-[#818CF8]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>
+                        {TEMPLATE_FILTERS.find((f) => f.id === templateFilter)?.label ?? "Semua"}
+                      </span>
+                      <span className="font-ui-mono rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] text-white/75 tabular-nums">
+                        {templateFilter === "all"
+                          ? FOLKLORE_STORIES.length
+                          : curatedStories.length}
+                      </span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 text-white/55 transition-transform duration-200 ${
+                          filterMenuOpen ? "rotate-180" : ""
                         }`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </Magnet>
+
+                  {templateFilter !== "all" && (
+                    <button
+                      type="button"
+                      aria-label="Reset filter pulau"
+                      title="Reset ke semua pulau"
+                      onClick={() => {
+                        setHasChangedFilter(true);
+                        setTemplateFilter("all");
+                        setFilterMenuOpen(false);
+                      }}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#111827] text-white/65 transition-colors hover:border-white/25 hover:text-[#F8FAFC]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  {filterMenuOpen && (
+                    <div className="absolute left-0 top-full z-50 mt-2 w-64 origin-top-left sm:left-auto sm:right-0 sm:origin-top-right">
+                      <ClickSpark>
+                        <SpotlightCard className="rounded-2xl border border-white/[0.12] bg-[#0F172A]/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-md">
+                          <div className="relative z-20 px-2.5 pt-1 pb-1.5 text-[10px] font-medium tracking-wider text-white/45 uppercase">
+                            Filter wilayah
+                          </div>
+                          <ul role="listbox" aria-label="Pilih pulau cerita" className="relative z-20 space-y-0.5">
+                            {TEMPLATE_FILTERS.map((item) => {
+                              const isActive = templateFilter === item.id;
+                              const count =
+                                item.id === "all"
+                                  ? FOLKLORE_STORIES.length
+                                  : FOLKLORE_STORIES.filter((s) => s.island === item.id).length;
+                              return (
+                                <li key={item.id}>
+                                  <button
+                                    type="button"
+                                    role="option"
+                                    aria-selected={isActive}
+                                    onClick={() => {
+                                      setHasChangedFilter(true);
+                                      setTemplateFilter(item.id);
+                                      setFilterMenuOpen(false);
+                                    }}
+                                    className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
+                                      isActive
+                                        ? "bg-[#818CF8] font-semibold text-[#0F172A]"
+                                        : "text-white/80 hover:bg-white/[0.07] hover:text-[#F8FAFC]"
+                                    }`}
+                                  >
+                                    <span className="flex items-center gap-2">
+                                      <Check
+                                        className={`h-3.5 w-3.5 shrink-0 ${
+                                          isActive ? "opacity-100" : "opacity-0"
+                                        }`}
+                                        strokeWidth={2.25}
+                                        aria-hidden="true"
+                                      />
+                                      <span>{item.label}</span>
+                                    </span>
+                                    <span
+                                      className={`font-ui-mono text-[11px] tabular-nums ${
+                                        isActive ? "text-[#0F172A]/75" : "text-white/50"
+                                      }`}
+                                    >
+                                      {count}
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </SpotlightCard>
+                      </ClickSpark>
+                    </div>
+                  )}
                 </div>
               </div>
             </AnimatedContent>
