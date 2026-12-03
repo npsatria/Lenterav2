@@ -179,7 +179,7 @@ function NumerasiPreviewCard({ challenge }: { challenge: NumerasiChallenge }) {
   const isCorrect = picked === challenge.answerIndex;
 
   return (
-    <SpotlightCard className="rounded-xl border border-white/11 bg-[#171717]/80 p-4">
+    <SpotlightCard className="rounded-xl border border-white/11 bg-[#111827]/80 p-4">
       <div className="relative z-20 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading text-xs font-semibold text-[#FAFAFA]">
@@ -197,7 +197,7 @@ function NumerasiPreviewCard({ challenge }: { challenge: NumerasiChallenge }) {
             const active = picked === idx;
             const correctOption = idx === challenge.answerIndex;
             let btnClass =
-              "border-white/12 bg-[#0D0D0D] text-white/75 hover:border-white/25 hover:text-[#FAFAFA]";
+              "border-white/12 bg-[#0B1120] text-white/75 hover:border-white/25 hover:text-[#FAFAFA]";
             if (picked !== null) {
               if (correctOption) {
                 btnClass = "border-[#00D294]/60 bg-[#00D294]/15 text-[#00D294]";
@@ -351,7 +351,7 @@ export function NusantaraAtlasModal({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto flex max-h-[92vh] w-[min(96vw,74rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414] p-0 text-[#FAFAFA] shadow-[0_24px_80px_rgba(0,0,0,0.85)] backdrop:bg-black/80 backdrop:backdrop-blur-xs"
+      className="m-auto flex max-h-[92vh] w-[min(96vw,74rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0F172A] p-0 text-[#FAFAFA] shadow-[0_24px_80px_rgba(0,0,0,0.85)] backdrop:bg-black/80 backdrop:backdrop-blur-xs"
     >
       <style>{`
         @keyframes modal-fade-slide {
@@ -375,7 +375,7 @@ export function NusantaraAtlasModal({
       `}</style>
 
       {/* Header Pryzm Dark + Sliding PillNav Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/11 bg-[#171717] px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/11 bg-[#111827] px-5 py-3.5">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06]">
             <Compass className="h-4 w-4 text-[#FCBB00]" strokeWidth={1.75} aria-hidden="true" />
@@ -398,7 +398,7 @@ export function NusantaraAtlasModal({
             ref={tabListRef}
             role="tablist"
             aria-label="Mode Atlas Nusantara"
-            className="relative inline-flex rounded-full border border-white/12 bg-[#0D0D0D] p-1 text-xs"
+            className="relative inline-flex rounded-full border border-white/12 bg-[#0B1120] p-1 text-xs"
           >
             <span
               aria-hidden="true"
@@ -423,7 +423,7 @@ export function NusantaraAtlasModal({
                   onClick={() => setMode(item.id)}
                   className={`relative z-10 min-h-[34px] cursor-pointer rounded-full px-3.5 py-1 transition-colors duration-200 ${
                     active
-                      ? "font-semibold text-[#171717]"
+                      ? "font-semibold text-[#111827]"
                       : "font-medium text-white/65 hover:text-[#FAFAFA]"
                   }`}
                 >
@@ -451,11 +451,11 @@ export function NusantaraAtlasModal({
         >
           {/* Kiri: Peta Nusantara & Daftar Cerita */}
           <div
-            className={`flex flex-col border-b border-white/11 bg-[#111111] transition-[width] duration-300 md:border-r md:border-b-0 ${
+            className={`flex flex-col border-b border-white/11 bg-[#0B1120] transition-[width] duration-300 md:border-r md:border-b-0 ${
               mapExpanded ? "md:w-[66%]" : "md:w-[52%]"
             }`}
           >
-            <div className="space-y-3 border-b border-white/11 bg-[#141414] p-4">
+            <div className="space-y-3 border-b border-white/11 bg-[#0F172A] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-white/65">
                   {islandFilter === "all"
@@ -511,14 +511,14 @@ export function NusantaraAtlasModal({
                       onClick={() => handleSelectIsland(active ? "all" : island)}
                       className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                         active
-                          ? "border-[#E5E5E5] bg-[#E5E5E5] text-[#171717]"
+                          ? "border-[#E5E5E5] bg-[#E5E5E5] text-[#111827]"
                           : "border-white/10 bg-white/[0.04] text-white/70 hover:border-white/25 hover:bg-white/[0.1] hover:text-[#FAFAFA]"
                       }`}
                     >
                       <span>{REGION_LABELS[island]}</span>
                       <span
                         className={`font-ui-mono text-[10px] tabular-nums ${
-                          active ? "text-[#171717]/75" : "text-white/45"
+                          active ? "text-[#111827]/75" : "text-white/45"
                         }`}
                       >
                         {count}
@@ -550,10 +550,10 @@ export function NusantaraAtlasModal({
                       <img
                         src={cover}
                         alt=""
-                        className="h-12 w-[4.75rem] shrink-0 rounded-lg border border-white/15 bg-[#0D0D0D] object-cover"
+                        className="h-12 w-[4.75rem] shrink-0 rounded-lg border border-white/15 bg-[#0B1120] object-cover"
                       />
                     ) : (
-                      <span className="h-12 w-[4.75rem] shrink-0 rounded-lg border border-white/10 bg-[#171717]" />
+                      <span className="h-12 w-[4.75rem] shrink-0 rounded-lg border border-white/10 bg-[#111827]" />
                     )}
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="font-heading truncate text-sm font-semibold text-[#FAFAFA]">
@@ -571,10 +571,10 @@ export function NusantaraAtlasModal({
           </div>
 
           {/* Kanan: Detail cerita */}
-          <div className="flex flex-1 flex-col justify-between overflow-y-auto bg-[#141414]">
+          <div className="flex flex-1 flex-col justify-between overflow-y-auto bg-[#0F172A]">
             <article key={selectedStory.id} className="atlas-fade-in space-y-5 p-5 sm:p-6">
               {info?.cover && (
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-[#0D0D0D]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-[#0B1120]">
                   <div
                     aria-hidden="true"
                     style={{ backgroundImage: `url(${info.cover})` }}
@@ -608,7 +608,7 @@ export function NusantaraAtlasModal({
               </p>
 
               {/* Detail tambahan: Pesan moral cerita */}
-              <SpotlightCard className="rounded-xl border border-white/11 bg-[#171717]/80 p-4">
+              <SpotlightCard className="rounded-xl border border-white/11 bg-[#111827]/80 p-4">
                 <div className="relative z-20 space-y-1.5">
                   <h3 className="font-heading text-xs font-semibold text-[#FCBB00]">
                     Pesan cerita
@@ -653,10 +653,10 @@ export function NusantaraAtlasModal({
                         <img
                           src={info.images[i]}
                           alt=""
-                          className="h-12 w-20 shrink-0 rounded-lg border border-white/15 bg-[#0D0D0D] object-cover"
+                          className="h-12 w-20 shrink-0 rounded-lg border border-white/15 bg-[#0B1120] object-cover"
                         />
                       ) : (
-                        <span className="h-12 w-20 shrink-0 rounded-lg border border-white/10 bg-[#171717]" />
+                        <span className="h-12 w-20 shrink-0 rounded-lg border border-white/10 bg-[#111827]" />
                       )}
                       <p className="text-xs leading-relaxed text-white/75">
                         <span className="font-semibold text-[#FCBB00]">{ACT_LABELS[i]}. </span>
@@ -698,7 +698,7 @@ export function NusantaraAtlasModal({
                   {selectedStory.numerasiFacts.map((fact, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#171717]/75 px-3.5 py-2.5 text-xs leading-relaxed text-white/80"
+                      className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-[#111827]/75 px-3.5 py-2.5 text-xs leading-relaxed text-white/80"
                     >
                       <span className="font-ui-mono mt-0.5 shrink-0 text-[11px] font-semibold text-[#00D294] tabular-nums">
                         {String(idx + 1).padStart(2, "0")}
@@ -767,13 +767,13 @@ export function NusantaraAtlasModal({
                 </section>
               )}
 
-              <div className="rounded-xl border border-white/12 bg-[#171717] p-3.5 text-xs">
+              <div className="rounded-xl border border-white/12 bg-[#111827] p-3.5 text-xs">
                 <span className="font-semibold text-[#FAFAFA]">Coba tulis: </span>
                 <span className="text-white/70">{selectedStory.literasiPrompt}</span>
               </div>
             </article>
 
-            <div className="sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-2 border-t border-white/11 bg-[#141414]/95 px-5 py-3 backdrop-blur-md">
+            <div className="sticky bottom-0 z-30 flex flex-wrap items-center justify-between gap-2 border-t border-white/11 bg-[#0F172A]/95 px-5 py-3 backdrop-blur-md">
               <div>
                 {hasBacaan && (
                   <Link
@@ -802,7 +802,7 @@ export function NusantaraAtlasModal({
                       onSelectStory(selectedStory.id);
                       onClose();
                     }}
-                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#111827] transition-opacity hover:opacity-90"
                   >
                     <span>Buka di studio</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -821,7 +821,7 @@ export function NusantaraAtlasModal({
           <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
             {/* Kiri: Form terstruktur */}
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-white/11 bg-[#171717] p-3.5 text-xs text-white/75">
+              <div className="flex items-start gap-3 rounded-xl border border-white/11 bg-[#111827] p-3.5 text-xs text-white/75">
                 <Feather
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#FCBB00]"
                   aria-hidden="true"
@@ -844,7 +844,7 @@ export function NusantaraAtlasModal({
                     onChange={(e) =>
                       setCustomForm((f) => ({ ...f, title: e.target.value }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0D0D0D] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B1120] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
                   />
                 </label>
 
@@ -859,7 +859,7 @@ export function NusantaraAtlasModal({
                     onChange={(e) =>
                       setCustomForm((f) => ({ ...f, region: e.target.value }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0D0D0D] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B1120] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
                   />
                 </label>
               </div>
@@ -873,7 +873,7 @@ export function NusantaraAtlasModal({
                   onChange={(e) =>
                     setCustomForm((f) => ({ ...f, oralSource: e.target.value }))
                   }
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0D0D0D] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B1120] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
                 />
               </label>
 
@@ -888,7 +888,7 @@ export function NusantaraAtlasModal({
                   onChange={(e) =>
                     setCustomForm((f) => ({ ...f, summary: e.target.value }))
                   }
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0D0D0D] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B1120] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
                 />
               </label>
 
@@ -907,7 +907,7 @@ export function NusantaraAtlasModal({
                         numerasiFact: e.target.value,
                       }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0D0D0D] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B1120] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
                   />
                 </label>
 
@@ -920,7 +920,7 @@ export function NusantaraAtlasModal({
                     onChange={(e) =>
                       setCustomForm((f) => ({ ...f, moral: e.target.value }))
                     }
-                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0D0D0D] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B1120] px-3 py-2 text-xs text-[#FAFAFA] placeholder:text-white/35 focus:border-[#E5E5E5] focus:outline-none"
                   />
                 </label>
               </div>
@@ -928,7 +928,7 @@ export function NusantaraAtlasModal({
 
             {/* Kanan: Live preview kerangka studio */}
             <div className="flex flex-col justify-between gap-4">
-              <SpotlightCard className="rounded-2xl border border-white/12 bg-[#171717] p-5">
+              <SpotlightCard className="rounded-2xl border border-white/12 bg-[#111827] p-5">
                 <div className="relative z-20 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-ui-mono text-[11px] font-medium text-white/55 uppercase">
@@ -976,7 +976,7 @@ export function NusantaraAtlasModal({
                 <Magnet>
                   <button
                     type="submit"
-                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#E5E5E5] px-4 text-xs font-semibold text-[#111827] transition-opacity hover:opacity-90"
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Buat komik 2 halaman</span>

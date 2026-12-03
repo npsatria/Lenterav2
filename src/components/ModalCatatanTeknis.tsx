@@ -42,16 +42,16 @@ export function RplShowcaseModal({
         e.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[88vh] w-[min(94vw,48rem)] overflow-y-auto rounded-md border border-[#171717] bg-[#FAF8F4] p-6 text-[#171717] shadow-[8px_8px_0px_#171717]"
+      className="m-auto max-h-[88vh] w-[min(94vw,48rem)] overflow-y-auto rounded-2xl border border-white/[0.1] bg-[#0F172A] p-6 text-[#F8FAFC] shadow-[0_24px_80px_rgba(0,0,0,0.85)] backdrop:bg-[#0B1120]/80 backdrop:backdrop-blur-xs"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-[#E5E0D8] pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-4">
         <div>
-          <span className="font-subtitle inline-block rounded-xs bg-[#1B4D3E]/12 px-2 py-0.5 text-xs font-bold text-[#1B4D3E]">
+          <span className="font-subtitle inline-block rounded-md bg-[#818CF8]/15 px-2 py-0.5 text-xs font-bold text-[#818CF8]">
             Catatan teknis RPL
           </span>
           <h1
             id="rpl-dialog-title"
-            className="mt-1.5 font-display text-xl font-bold"
+            className="mt-1.5 font-display text-xl font-bold text-[#F8FAFC]"
           >
             Cara kerja Bonbori Studio
           </h1>
@@ -60,59 +60,59 @@ export function RplShowcaseModal({
           type="button"
           onClick={onClose}
           aria-label="Tutup catatan teknis RPL"
-          className="rounded-sm border border-transparent p-1.5 text-[#5C574F] hover:border-[#E5E0D8] hover:bg-[#F1ECE2] hover:text-[#171717]"
+          className="rounded-lg border border-white/[0.1] bg-[#1E293B] p-1.5 text-white/70 hover:bg-[#334155] hover:text-[#F8FAFC]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#1B4D3E]">
+        <div className="rounded-xl border border-white/[0.08] bg-[#111827] p-3.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#22C55E]">
             <Layers className="h-4 w-4" aria-hidden="true" />
             State multi-halaman
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
+          <p className="mt-1.5 text-xs leading-relaxed text-white/75">
             Dokumen dikelola reducer dengan {pages.length} halaman, Undo/Redo ({historyDepth.past} mundur,{" "}
             {historyDepth.future} maju), dan penyimpanan{" "}
-            <code className="font-mono text-[#B83B24]">localStorage</code>.
+            <code className="font-mono text-[#F59E0B]">localStorage</code>.
           </p>
         </div>
 
-        <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#1B4D3E]">
+        <div className="rounded-xl border border-white/[0.08] bg-[#111827] p-3.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#818CF8]">
             <Ruler className="h-4 w-4" aria-hidden="true" />
             Hitungan kanvas &amp; misi
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
+          <p className="mt-1.5 text-xs leading-relaxed text-white/75">
             Snap grid ({doc.gridSize}px), rasio {metrics.ratioLabel}, area panel{" "}
             {metrics.panelAreaPct}%, dan pengecekan 4 pilar Bonbori.
           </p>
         </div>
 
-        <div className="rounded-sm border border-[#E5E0D8] bg-[#F1ECE2] p-3.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#B83B24]">
+        <div className="rounded-xl border border-white/[0.08] bg-[#111827] p-3.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#F59E0B]">
             <Cpu className="h-4 w-4" aria-hidden="true" />
             Ekspor &amp; suara
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
+          <p className="mt-1.5 text-xs leading-relaxed text-white/75">
             Render kanvas 2× (~{metrics.effectiveDpiAt2x} DPI) ke PNG atau PDF lewat{" "}
-            <code className="font-mono text-[#1B4D3E]">jsPDF</code>, ditambah bacaan suara Web Speech API.
+            <code className="font-mono text-[#22C55E]">jsPDF</code>, ditambah bacaan suara Web Speech API.
           </p>
         </div>
       </div>
 
-      <div className="mt-4 rounded-sm border border-[#E5E0D8] bg-white p-4">
-        <div className="flex items-center justify-between text-xs font-bold text-[#171717]">
+      <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#111827] p-4">
+        <div className="flex items-center justify-between text-xs font-bold text-[#F8FAFC]">
           <span className="flex items-center gap-1.5">
-            <Code2 className="h-4 w-4 text-[#1B4D3E]" aria-hidden="true" />
+            <Code2 className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
             Struktur dokumen JSON ({pages.length} halaman, {doc.layers.length} layer)
           </span>
-          <span className="font-mono-num text-xs text-[#5C574F]">
+          <span className="font-mono-num text-xs text-white/60">
             {doc.width}×{doc.height}px
           </span>
         </div>
-        <pre className="mt-2 max-h-56 overflow-auto rounded-sm border border-[#E5E0D8] bg-[#FAF8F4] p-3 font-mono text-xs leading-relaxed text-[#171717]">
+        <pre className="mt-2 max-h-56 overflow-auto rounded-lg border border-white/[0.08] bg-[#0B1120] p-3 font-mono text-xs leading-relaxed text-[#F8FAFC]">
           {JSON.stringify(
             {
               title: doc.title,

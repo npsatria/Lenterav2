@@ -1763,26 +1763,21 @@ function StudioWorkflowShowcase({
       {/* Studio Chrome Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/11 bg-[#171717] px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#B83B24]/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FCBB00]/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#00D294]/80" />
-          </div>
-          <span className="font-ui-mono text-xs text-white/60">
-            Bonbori Studio · Kanvas ISO A4
+          <span className="font-ui-mono text-xs font-medium tracking-wider text-white/60 uppercase">
+            Alur 3 Langkah
           </span>
           <span className="hidden h-3 w-px bg-white/12 sm:inline-block" aria-hidden="true" />
-          <span className="font-ui-mono hidden text-[11px] text-white/75 md:inline-block">
-            <DecryptedText key={`hdr-${stepTick}`} text={current.statusText} />
+          <span className="hidden text-xs text-white/55 md:inline-block">
+            {current.title}
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             aria-pressed={isPausedByUser}
             onClick={() => setIsPausedByUser((p) => !p)}
-            className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+            className="inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA]"
           >
             {isPausedByUser ? (
               <>
@@ -1796,11 +1791,6 @@ function StudioWorkflowShowcase({
               </>
             )}
           </button>
-
-          <span className="hidden items-center gap-1.5 text-xs font-medium text-white/70 sm:inline-flex">
-            <Volume2 className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
-            Pembaca suara aktif
-          </span>
         </div>
       </div>
 
@@ -1808,7 +1798,7 @@ function StudioWorkflowShowcase({
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Left: React Bits Stepper */}
         <ClickSpark className="border-b border-white/11 bg-[#141414] lg:col-span-5 lg:border-r lg:border-b-0">
-          <div className="flex h-full flex-col justify-between p-4 sm:p-5 lg:p-6">
+          <div className="flex h-full flex-col justify-between p-5 sm:p-6 lg:p-7">
             {/* Mobile Compact Tabs (< lg) */}
             <div
               role="tablist"
@@ -2248,6 +2238,7 @@ export function WelcomeScreen({
     FAQ_ITEMS.map(() => 0)
   );
   const [templateFilter, setTemplateFilter] = useState<TemplateFilterId>("all");
+  const [showAllTemplates, setShowAllTemplates] = useState(false);
   const [hasChangedFilter, setHasChangedFilter] = useState(false);
   const [hoveredFilter, setHoveredFilter] = useState<TemplateFilterId | null>(null);
   const [activeFilterPill, setActiveFilterPill] = useState<{
@@ -3008,7 +2999,10 @@ export function WelcomeScreen({
             </AnimatedContent>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {curatedStories.map((story, index) => {
+              {(templateFilter === "all" && !showAllTemplates
+                ? curatedStories.slice(0, 6)
+                : curatedStories
+              ).map((story, index) => {
                 const thumb = FOLKLORE_IMAGES.find(
                   (img) => img.storyId === story.id
                 );
@@ -3074,6 +3068,17 @@ export function WelcomeScreen({
 
             <AnimatedContent>
               <div className="flex justify-center pt-2">
+                {templateFilter === "all" && curatedStories.length > 6 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllTemplates((v) => !v)}
+                    className="mr-2 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA]"
+                  >
+                    {showAllTemplates
+                      ? "Ringkas (6 cerita)"
+                      : `Tampilkan semua (${curatedStories.length})`}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onOpenAtlas}

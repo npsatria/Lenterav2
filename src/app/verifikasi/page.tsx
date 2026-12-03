@@ -70,7 +70,11 @@ export default function VerifikasiPage() {
 
         <div role="status">
           {hasil.status === "memeriksa" && <p>Memeriksa...</p>}
-          {hasil.status === "galat" && <p>{hasil.pesan}</p>}
+          {hasil.status === "galat" && (
+            <p className="rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 px-4 py-3 text-sm text-[#FCA5A5]">
+              {hasil.pesan}
+            </p>
+          )}
           {hasil.status === "tidak-sah" && (
             <p className="rounded-xl border-2 border-[#CE1126] p-4 text-lg font-bold">Kartu TIDAK SAH</p>
           )}

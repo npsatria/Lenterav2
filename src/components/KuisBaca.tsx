@@ -134,7 +134,14 @@ export function KuisBaca({ ceritaId, judul }: { ceritaId: string; judul: string 
           </button>
         </form>
       )}
-      <p role="status" className="text-sm font-medium">{pesan}</p>
+      {pesan && (
+        <p
+          role="status"
+          className="rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 px-3.5 py-2.5 text-sm font-medium text-[#FCA5A5]"
+        >
+          {pesan}
+        </p>
+      )}
     </section>
   );
 }

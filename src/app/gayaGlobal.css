@@ -5,33 +5,33 @@
 .dark {
   color-scheme: dark;
 
-  /* Pryzm.design UI Shell Tokens */
-  --pryzm-bg: #000000;
-  --pryzm-card: #141414;
-  --pryzm-surface: #171717;
-  --pryzm-muted: #262626;
-  --pryzm-fg: #fafafa;
-  --pryzm-fg-muted: rgba(255, 255, 255, 0.6);
-  --pryzm-primary: #e5e5e5;
-  --pryzm-primary-fg: #171717;
-  --pryzm-border: rgba(255, 255, 255, 0.11);
+  /* Bonbori Studio — Aizome Indigo Tokens */
+  --pryzm-bg: #0b1120;
+  --pryzm-card: #111827;
+  --pryzm-surface: #1e293b;
+  --pryzm-muted: #334155;
+  --pryzm-fg: #f8fafc;
+  --pryzm-fg-muted: #94a3b8;
+  --pryzm-primary: #818cf8;
+  --pryzm-primary-fg: #0f172a;
+  --pryzm-border: rgba(255, 255, 255, 0.1);
   --pryzm-input: rgba(255, 255, 255, 0.15);
-  --pryzm-destructive: #ff6568;
-  --pryzm-emerald: #00d294;
-  --pryzm-amber: #fcbb00;
+  --pryzm-destructive: #ef4444;
+  --pryzm-emerald: #22c55e;
+  --pryzm-amber: #f59e0b;
 
   /* Token Kanvas & Aset Komik Nusantara */
-  --desk: #000000;
+  --desk: #0b1120;
   --desk-dot: rgba(255, 255, 255, 0.1);
-  --surface: #171717;
-  --surface-card: #141414;
-  --surface-alt: #262626;
-  --border: rgba(255, 255, 255, 0.11);
+  --surface: #1e293b;
+  --surface-card: #111827;
+  --surface-alt: #334155;
+  --border: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
-  --ink: #171717;
-  --muted: rgba(255, 255, 255, 0.6);
-  --backdrop: rgba(0, 0, 0, 0.72);
-  --scrollbar-track: #141414;
+  --ink: #0f172a;
+  --muted: #94a3b8;
+  --backdrop: rgba(11, 17, 32, 0.72);
+  --scrollbar-track: #111827;
   --scrollbar-thumb: #333333;
   --scrollbar-thumb-hover: #525252;
   --primary: #1b4d3e;
