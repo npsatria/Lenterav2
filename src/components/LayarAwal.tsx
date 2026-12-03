@@ -2005,7 +2005,7 @@ function StudioWorkflowShowcase({
           id="wf-stage-panel"
           role="tabpanel"
           aria-labelledby={`wf-tab-${activeStep}`}
-          className="studio-desk relative flex min-h-[390px] flex-col justify-between overflow-hidden p-5 shadow-[inset_0_1px_24px_rgba(0,0,0,0.45)] sm:min-h-[430px] sm:p-7 lg:col-span-7"
+          className="studio-desk relative flex min-h-[390px] flex-col justify-between overflow-hidden bg-[#0B1120] p-5 shadow-[inset_0_1px_24px_rgba(11,17,32,0.65)] sm:min-h-[430px] sm:p-7 lg:col-span-7"
         >
           {/* Ambient glow tinted by active step accent */}
           <div
