@@ -372,7 +372,7 @@ export function StudioApp() {
       layer: {
         id,
         type: "sticker",
-        name: "Stempel LENTERA",
+        name: "Stempel Bonbori",
         x: doc.width - doc.safeMargin - 120,
         y: doc.safeMargin + 4,
         w: 110,
@@ -891,7 +891,7 @@ export function StudioApp() {
 
             {guideOpen && (
               <section
-                aria-label="Agen AI LENTERA Studio"
+                aria-label="Agen AI Bonbori Studio"
                 className={`fixed bottom-4 z-40 flex max-h-[calc(100dvh-5rem)] w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414]/95 text-[#FAFAFA] shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-md ${
                   rightOpen ? "right-4 lg:right-[304px]" : "right-4"
                 }`}
@@ -904,7 +904,7 @@ export function StudioApp() {
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="font-heading text-xs font-semibold text-[#FAFAFA]">
-                          Agen AI LENTERA
+                          Agen AI Bonbori
                         </span>
                         <span className="rounded-full bg-[#00D294]/18 px-1.5 py-0.5 text-[10px] font-semibold text-[#00D294]">
                           {doneMissionCount}/4

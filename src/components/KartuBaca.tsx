@@ -55,7 +55,7 @@ export function KartuBaca({ token, data, judul }: { token: string; data: TokenKa
           y += ukuran * 1.3;
         }
       };
-      tulis("KARTU BACA LENTERA", 40, 700, "#CE1126");
+      tulis("KARTU BACA BONBORI", 40, 700, "#CE1126");
       y += 20;
       tulis(data.nama, 60, 700);
       tulis(`Kelas ${data.kelas}`, 36);

@@ -53,7 +53,7 @@ export function RplShowcaseModal({
             id="rpl-dialog-title"
             className="mt-1.5 font-display text-xl font-bold"
           >
-            Cara kerja LENTERA Studio
+            Cara kerja Bonbori Studio
           </h1>
         </div>
         <button
@@ -86,7 +86,7 @@ export function RplShowcaseModal({
           </div>
           <p className="mt-1.5 text-xs leading-relaxed text-[#2C2A26]">
             Snap grid ({doc.gridSize}px), rasio {metrics.ratioLabel}, area panel{" "}
-            {metrics.panelAreaPct}%, dan pengecekan 4 pilar LENTERA.
+            {metrics.panelAreaPct}%, dan pengecekan 4 pilar Bonbori.
           </p>
         </div>
 

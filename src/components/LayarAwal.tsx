@@ -12,7 +12,6 @@ import {
   Compass,
   Feather,
   FileDown,
-  Flame,
   Github,
   Layers,
   Menu,
@@ -196,7 +195,7 @@ const FAQ_ITEMS = [
     a: "Tidak perlu login. Seluruh editor berjalan di browser dan draf otomatis tersimpan lokal setelah Anda mencentang izin simpan draf.",
   },
   {
-    q: "Format hasil apa saja yang bisa diunduh dari LENTERA Studio?",
+    q: "Format hasil apa saja yang bisa diunduh dari Bonbori Studio?",
     a: "Anda dapat mengekspor halaman komik menjadi PNG resolusi 2×, dokumen PDF multi-halaman siap cetak (A4), serta berkas proyek JSON.",
   },
   {
@@ -1770,7 +1769,7 @@ function StudioWorkflowShowcase({
             <span className="h-2.5 w-2.5 rounded-full bg-[#00D294]/80" />
           </div>
           <span className="font-ui-mono text-xs text-white/60">
-            LENTERA Studio · Kanvas ISO A4
+            Bonbori Studio · Kanvas ISO A4
           </span>
           <span className="hidden h-3 w-px bg-white/12 sm:inline-block" aria-hidden="true" />
           <span className="font-ui-mono hidden text-[11px] text-white/75 md:inline-block">
@@ -2642,14 +2641,15 @@ export function WelcomeScreen({
               className="inline-flex cursor-pointer items-center gap-2.5 rounded-lg py-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.08]">
-                <Flame
-                  className="h-4 w-4 text-[#FCBB00]"
-                  strokeWidth={1.75}
+                <img
+                  src="/assets/logo/bonbori-white.svg"
+                  alt=""
+                  className="h-4 w-4"
                   aria-hidden="true"
                 />
               </span>
               <span className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-[#FAFAFA]">
-                LENTERA
+                BONBORI
               </span>
             </button>
           </div>

@@ -99,7 +99,7 @@ export function StudioGuideAssistant({
         <div className="space-y-2.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[#00D294]">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Semua 4 pilar LENTERA terpenuhi.
+            Semua 4 pilar Bonbori terpenuhi.
           </div>
           <p className="text-xs leading-relaxed text-white/65">
             Komik ini sudah bisa diputar dengan suara atau diunduh ke PDF.
@@ -264,7 +264,7 @@ export function StudioGuideAssistant({
       <button
         type="button"
         onClick={() => onToggleOpen(true)}
-        aria-label="Buka panduan LENTERA"
+        aria-label="Buka panduan Bonbori"
         className={`fixed bottom-4 z-40 flex cursor-pointer items-center gap-2 rounded-full border border-white/18 bg-[#141414]/95 px-3.5 py-2 text-xs font-semibold text-[#FAFAFA] shadow-[0_14px_34px_rgba(0,0,0,0.72)] backdrop-blur-md transition hover:bg-[#262626] ${positionClass}`}
       >
         <Sparkles className="h-4 w-4 text-[#FCBB00]" aria-hidden="true" />
@@ -280,7 +280,7 @@ export function StudioGuideAssistant({
 
   return (
     <section
-      aria-label="Panduan LENTERA Studio"
+      aria-label="Panduan Bonbori Studio"
       className={`fixed bottom-4 z-40 flex max-h-[calc(100dvh-5rem)] w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414]/95 text-[#FAFAFA] shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-md ${positionClass}`}
     >
       {/* Header */}
@@ -288,7 +288,7 @@ export function StudioGuideAssistant({
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[#FCBB00]" aria-hidden="true" />
           <span className="font-heading text-sm font-semibold text-[#FAFAFA]">
-            Panduan LENTERA
+            Panduan Bonbori
           </span>
           <span className="font-ui-mono rounded-full bg-[#00D294]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#00D294]">
             {doneCount}/4

@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import "./gayaGlobal.css";
 
 export const metadata: Metadata = {
-  title: "LENTERA Studio: Editor komik cerita rakyat Nusantara",
+  title: "Bonbori Studio: Editor komik cerita rakyat Nusantara",
   description:
     "Editor komik cerita rakyat daerah di browser. Susun panel, cek margin cetak, baca glosarium lokal, dan ekspor ke PNG atau PDF.",
+  icons: {
+    icon: "/assets/logo/bonbori-favicon.svg",
+    apple: "/assets/logo/bonbori-app-icon.svg",
+  },
 };
 
 export default function RootLayout({

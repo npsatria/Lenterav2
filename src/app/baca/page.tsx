@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Flame } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BACAAN, hitungKata } from "../../data/bacaan";
 import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../../data/ceritaRakyat";
 
-export const metadata: Metadata = { title: "Ruang Baca · LENTERA" };
+export const metadata: Metadata = { title: "Ruang Baca · Bonbori" };
 
 export default function RakBacaPage() {
   const daftarCerita = BACAAN.map((bacaan) => {
@@ -28,14 +28,15 @@ export default function RakBacaPage() {
               className="inline-flex items-center gap-2.5 rounded-lg py-1 transition-opacity hover:opacity-85"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/12 bg-white/[0.08]">
-                <Flame
-                  className="h-4 w-4 text-[#FCBB00]"
-                  strokeWidth={1.75}
+                <img
+                  src="/assets/logo/bonbori-white.svg"
+                  alt=""
+                  className="h-4 w-4"
                   aria-hidden="true"
                 />
               </span>
               <span className="font-heading text-[15px] font-semibold tracking-[-0.02em] text-[#FAFAFA]">
-                LENTERA
+                BONBORI
               </span>
             </Link>
 

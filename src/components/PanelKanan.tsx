@@ -731,7 +731,7 @@ export function RightInspector({
 
             <div>
               <h3 className="text-xs font-semibold text-[#FAFAFA]">
-                Ceklis 4 pilar LENTERA
+                Ceklis 4 pilar Bonbori
               </h3>
               <div className="mt-2 space-y-1.5">
                 {missions.map((m) => (

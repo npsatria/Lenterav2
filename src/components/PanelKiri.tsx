@@ -412,7 +412,7 @@ export function LeftSidebar({
         opacity: 1,
         visible: true,
         locked: false,
-        text: "Program LENTERA · Cerita rakyat",
+        text: "Program Bonbori · Cerita rakyat",
         fontFamily: "mono",
         fontSize: 12,
         fontWeight: 700,

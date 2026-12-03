@@ -180,7 +180,7 @@ export function StoryReaderModal({
             {doc.title}
           </h1>
           <p className="font-subtitle text-xs text-[#5C574F]">
-            {currentPage.title} · {doc.oralSource || story?.oralSource || "Karya Siswa LENTERA"}
+            {currentPage.title} · {doc.oralSource || story?.oralSource || "Karya Siswa Bonbori"}
           </p>
         </div>
 
@@ -303,7 +303,7 @@ export function StoryReaderModal({
                   : "text-[#5C574F] hover:text-[#171717]"
               }`}
             >
-              Uji LENTERA ({completedMissions}/4)
+              Uji Bonbori ({completedMissions}/4)
             </button>
           </div>
 
