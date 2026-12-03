@@ -351,14 +351,14 @@ export function StudioApp() {
         tailDir: isNarration ? "none" : "bl",
         text,
         fontSize: 13,
-        textColor: style === "shout" ? "#B83B24" : "#171717",
+        textColor: style === "shout" ? "#B83B24" : "#1E293B",
         fillColor:
           style === "shout"
             ? "#FEF08A"
             : isNarration
             ? "#F1ECE2"
             : "#FFFFFF",
-        strokeColor: "#171717",
+        strokeColor: "#1E293B",
       },
     });
     handleSelectLayer(id);
@@ -496,9 +496,9 @@ export function StudioApp() {
           }}
         />
       ) : (
-        <div className="flex h-screen flex-col overflow-hidden bg-black text-[#FAFAFA]">
+        <div className="flex h-screen flex-col overflow-hidden bg-[#0B1120] text-[#F8FAFC]">
           {/* Opsi A Topbar 3-Zona Gelap (Hick's Law & Anti-Clipping) */}
-          <header className="flex h-14 shrink-0 items-center justify-between gap-2 overflow-x-auto border-b border-white/11 bg-[#171717]/90 px-3 whitespace-nowrap backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <header className="flex h-14 shrink-0 items-center justify-between gap-2 overflow-x-auto border-b border-white/11 bg-[#1E293B]/90 px-3 whitespace-nowrap backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {/* Zona Kiri: Awal + Pengalih Cerita Aktif */}
             <div className="flex shrink-0 items-center gap-2 md:min-w-0 md:flex-1">
               <button
@@ -506,7 +506,7 @@ export function StudioApp() {
                 onClick={() => setView("welcome")}
                 aria-label="Kembali ke halaman awal"
                 title="Halaman Awal"
-                className="flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-2.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[36px] sm:px-3"
+                className="flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#111827] px-2.5 text-xs font-medium text-[#F8FAFC] hover:bg-[#334155] sm:min-h-[36px] sm:px-3"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-white/70" strokeWidth={1.75} aria-hidden="true" />
                 <span>Awal</span>
@@ -517,16 +517,16 @@ export function StudioApp() {
                 onClick={() => setAtlasModal({ open: true, mode: "atlas" })}
                 aria-label={`Ganti cerita: ${doc.title}`}
                 title={doc.title}
-                className="flex min-h-[34px] max-w-[165px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#141414] px-2.5 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[36px] sm:max-w-[240px] sm:px-3 lg:max-w-[340px]"
+                className="flex min-h-[34px] max-w-[165px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#111827] px-2.5 text-xs font-semibold text-[#F8FAFC] hover:bg-[#334155] sm:min-h-[36px] sm:max-w-[240px] sm:px-3 lg:max-w-[340px]"
               >
-                <Compass className="h-3.5 w-3.5 shrink-0 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+                <Compass className="h-3.5 w-3.5 shrink-0 text-[#22C55E]" strokeWidth={1.75} aria-hidden="true" />
                 <span className="truncate">{doc.title}</span>
                 <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/60" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
             {/* Zona Tengah: Segmented Pill Tampilan & Putar Cerita */}
-            <div className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#262626] p-1">
+            <div className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#334155] p-1">
               <button
                 type="button"
                 aria-label="Tampilkan atau sembunyikan grid"
@@ -539,8 +539,8 @@ export function StudioApp() {
                 }
                 className={`flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition ${
                   doc.showGrid
-                    ? "bg-[#141414] font-semibold text-[#FAFAFA]"
-                    : "text-white/60 hover:text-[#FAFAFA]"
+                    ? "bg-[#111827] font-semibold text-[#F8FAFC]"
+                    : "text-white/60 hover:text-[#F8FAFC]"
                 }`}
               >
                 <Grid className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -559,8 +559,8 @@ export function StudioApp() {
                 }
                 className={`flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium transition ${
                   doc.showSafeMargin
-                    ? "bg-[#141414] font-semibold text-[#FCBB00]"
-                    : "text-white/60 hover:text-[#FAFAFA]"
+                    ? "bg-[#111827] font-semibold text-[#F59E0B]"
+                    : "text-white/60 hover:text-[#F8FAFC]"
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -572,7 +572,7 @@ export function StudioApp() {
                 onClick={() => setShowReaderModal(true)}
                 aria-label="Putar Cerita"
                 title="Putar Cerita"
-                className="flex min-h-[28px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#00D294] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90"
+                className="flex min-h-[28px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#22C55E] px-3 text-xs font-semibold text-[#1E293B] transition-opacity hover:opacity-90"
               >
                 <Play className="h-3 w-3 fill-current" strokeWidth={1.75} aria-hidden="true" />
                 <span>Putar Cerita</span>
@@ -582,7 +582,7 @@ export function StudioApp() {
             {/* Zona Kanan: Status Toast, Properti, Panduan & Slide-Over Ekspor */}
             <div className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap md:flex-1">
               {statusMsg && (
-                <span className="hidden rounded-full border border-[#00D294]/35 bg-[#00D294]/12 px-3 py-1 text-xs font-medium text-[#00D294] xl:inline-block">
+                <span className="hidden rounded-full border border-[#22C55E]/35 bg-[#22C55E]/12 px-3 py-1 text-xs font-medium text-[#22C55E] xl:inline-block">
                   {statusMsg}
                 </span>
               )}
@@ -595,8 +595,8 @@ export function StudioApp() {
                 }
                 className={`flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition sm:min-h-[36px] sm:px-3 ${
                   rightOpen
-                    ? "border-[#E5E5E5] bg-[#262626] font-semibold text-[#FAFAFA]"
-                    : "border-white/15 bg-[#141414] text-white/80 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                    ? "border-[#818CF8] bg-[#334155] font-semibold text-[#F8FAFC]"
+                    : "border-white/15 bg-[#111827] text-white/80 hover:bg-[#334155] hover:text-[#F8FAFC]"
                 }`}
               >
                 <PanelRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -615,8 +615,8 @@ export function StudioApp() {
                 title="Panduan studio"
                 className={`flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition sm:min-h-[36px] sm:px-3 ${
                   guideOpen
-                    ? "border-[#FCBB00]/50 bg-[#FCBB00]/15 text-[#FCBB00]"
-                    : "border-white/15 bg-[#141414] text-white/80 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                    ? "border-[#F59E0B]/50 bg-[#F59E0B]/15 text-[#F59E0B]"
+                    : "border-white/15 bg-[#111827] text-white/80 hover:bg-[#334155] hover:text-[#F8FAFC]"
                 }`}
               >
                 <HelpCircle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -628,7 +628,7 @@ export function StudioApp() {
                 onClick={() => setExportSheetOpen(true)}
                 aria-label="Ekspor"
                 title="Ekspor"
-                className="flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E5E5E5] px-3 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 sm:min-h-[36px] sm:px-4"
+                className="flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full bg-[#818CF8] px-3 text-xs font-semibold text-[#1E293B] transition-opacity hover:opacity-90 sm:min-h-[36px] sm:px-4"
               >
                 <FileDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Ekspor</span>
@@ -666,7 +666,7 @@ export function StudioApp() {
             </div>
 
             {/* Kanvas + Floating Glass Docks */}
-            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-black">
+            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#0B1120]">
               <div
                 onWheel={handleCanvasWheel}
                 onTouchStart={handleCanvasTouchStart}
@@ -691,14 +691,14 @@ export function StudioApp() {
                   guideOpen ? "hidden md:flex md:pr-[23.5rem]" : "md:pr-[10.5rem]"
                 }`}
               >
-                <div className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/15 bg-[#171717]/90 px-1.5 py-0.5 text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md sm:gap-1 sm:px-2.5 sm:py-1 sm:text-xs">
+                <div className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/15 bg-[#1E293B]/90 px-1.5 py-0.5 text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md sm:gap-1 sm:px-2.5 sm:py-1 sm:text-xs">
                   <button
                     type="button"
                     disabled={history.past.length === 0}
                     onClick={() => dispatch({ type: "UNDO" })}
                     aria-label="Urungkan"
                     title="Urungkan (Cmd/Ctrl+Z)"
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#F8FAFC] hover:bg-[#334155] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
                   >
                     <Undo2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -708,7 +708,7 @@ export function StudioApp() {
                     onClick={() => dispatch({ type: "REDO" })}
                     aria-label="Ulangi"
                     title="Ulangi (Cmd/Ctrl+Shift+Z)"
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#F8FAFC] hover:bg-[#334155] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
                   >
                     <Redo2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -722,7 +722,7 @@ export function StudioApp() {
                     }
                     aria-label="Perkecil kanvas"
                     title="Perkecil"
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] sm:h-8 sm:w-8"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#F8FAFC] hover:bg-[#334155] sm:h-8 sm:w-8"
                   >
                     <ZoomOut className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
@@ -730,7 +730,7 @@ export function StudioApp() {
                     type="button"
                     onClick={() => setZoom(0.62)}
                     title="Reset zoom ke pas layar (62%)"
-                    className="font-ui-mono min-h-[28px] cursor-pointer rounded-full px-1.5 text-center text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[32px] sm:px-2 sm:text-xs"
+                    className="font-ui-mono min-h-[28px] cursor-pointer rounded-full px-1.5 text-center text-[11px] font-medium text-[#F8FAFC] hover:bg-[#334155] sm:min-h-[32px] sm:px-2 sm:text-xs"
                   >
                     {Math.round(zoom * 100)}%
                   </button>
@@ -741,13 +741,13 @@ export function StudioApp() {
                     }
                     aria-label="Perbesar kanvas"
                     title="Perbesar"
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#FAFAFA] hover:bg-[#262626] sm:h-8 sm:w-8"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#F8FAFC] hover:bg-[#334155] sm:h-8 sm:w-8"
                   >
                     <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="pointer-events-auto flex flex-wrap items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-[#171717]/90 px-2 py-0.5 text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1 sm:text-xs">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-[#1E293B]/90 px-2 py-0.5 text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.6)] backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1 sm:text-xs">
                   <div className="flex items-center gap-1">
                     {pages.map((p, idx) => {
                       const active = idx === activePageIndex;
@@ -756,8 +756,8 @@ export function StudioApp() {
                           key={p.id}
                           className={`flex items-center rounded-full ${
                             active
-                              ? "bg-[#E5E5E5] font-semibold text-[#171717]"
-                              : "text-white/70 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                              ? "bg-[#818CF8] font-semibold text-[#1E293B]"
+                              : "text-white/70 hover:bg-[#334155] hover:text-[#F8FAFC]"
                           }`}
                         >
                           <button
@@ -779,7 +779,7 @@ export function StudioApp() {
                                 dispatch({ type: "DELETE_PAGE", index: idx });
                                 setSelectedId(null);
                               }}
-                              className="flex h-6 w-5 cursor-pointer items-center justify-center pr-1 text-[#171717]/70 hover:text-[#B83B24] sm:h-7 sm:w-6 sm:pr-1.5"
+                              className="flex h-6 w-5 cursor-pointer items-center justify-center pr-1 text-[#1E293B]/70 hover:text-[#B83B24] sm:h-7 sm:w-6 sm:pr-1.5"
                             >
                               <Trash2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                             </button>
@@ -795,7 +795,7 @@ export function StudioApp() {
                         setSelectedId(null);
                         flashStatus("Halaman baru ditambah.");
                       }}
-                      className="flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full border border-dashed border-white/25 px-2 py-0.5 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626] sm:min-h-[32px] sm:px-2.5 sm:py-1 sm:text-xs"
+                      className="flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full border border-dashed border-white/25 px-2 py-0.5 text-[11px] font-medium text-[#F8FAFC] hover:bg-[#334155] sm:min-h-[32px] sm:px-2.5 sm:py-1 sm:text-xs"
                     >
                       <Plus className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                       <span>Hal</span>
@@ -810,7 +810,7 @@ export function StudioApp() {
                       setRightTab("misi");
                       openRightPanel(true);
                     }}
-                    className="font-ui-mono flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#00D294] hover:bg-[#262626] sm:min-h-[32px] sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
+                    className="font-ui-mono flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-[#22C55E] hover:bg-[#334155] sm:min-h-[32px] sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-xs"
                   >
                     <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>Misi {doneMissionCount}/4</span>
@@ -827,7 +827,7 @@ export function StudioApp() {
                   setLeftOpen(false);
                   setRightOpen(false);
                 }}
-                className="absolute inset-0 z-30 cursor-default bg-black/50 lg:hidden"
+                className="absolute inset-0 z-30 cursor-default bg-[#0B1120]/50 lg:hidden"
               />
             )}
 
@@ -892,21 +892,21 @@ export function StudioApp() {
             {guideOpen && (
               <section
                 aria-label="Agen AI Bonbori Studio"
-                className={`fixed bottom-4 z-40 flex max-h-[calc(100dvh-5rem)] w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414]/95 text-[#FAFAFA] shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-md ${
+                className={`fixed bottom-4 z-40 flex max-h-[calc(100dvh-5rem)] w-[min(92vw,22rem)] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#111827]/95 text-[#F8FAFC] shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-md ${
                   rightOpen ? "right-4 lg:right-[304px]" : "right-4"
                 }`}
               >
-                <div className="flex items-center justify-between border-b border-white/11 bg-[#171717] px-3.5 py-2.5">
+                <div className="flex items-center justify-between border-b border-white/11 bg-[#1E293B] px-3.5 py-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#00D294]/15 text-[#00D294]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#22C55E]/15 text-[#22C55E]">
                       <Bot className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-heading text-xs font-semibold text-[#FAFAFA]">
+                        <span className="font-heading text-xs font-semibold text-[#F8FAFC]">
                           Agen AI Bonbori
                         </span>
-                        <span className="rounded-full bg-[#00D294]/18 px-1.5 py-0.5 text-[10px] font-semibold text-[#00D294]">
+                        <span className="rounded-full bg-[#22C55E]/18 px-1.5 py-0.5 text-[10px] font-semibold text-[#22C55E]">
                           {doneMissionCount}/4
                         </span>
                       </div>
@@ -919,15 +919,15 @@ export function StudioApp() {
                     type="button"
                     onClick={handleCloseGuide}
                     aria-label="Tutup agen panduan"
-                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-[#FAFAFA]"
+                    className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-[#F8FAFC]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
 
                 <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-xs">
-                  <div className="rounded-xl border border-[#00D294]/25 bg-[#00D294]/10 p-2.5 leading-relaxed text-white/85">
-                    <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#00D294]">
+                  <div className="rounded-xl border border-[#22C55E]/25 bg-[#22C55E]/10 p-2.5 leading-relaxed text-white/85">
+                    <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#22C55E]">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Arahan aktif</span>
                     </div>
@@ -941,7 +941,7 @@ export function StudioApp() {
                           key={idx}
                           className={`rounded-xl px-3 py-2 text-[11px] leading-relaxed ${
                             msg.role === "user"
-                              ? "ml-6 border border-white/12 bg-white/[0.06] text-[#FAFAFA]"
+                              ? "ml-6 border border-white/12 bg-white/[0.06] text-[#F8FAFC]"
                               : "mr-4 border border-white/10 bg-[#1B1B1B] text-white/80"
                           }`}
                         >
@@ -957,7 +957,7 @@ export function StudioApp() {
                         key={q}
                         type="button"
                         onClick={() => handleAskAiAgent(q)}
-                        className="cursor-pointer rounded-full border border-white/12 bg-[#171717] px-2.5 py-1 text-[11px] text-white/75 hover:border-white/25 hover:text-[#FAFAFA]"
+                        className="cursor-pointer rounded-full border border-white/12 bg-[#1E293B] px-2.5 py-1 text-[11px] text-white/75 hover:border-white/25 hover:text-[#F8FAFC]"
                       >
                         {q}
                       </button>
@@ -974,17 +974,17 @@ export function StudioApp() {
                           "Balon Dialog AI"
                         )
                       }
-                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#171717] px-2 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#1E293B] px-2 text-[11px] font-medium text-[#F8FAFC] hover:bg-[#334155]"
                     >
-                      <MessageSquarePlus className="h-3 w-3 text-[#FCBB00]" aria-hidden="true" />
+                      <MessageSquarePlus className="h-3 w-3 text-[#F59E0B]" aria-hidden="true" />
                       <span>Dialog</span>
                     </button>
                     <button
                       type="button"
                       onClick={insertHelperSticker}
-                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#171717] px-2 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#1E293B] px-2 text-[11px] font-medium text-[#F8FAFC] hover:bg-[#334155]"
                     >
-                      <Sticker className="h-3 w-3 text-[#00D294]" aria-hidden="true" />
+                      <Sticker className="h-3 w-3 text-[#22C55E]" aria-hidden="true" />
                       <span>Stiker</span>
                     </button>
                     <button
@@ -993,9 +993,9 @@ export function StudioApp() {
                         setRightTab("misi");
                         openRightPanel(true);
                       }}
-                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#171717] px-2 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                      className="flex min-h-[32px] cursor-pointer items-center justify-center gap-1 rounded-lg border border-white/12 bg-[#1E293B] px-2 text-[11px] font-medium text-[#F8FAFC] hover:bg-[#334155]"
                     >
-                      <CheckCircle2 className="h-3 w-3 text-[#00D294]" aria-hidden="true" />
+                      <CheckCircle2 className="h-3 w-3 text-[#22C55E]" aria-hidden="true" />
                       <span>Misi</span>
                     </button>
                   </div>
@@ -1006,19 +1006,19 @@ export function StudioApp() {
                     e.preventDefault();
                     handleAskAiAgent(aiPrompt);
                   }}
-                  className="flex items-center gap-1.5 border-t border-white/11 bg-[#171717] p-2.5"
+                  className="flex items-center gap-1.5 border-t border-white/11 bg-[#1E293B] p-2.5"
                 >
                   <input
                     type="text"
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     placeholder="Tanya agen AI komik..."
-                    className="min-h-[34px] flex-1 rounded-lg border border-white/12 bg-[#0D0D0D] px-2.5 text-xs text-[#FAFAFA] placeholder:text-white/40 focus:border-[#00D294] focus:outline-none"
+                    className="min-h-[34px] flex-1 rounded-lg border border-white/12 bg-[#0F172A] px-2.5 text-xs text-[#F8FAFC] placeholder:text-white/40 focus:border-[#22C55E] focus:outline-none"
                   />
                   <button
                     type="submit"
                     aria-label="Kirim ke agen AI"
-                    className="flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#00D294] text-[#171717] hover:opacity-90"
+                    className="flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#22C55E] text-[#1E293B] hover:opacity-90"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -1036,15 +1036,15 @@ export function StudioApp() {
             type="button"
             aria-label="Tutup panel ekspor"
             onClick={() => setExportSheetOpen(false)}
-            className="flex-1 cursor-pointer bg-black/65 backdrop-blur-xs"
+            className="flex-1 cursor-pointer bg-[#0B1120]/65 backdrop-blur-xs"
           />
           <aside
             aria-label="Panel ekspor dan proyek"
-            className="flex h-full w-[min(92vw,24rem)] flex-col border-l border-white/15 bg-[#141414] text-[#FAFAFA] shadow-[-12px_0_40px_rgba(0,0,0,0.75)]"
+            className="flex h-full w-[min(92vw,24rem)] flex-col border-l border-white/15 bg-[#111827] text-[#F8FAFC] shadow-[-12px_0_40px_rgba(0,0,0,0.75)]"
           >
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/11 px-5">
               <div>
-                <h2 className="font-heading text-base font-semibold text-[#FAFAFA]">
+                <h2 className="font-heading text-base font-semibold text-[#F8FAFC]">
                   Ekspor &amp; Proyek
                 </h2>
                 <p className="text-[11px] text-white/60">
@@ -1055,7 +1055,7 @@ export function StudioApp() {
                 type="button"
                 onClick={() => setExportSheetOpen(false)}
                 aria-label="Tutup"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#171717] text-white/70 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#1E293B] text-white/70 hover:bg-[#334155] hover:text-[#F8FAFC]"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -1063,14 +1063,14 @@ export function StudioApp() {
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
               <section className="space-y-2.5">
-                <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                <h3 className="text-xs font-semibold text-[#F8FAFC]">
                   Unduh hasil karya
                 </h3>
                 <button
                   type="button"
                   disabled={exporting !== null}
                   onClick={() => handleExport("pdf")}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#E5E5E5] px-4 py-2.5 text-xs font-semibold text-[#171717] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#818CF8] px-4 py-2.5 text-xs font-semibold text-[#1E293B] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   <FileDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>
@@ -1083,7 +1083,7 @@ export function StudioApp() {
                   type="button"
                   disabled={exporting !== null}
                   onClick={() => handleExport("png")}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-[#171717] px-4 py-2.5 text-xs font-semibold text-[#FAFAFA] hover:bg-[#262626] disabled:opacity-50"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/18 bg-[#1E293B] px-4 py-2.5 text-xs font-semibold text-[#F8FAFC] hover:bg-[#334155] disabled:opacity-50"
                 >
                   <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>
@@ -1095,21 +1095,21 @@ export function StudioApp() {
               </section>
 
               <section className="space-y-2 border-t border-white/11 pt-4">
-                <h3 className="text-xs font-semibold text-[#FAFAFA]">
+                <h3 className="text-xs font-semibold text-[#F8FAFC]">
                   Berkas proyek &amp; utilitas
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={handleSaveJson}
-                    className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#171717] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]"
+                    className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#1E293B] px-3 text-xs font-medium text-[#F8FAFC] hover:bg-[#334155]"
                   >
-                    <Save className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+                    <Save className="h-3.5 w-3.5 text-[#22C55E]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Simpan JSON</span>
                   </button>
 
-                  <label className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#171717] px-3 text-xs font-medium text-[#FAFAFA] hover:bg-[#262626]">
-                    <FolderOpen className="h-3.5 w-3.5 text-[#00D294]" strokeWidth={1.75} aria-hidden="true" />
+                  <label className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#1E293B] px-3 text-xs font-medium text-[#F8FAFC] hover:bg-[#334155]">
+                    <FolderOpen className="h-3.5 w-3.5 text-[#22C55E]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Muat JSON</span>
                     <input
                       type="file"
@@ -1140,7 +1140,7 @@ export function StudioApp() {
                     setExportSheetOpen(false);
                     setShowRplModal(true);
                   }}
-                  className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-[#171717] px-3 text-xs font-medium text-white/70 hover:bg-[#262626] hover:text-[#FAFAFA]"
+                  className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-[#1E293B] px-3 text-xs font-medium text-white/70 hover:bg-[#334155] hover:text-[#F8FAFC]"
                 >
                   <Code2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   <span>Info teknis RPL &amp; arsitektur</span>
