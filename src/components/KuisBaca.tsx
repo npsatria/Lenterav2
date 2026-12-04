@@ -23,9 +23,9 @@ async function kirimApi(jalur: string, badan: unknown) {
 }
 
 const TOMBOL =
-  "inline-flex min-h-[42px] cursor-pointer items-center rounded-lg bg-[var(--pryzm-primary)] px-5 text-sm font-semibold text-[var(--pryzm-primary-fg)] disabled:opacity-50";
+  "inline-flex min-h-[42px] cursor-pointer items-center rounded-lg bg-[#E5E5E5] px-5 text-sm font-semibold text-[#171717] transition-opacity hover:opacity-90 disabled:opacity-50";
 const ISIAN =
-  "mt-1 w-full rounded-lg border border-[var(--pryzm-border)] bg-transparent px-3 py-2 text-base";
+  "mt-1 w-full rounded-lg border border-white/15 bg-[#0D0D0D] px-3 py-2 text-base text-[#FAFAFA]";
 
 export function KuisBaca({ ceritaId, judul }: { ceritaId: string; judul: string }) {
   const [sesi, setSesi] = useState<Sesi | null>(null);
@@ -92,7 +92,7 @@ export function KuisBaca({ ceritaId, judul }: { ceritaId: string; judul: string 
   if (kartu) return <KartuBaca token={kartu.token} data={kartu.data} judul={judul} />;
 
   return (
-    <section className="space-y-4 rounded-2xl border border-[var(--pryzm-border)] bg-[var(--pryzm-card)] p-5">
+    <section className="space-y-4 rounded-2xl border border-white/11 bg-[#141414] p-5 text-[#FAFAFA]">
       <h2 className="font-heading text-lg font-semibold">Kuis literasi dan numerasi</h2>
       {!buka ? (
         <button type="button" className={TOMBOL} onClick={() => setBuka(true)}>
@@ -114,7 +114,7 @@ export function KuisBaca({ ceritaId, judul }: { ceritaId: string; judul: string 
                     name={s.id}
                     checked={jawaban[s.id] === p}
                     onChange={() => setJawaban((lama) => ({ ...lama, [s.id]: p }))}
-                    className="mt-1"
+                    className="mt-1 accent-[#E5E5E5]"
                   />
                   <span>{p}</span>
                 </label>

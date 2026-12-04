@@ -94,15 +94,15 @@ export function KartuBaca({ token, data, judul }: { token: string; data: TokenKa
         height={TINGGI}
         role="img"
         aria-label={`Kartu Baca ${data.nama}, kelas ${data.kelas}, ${judul}, skor ${data.skor} dari ${data.total}`}
-        className="w-full max-w-sm rounded-xl border border-[var(--pryzm-border)]"
+        className="w-full max-w-sm rounded-xl border border-white/15"
       />
       {rusak && <p role="alert" className="text-sm">Gambar kartu gagal dibuat. Salin kode kartu di bawah ini untuk guru.</p>}
-      {rusak && <textarea readOnly value={token} className="w-full rounded-lg border border-[var(--pryzm-border)] bg-transparent p-2 text-xs" />}
+      {rusak && <textarea readOnly value={token} className="w-full rounded-lg border border-white/15 bg-[#141414] p-2 text-xs text-[#FAFAFA]" />}
       <button
         type="button"
         onClick={unduh}
         disabled={!siap}
-        className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[var(--pryzm-primary)] px-5 text-sm font-semibold text-[var(--pryzm-primary-fg)] disabled:opacity-50"
+        className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-sm font-semibold text-[#171717] transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         <Download className="h-4 w-4" aria-hidden="true" />
         <span>Unduh PNG</span>
