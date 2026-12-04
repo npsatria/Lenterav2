@@ -1,5 +1,6 @@
 import type { BubbleStyle, TailDirection } from "../types/tipeStudio";
 import { shoutPolygonPoints } from "../lib/bentukBalon";
+import { sanitizeCssColor } from "../lib/sanitasiStudio";
 
 export function buildBubbleSvgMarkup(
   style: BubbleStyle,
@@ -9,6 +10,8 @@ export function buildBubbleSvgMarkup(
   fillColor: string,
   strokeColor: string
 ): string {
+  const safeFill = sanitizeCssColor(fillColor, "#FFFFFF");
+  const safeStroke = sanitizeCssColor(strokeColor, "#171717");
   const sw = 3;
   const pad = 4;
   const tailH = style === "narration" || tailDir === "none" ? 0 : 14;
@@ -20,7 +23,7 @@ export function buildBubbleSvgMarkup(
   if (style === "narration") {
     return `
       <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="4" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${sw}" />
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="4" fill="${safeFill}" stroke="${safeStroke}" stroke-width="${sw}" />
       </svg>`;
   }
 
@@ -30,22 +33,22 @@ export function buildBubbleSvgMarkup(
     );
     return `
       <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-        <polygon points="${pts.join(" ")}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <polygon points="${pts.join(" ")}" fill="${safeFill}" stroke="${safeStroke}" stroke-width="${sw}" stroke-linejoin="round"/>
       </svg>`;
   }
 
   if (style === "thought") {
     const tailCircles =
       tailDir === "bl"
-        ? `<circle cx="${boxX + 26}" cy="${boxY + boxH + 6}" r="5" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5"/>
-           <circle cx="${boxX + 16}" cy="${boxY + boxH + 12}" r="3" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2"/>`
+        ? `<circle cx="${boxX + 26}" cy="${boxY + boxH + 6}" r="5" fill="${safeFill}" stroke="${safeStroke}" stroke-width="2.5"/>
+           <circle cx="${boxX + 16}" cy="${boxY + boxH + 12}" r="3" fill="${safeFill}" stroke="${safeStroke}" stroke-width="2"/>`
         : tailDir === "br"
-        ? `<circle cx="${boxX + boxW - 26}" cy="${boxY + boxH + 6}" r="5" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.5"/>
-           <circle cx="${boxX + boxW - 16}" cy="${boxY + boxH + 12}" r="3" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2"/>`
+        ? `<circle cx="${boxX + boxW - 26}" cy="${boxY + boxH + 6}" r="5" fill="${safeFill}" stroke="${safeStroke}" stroke-width="2.5"/>
+           <circle cx="${boxX + boxW - 16}" cy="${boxY + boxH + 12}" r="3" fill="${safeFill}" stroke="${safeStroke}" stroke-width="2"/>`
         : "";
     return `
       <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="${Math.min(28, boxH / 2)}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${sw}" stroke-dasharray="7 4"/>
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="${Math.min(28, boxH / 2)}" fill="${safeFill}" stroke="${safeStroke}" stroke-width="${sw}" stroke-dasharray="7 4"/>
         ${tailCircles}
       </svg>`;
   }
@@ -92,7 +95,7 @@ export function buildBubbleSvgMarkup(
 
   return `
     <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-      <path d="${d}" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <path d="${d}" fill="${safeFill}" stroke="${safeStroke}" stroke-width="${sw}" stroke-linejoin="round"/>
     </svg>`;
 }
 

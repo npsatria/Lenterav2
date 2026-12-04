@@ -1,6 +1,9 @@
-# LENTERA Studio — Editor Komik & Poster Cerita Rakyat Nusantara
+# Bonbori Studio — Editor Komik & Poster Cerita Rakyat Nusantara
 
 Web editor interaktif untuk **Digitalisasi Cerita Rakyat Nusantara** dalam program **LENTERA** (*Literasi, Numerasi, Terampil Berkarya*).
+
+- **Live Demo:** https://lentera-studio-pi.vercel.app
+- **User Flowchart (Figma):** [flowchart-bonbori studio](https://www.figma.com/board/TJZJRaBXNTQNOgP0Ip099E)
 
 ## Pilar LENTERA & Nilai RPL
 - **Literasi**: 13 naskah cerita rakyat terkurasi dari berbagai wilayah Nusantara beserta fakta sejarah dan tantangan menulis ulang dialog.

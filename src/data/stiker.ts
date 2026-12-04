@@ -1,3 +1,5 @@
+import { sanitizeCssColor } from "../lib/sanitasiStudio";
+
 export interface StickerDef {
   id: string;
   label: string;
@@ -308,6 +310,17 @@ export const STICKER_CATALOG: StickerDef[] = [
 
 export function getStickerDef(id: string): StickerDef {
   return STICKER_CATALOG.find((s) => s.id === id) ?? STICKER_CATALOG[0];
+}
+
+export function buildSafeStickerSvg(
+  def: StickerDef,
+  primary: string,
+  accent: string
+): string {
+  return def.buildSvg(
+    sanitizeCssColor(primary, def.defaultPrimary),
+    sanitizeCssColor(accent, def.defaultAccent)
+  );
 }
 
 export function stickerToDataUri(svgMarkup: string): string {

@@ -1,5 +1,11 @@
 import { buildCustomStoryDoc, FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import { buildPanelsForLayout, clamp, getDocPages, PAGE_PRESETS } from "./hitunganKanvas";
+import {
+  MAX_LAYERS_PER_PAGE,
+  MAX_STUDIO_PAGES,
+  sanitizeCssColor,
+  sanitizeImageSrc,
+} from "./sanitasiStudio";
 import type {
   NewStudioLayer,
   PagePresetId,
@@ -62,16 +68,46 @@ export type StudioAction =
 
 const MAX_HISTORY = 50;
 
+function sanitizeLayer(layer: StudioLayer): StudioLayer {
+  if (layer.type === "image") {
+    return { ...layer, src: sanitizeImageSrc(layer.src) };
+  }
+  if (layer.type === "sticker") {
+    return {
+      ...layer,
+      primaryColor: sanitizeCssColor(layer.primaryColor, "#B83B24"),
+      accentColor: sanitizeCssColor(layer.accentColor, "#D49A2A"),
+    };
+  }
+  if (layer.type === "bubble") {
+    return {
+      ...layer,
+      textColor: sanitizeCssColor(layer.textColor, "#171717"),
+      fillColor: sanitizeCssColor(layer.fillColor, "#FFFFFF"),
+      strokeColor: sanitizeCssColor(layer.strokeColor, "#171717"),
+    };
+  }
+  return {
+    ...layer,
+    color: sanitizeCssColor(layer.color, "#171717"),
+    bgColor: sanitizeCssColor(layer.bgColor, "transparent", true),
+  };
+}
+
 export function normalizeDocument(raw: StudioDocument): StudioDocument {
-  // Autosave/JSON lama masih menunjuk aset .png/.jpg yang sudah diganti .webp.
-  const pages = getDocPages(raw).map((page) => ({
-    ...page,
-    layers: page.layers.map((layer) =>
-      "src" in layer && layer.src.startsWith("/assets/folklore/")
-        ? { ...layer, src: layer.src.replace(/\.(png|jpg)$/, ".webp") }
-        : layer
-    ),
-  }));
+  // Sanitasi warna, URL gambar, batas halaman/lapisan, dan aset .png/.jpg lama menjadi .webp.
+  const pages = getDocPages(raw)
+    .slice(0, MAX_STUDIO_PAGES)
+    .map((page) => ({
+      ...page,
+      background: sanitizeCssColor(page.background, "#FAF8F4"),
+      panels: page.panels.slice(0, MAX_LAYERS_PER_PAGE).map((panel) => ({
+        ...panel,
+        bgColor: sanitizeCssColor(panel.bgColor, "#FFFFFF"),
+        borderColor: sanitizeCssColor(panel.borderColor, "#171717"),
+      })),
+      layers: page.layers.slice(0, MAX_LAYERS_PER_PAGE).map(sanitizeLayer),
+    }));
   const idx = clamp(raw.activePageIndex ?? 0, 0, pages.length - 1);
   const active = pages[idx];
   return {

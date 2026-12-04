@@ -43,9 +43,9 @@ export default function VerifikasiPage() {
   }, [periksa]);
 
   return (
-    <main className="min-h-screen bg-[var(--pryzm-bg)] px-4 py-10 text-[var(--pryzm-fg)] sm:px-6">
+    <main className="min-h-screen bg-black px-4 py-10 text-[#FAFAFA] sm:px-6">
       <div className="mx-auto max-w-lg space-y-6">
-        <h1 className="font-heading text-2xl font-semibold">Verifikasi Kartu Baca</h1>
+        <h1 className="font-heading text-2xl font-semibold text-[#FAFAFA]">Verifikasi Kartu Baca</h1>
 
         <form
           onSubmit={(e) => {
@@ -60,10 +60,10 @@ export default function VerifikasiPage() {
               value={tempel}
               onChange={(e) => setTempel(e.target.value)}
               autoComplete="off"
-              className="mt-1 w-full rounded-lg border border-[var(--pryzm-border)] bg-transparent px-3 py-2 text-base"
+              className="mt-1 w-full rounded-lg border border-white/15 bg-[#141414] px-3 py-2 text-base text-[#FAFAFA]"
             />
           </label>
-          <button type="submit" className="min-h-[42px] cursor-pointer rounded-lg bg-[var(--pryzm-primary)] px-5 text-sm font-semibold text-[var(--pryzm-primary-fg)]">
+          <button type="submit" className="min-h-[42px] cursor-pointer rounded-lg bg-[#E5E5E5] px-5 text-sm font-semibold text-[#171717] transition-opacity hover:opacity-90">
             Periksa
           </button>
         </form>
@@ -90,7 +90,7 @@ export default function VerifikasiPage() {
           )}
         </div>
 
-        <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--pryzm-fg-muted)]">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-white/60">
           <li>Cocokkan data di atas dengan kartu yang dikirim siswa. Gambar kartu bisa diedit.</li>
           <li>Pastikan alamat situs ini adalah alamat resmi dari sekolah. QR palsu bisa mengarah ke situs tiruan.</li>
           <li>Kartu asli tidak membuktikan siswa membaca sendiri.</li>

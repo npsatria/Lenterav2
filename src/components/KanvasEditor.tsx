@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { getStickerDef } from "../data/stiker";
+import { buildSafeStickerSvg, getStickerDef } from "../data/stiker";
 import { clamp, snapValue } from "../lib/hitunganKanvas";
 import type { StudioDocument, StudioLayer } from "../types/tipeStudio";
 import { SpeechBubbleSvg } from "./BalonDialogSvg";
@@ -265,7 +265,8 @@ export function CanvasStage({
                   <div
                     className="pointer-events-none h-full w-full [&>svg]:h-full [&>svg]:w-full"
                     dangerouslySetInnerHTML={{
-                      __html: getStickerDef(layer.stickerId).buildSvg(
+                      __html: buildSafeStickerSvg(
+                        getStickerDef(layer.stickerId),
                         layer.primaryColor,
                         layer.accentColor
                       ),

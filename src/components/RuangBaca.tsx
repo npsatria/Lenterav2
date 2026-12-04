@@ -91,7 +91,7 @@ export function TombolDengarkan({ paragraf }: { paragraf: string[] }) {
       type="button"
       onClick={ganti}
       aria-pressed={bicara}
-      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-[var(--pryzm-border)] bg-[var(--pryzm-card)] px-4 text-sm font-medium"
+      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-[#141414] px-4 text-sm font-medium text-[#FAFAFA] transition-colors hover:border-white/25 hover:bg-white/[0.08]"
     >
       {bicara ? <Square className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
       <span>{bicara ? "Berhenti" : "Dengarkan"}</span>

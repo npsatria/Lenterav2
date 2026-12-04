@@ -7,8 +7,8 @@ Katalog ini memetakan seluruh halaman, section, komponen UI, dan file kode pada 
 | Rute | Halaman | File Entri |
 |---|---|---|
 | `/` | Halaman Awal & Studio Komik | [`src/app/page.tsx`](../../src/app/page.tsx) → [`AplikasiStudio.tsx:63`](../../src/components/AplikasiStudio.tsx#L63) |
-| `/baca` | Rak Ruang Baca | [`src/app/baca/page.tsx`](../../src/app/baca/page.tsx) |
-| `/baca/[id]` | Detail Bacaan, Kuis & Kartu Baca | [`src/app/baca/[id]/page.tsx`](../../src/app/baca/%5Bid%5D/page.tsx) |
+| `/baca` | Rak Ruang Baca | [`src/app/baca/page.tsx:10`](../../src/app/baca/page.tsx#L10) |
+| `/baca/[id]` | Detail Bacaan, Kuis & Kartu Baca | [`src/app/baca/[id]/page.tsx:23`](../../src/app/baca/%5Bid%5D/page.tsx#L23) |
 | `/verifikasi` | Verifikasi Kartu Baca | [`src/app/verifikasi/page.tsx`](../../src/app/verifikasi/page.tsx) |
 
 ---
@@ -172,15 +172,17 @@ Dirender oleh [`RightInspector`](../../src/components/PanelKanan.tsx#L43) di [`P
 ## D. Halaman Ruang Baca & Verifikasi
 
 ### 1. Rak Ruang Baca (`/baca`)
-- **File kode:** [`src/app/baca/page.tsx`](../../src/app/baca/page.tsx)
+- **File kode:** [`src/app/baca/page.tsx:10`](../../src/app/baca/page.tsx#L10) (`RakBacaPage`)
+- **Data terkait:** [`src/data/bacaan.ts`](../../src/data/bacaan.ts) (`BACAAN`, `hitungKata`) & [`src/data/ceritaRakyat.ts`](../../src/data/ceritaRakyat.ts) (`FOLKLORE_STORIES`, `FOLKLORE_IMAGES`)
 - **Komponen & fungsi:**
-  - Header navigasi kembali ke `/` dan tombol **Buka studio**.
-  - Kartu cerita unggulan (*featured banner* jika jumlah ganjil/berlebih) dan grid daftar seluruh cerita rakyat lengkap dengan gambar sampul, daerah asal, dan estimasi jumlah kata.
+  - Header sticky ([`src/app/baca/page.tsx:24`](../../src/app/baca/page.tsx#L24)): logo **BONBORI**, tautan **Halaman awal** (`/`), dan tombol **Buka studio** (`/`).
+  - `SpotlightCard` ([`RuangBaca.tsx:6`](../../src/components/RuangBaca.tsx#L6)): kartu interaktif dengan efek sorotan cahaya untuk *featured banner* (`Pilihan Utama`, [`src/app/baca/page.tsx:76`](../../src/app/baca/page.tsx#L76)) dan grid seluruh cerita rakyat ([`src/app/baca/page.tsx:117`](../../src/app/baca/page.tsx#L117)) lengkap dengan sampul, daerah asal, dan estimasi jumlah kata.
 
 ### 2. Detail Bacaan, Kuis & Kartu Baca (`/baca/[id]`)
-- **File kode:** [`src/app/baca/[id]/page.tsx`](../../src/app/baca/%5Bid%5D/page.tsx)
+- **File kode:** [`src/app/baca/[id]/page.tsx:23`](../../src/app/baca/%5Bid%5D/page.tsx#L23) (`BacaCeritaPage`)
+- **Data & API terkait:** [`src/data/bacaan.ts`](../../src/data/bacaan.ts), [`src/data/ceritaRakyat.ts`](../../src/data/ceritaRakyat.ts), [`src/app/api/kuis/mulai/route.ts`](../../src/app/api/kuis/mulai/route.ts), [`src/app/api/kuis/kirim/route.ts`](../../src/app/api/kuis/kirim/route.ts), dan [`src/lib/kartuBaca.ts`](../../src/lib/kartuBaca.ts)
 - **Komponen & fungsi:**
-  - `TombolDengarkan` ([`RuangBaca.tsx:6`](../../src/components/RuangBaca.tsx#L6)): pemutar suara naskah cerita (Web Speech API).
+  - `TombolDengarkan` ([`RuangBaca.tsx:48`](../../src/components/RuangBaca.tsx#L48)): pemutar suara naskah cerita per paragraf (Web Speech API `id-ID`).
   - Galeri hingga 3 gambar adegan, teks lengkap paragraf bacaan, glosarium istilah daerah, daftar sumber cerita, dan tautan **Jadikan komik di Studio** (`/?cerita=<id>`).
   - `KuisBaca` ([`KuisBaca.tsx:30`](../../src/components/KuisBaca.tsx#L30)): kuis 3 soal pemahaman + 2 soal numerasi yang terhubung ke `/api/kuis/mulai` dan `/api/kuis/kirim`.
   - `KartuBaca` ([`KartuBaca.tsx:32`](../../src/components/KartuBaca.tsx#L32)): sertifikat/kartu digital dengan QR & token verifikasi setelah lulus kuis.

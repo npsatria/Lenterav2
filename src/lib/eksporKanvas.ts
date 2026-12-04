@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import { getStickerDef, stickerToDataUri } from "../data/stiker";
+import { buildSafeStickerSvg, getStickerDef, stickerToDataUri } from "../data/stiker";
 import { getDocPages, PAGE_PRESETS } from "./hitunganKanvas";
 import { buildBubbleSvgMarkup } from "../components/BalonDialogSvg";
 import { bubbleTextPadX } from "./bentukBalon";
@@ -127,7 +127,7 @@ async function renderLayerToCanvas(
   } else if (layer.type === "sticker") {
     const def = getStickerDef(layer.stickerId);
     const uri = stickerToDataUri(
-      def.buildSvg(layer.primaryColor, layer.accentColor)
+      buildSafeStickerSvg(def, layer.primaryColor, layer.accentColor)
     );
     try {
       const img = await loadImage(uri);

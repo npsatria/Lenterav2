@@ -8,12 +8,22 @@ import {
   rapikanIsian,
   type TokenKartu,
 } from "../../../../lib/kartuBaca";
-import { bacaBadan, galat, rahasiaKartu } from "../../../../server/jawabApi";
+import {
+  bacaBadan,
+  catatPercobaanToken,
+  cekBatasLaju,
+  galat,
+  okJson,
+  rahasiaKartu,
+} from "../../../../server/jawabApi";
 import { SOAL_KUIS } from "../../../../server/soalKuis";
 
 const SKOR_LULUS = 4;
 
 export async function POST(req: Request) {
+  if (!cekBatasLaju(req, "kuis-kirim", 15)) {
+    return galat("Terlalu banyak permintaan. Coba lagi sebentar.", 429);
+  }
   const rahasia = rahasiaKartu();
   if (!rahasia) return galat("Layanan kuis belum dikonfigurasi.", 500);
   const badan = await bacaBadan(req);
@@ -25,6 +35,9 @@ export async function POST(req: Request) {
 
   const mulai = bacaToken(badan.token, "mulai", rahasia);
   if (!mulai) return galat("Sesi kuis tidak sah.", 400);
+  if (!catatPercobaanToken(badan.token, 5)) {
+    return galat("Batas percobaan untuk sesi kuis ini habis. Muat ulang soal.", 429);
+  }
   const bacaan = BACAAN.find((b) => b.ceritaId === mulai.ceritaId);
   if (!bacaan) return galat("Cerita tidak ditemukan.", 404);
 
@@ -36,7 +49,7 @@ export async function POST(req: Request) {
   const soal = SOAL_KUIS[mulai.ceritaId];
   const skor = hitungSkor(Object.fromEntries(soal.map((s) => [s.id, s.kunci])), badan.jawaban);
   // Skor tidak dikirim saat gagal, agar jawaban tidak bisa ditebak satu per satu.
-  if (skor < SKOR_LULUS) return Response.json({ lulus: false });
+  if (skor < SKOR_LULUS) return okJson({ lulus: false });
 
   const data: TokenKartu = {
     jenis: "kartu",
@@ -48,5 +61,5 @@ export async function POST(req: Request) {
     waktu: sekarang,
   };
   // data ikut dikirim agar HP tidak perlu permintaan kedua yang bisa gagal.
-  return Response.json({ lulus: true, kartu: buatToken(data, rahasia), data });
+  return okJson({ lulus: true, kartu: buatToken(data, rahasia), data });
 }

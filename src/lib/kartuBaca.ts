@@ -36,8 +36,16 @@ export function bacaToken<J extends "mulai" | "kartu">(
   const benar = Buffer.from(tandaTangan(isi, rahasia).toString("base64url"));
   const diberi = Buffer.from(ttd);
   if (diberi.length !== benar.length || !timingSafeEqual(diberi, benar)) return null;
-  const data = JSON.parse(Buffer.from(isi, "base64url").toString("utf8"));
-  return data.jenis === jenis ? data : null;
+  try {
+    const data: unknown = JSON.parse(Buffer.from(isi, "base64url").toString("utf8"));
+    if (!data || typeof data !== "object") return null;
+    const obj = data as { jenis?: unknown };
+    return obj.jenis === jenis
+      ? (data as Extract<TokenMulai | TokenKartu, { jenis: J }>)
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export function rapikanIsian(nilai: unknown, maks: number): string | null {

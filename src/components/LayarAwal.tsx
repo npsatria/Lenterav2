@@ -2787,7 +2787,7 @@ export function WelcomeScreen({
                     <Magnet>
                       <Link
                         href="/baca"
-                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#E5E5E5] px-5 text-[13px] font-semibold text-[#171717] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
+                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/18 bg-white/[0.12] px-5 text-[13px] font-semibold text-[#FAFAFA] backdrop-blur-md transition-colors hover:bg-white/[0.20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
                       >
                         <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         <span>Baca Cerita</span>
@@ -2900,9 +2900,13 @@ export function WelcomeScreen({
                       aria-expanded={filterMenuOpen}
                       aria-haspopup="listbox"
                       onClick={() => setFilterMenuOpen((prev) => !prev)}
-                      className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border border-white/[0.12] bg-[#111827] px-3.5 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#818CF8]/60 hover:bg-[#1E293B]"
+                      className={`inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs font-medium text-[#FAFAFA] backdrop-blur-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5] ${
+                        filterMenuOpen || templateFilter !== "all"
+                          ? "border-white/25 bg-white/[0.12]"
+                          : "border-white/15 bg-[#141414]/85 hover:border-white/25 hover:bg-white/[0.12]"
+                      }`}
                     >
-                      <Compass className="h-3.5 w-3.5 text-[#818CF8]" strokeWidth={1.75} aria-hidden="true" />
+                      <Compass className="h-3.5 w-3.5 text-white/75" strokeWidth={1.75} aria-hidden="true" />
                       <span>
                         {TEMPLATE_FILTERS.find((f) => f.id === templateFilter)?.label ?? "Semua"}
                       </span>
@@ -2931,7 +2935,7 @@ export function WelcomeScreen({
                         setTemplateFilter("all");
                         setFilterMenuOpen(false);
                       }}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#111827] text-white/65 transition-colors hover:border-white/25 hover:text-[#F8FAFC]"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#141414]/85 text-white/65 transition-colors hover:border-white/25 hover:bg-white/[0.12] hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -2940,7 +2944,7 @@ export function WelcomeScreen({
                   {filterMenuOpen && (
                     <div className="absolute left-0 top-full z-50 mt-2 w-64 origin-top-left sm:left-auto sm:right-0 sm:origin-top-right">
                       <ClickSpark>
-                        <SpotlightCard className="rounded-2xl border border-white/[0.12] bg-[#0F172A]/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-md">
+                        <SpotlightCard className="rounded-2xl border border-white/15 bg-[#0D0D0D]/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-md">
                           <div className="relative z-20 px-2.5 pt-1 pb-1.5 text-[10px] font-medium tracking-wider text-white/45 uppercase">
                             Filter wilayah
                           </div>
@@ -2962,10 +2966,10 @@ export function WelcomeScreen({
                                       setTemplateFilter(item.id);
                                       setFilterMenuOpen(false);
                                     }}
-                                    className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
+                                    className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5] ${
                                       isActive
-                                        ? "bg-[#818CF8] font-semibold text-[#0F172A]"
-                                        : "text-white/80 hover:bg-white/[0.07] hover:text-[#F8FAFC]"
+                                        ? "bg-[#E5E5E5] font-semibold text-[#171717]"
+                                        : "text-white/75 hover:bg-white/[0.08] hover:text-[#FAFAFA]"
                                     }`}
                                   >
                                     <span className="flex items-center gap-2">
@@ -2980,7 +2984,7 @@ export function WelcomeScreen({
                                     </span>
                                     <span
                                       className={`font-ui-mono text-[11px] tabular-nums ${
-                                        isActive ? "text-[#0F172A]/75" : "text-white/50"
+                                        isActive ? "text-[#171717]/75" : "text-white/50"
                                       }`}
                                     >
                                       {count}
@@ -3066,31 +3070,21 @@ export function WelcomeScreen({
               })}
             </div>
 
-            <AnimatedContent>
-              <div className="flex justify-center pt-2">
-                {templateFilter === "all" && curatedStories.length > 6 && (
+            {templateFilter === "all" && curatedStories.length > 6 && (
+              <AnimatedContent>
+                <div className="flex justify-center pt-2">
                   <button
                     type="button"
                     onClick={() => setShowAllTemplates((v) => !v)}
-                    className="mr-2 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA]"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.1] hover:text-[#FAFAFA]"
                   >
                     {showAllTemplates
                       ? "Ringkas (6 cerita)"
                       : `Tampilkan semua (${curatedStories.length})`}
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={onOpenAtlas}
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-5 text-xs font-medium text-[#FAFAFA] transition-colors hover:bg-white/[0.12]"
-                >
-                  <Compass className="h-4 w-4 text-white/75" strokeWidth={1.75} aria-hidden="true" />
-                  <span>
-                    Lihat seluruh {FOLKLORE_STORIES.length} cerita di Atlas Nusantara
-                  </span>
-                </button>
-              </div>
-            </AnimatedContent>
+                </div>
+              </AnimatedContent>
+            )}
           </div>
         </section>
 

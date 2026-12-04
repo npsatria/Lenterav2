@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { FOLKLORE_STORIES } from "../data/ceritaRakyat";
 import {
-  ArrowLeft,
   Bot,
   CheckCircle2,
   ChevronDown,
@@ -39,6 +38,7 @@ import {
   normalizeDocument,
   studioReducer,
 } from "../lib/pengelolaState";
+import { MAX_JSON_IMPORT_BYTES } from "../lib/sanitasiStudio";
 import type { BubbleStyle, StudioDocument } from "../types/tipeStudio";
 import { CanvasStage } from "./KanvasEditor";
 import { LeftSidebar } from "./PanelKiri";
@@ -525,6 +525,11 @@ export function StudioApp() {
   function handleImportJson(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_JSON_IMPORT_BYTES) {
+      flashStatus("Ukuran file JSON maksimal 5 MB.");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -632,18 +637,29 @@ export function StudioApp() {
           `}</style>
           {/* Topbar Minimalist Modern (Pryzm 3-Klaster + Sendr Badge) */}
           <header className="flex h-12 shrink-0 items-center justify-between gap-2 overflow-x-auto border-b border-white/[0.08] bg-[#0F172A]/95 px-3 whitespace-nowrap backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:rounded-xl lg:border lg:border-white/[0.08]">
-            {/* Zona Kiri: Awal + Pengalih Cerita Aktif */}
+            {/* Zona Kiri: Logo Bonbori + Pengalih Cerita Aktif */}
             <div className="flex shrink-0 items-center gap-1.5 md:min-w-0 md:flex-1">
-              <button
-                type="button"
-                onClick={() => setView("welcome")}
-                aria-label="Kembali ke halaman awal"
-                title="Halaman Awal"
-                className="flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 text-xs font-medium text-[#F8FAFC] transition-colors hover:bg-white/[0.09]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5 text-white/70" strokeWidth={1.6} aria-hidden="true" />
-                <span>Awal</span>
-              </button>
+              <StudioMagnet>
+                <button
+                  type="button"
+                  onClick={() => setView("welcome")}
+                  aria-label="Kembali ke halaman awal Bonbori"
+                  title="Bonbori Studio"
+                  className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 transition-colors hover:bg-white/[0.10]"
+                >
+                  <span className="flex h-5 w-5 items-center justify-center rounded-md border border-white/12 bg-white/[0.08]">
+                    <img
+                      src="/assets/logo/bonbori-white.svg"
+                      alt=""
+                      className="h-3 w-3"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="font-heading text-xs font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                    BONBORI
+                  </span>
+                </button>
+              </StudioMagnet>
 
               <button
                 type="button"

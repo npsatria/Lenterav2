@@ -20,7 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 import { FOLKLORE_IMAGES, FOLKLORE_STORIES } from "../data/ceritaRakyat";
-import { STICKER_CATALOG } from "../data/stiker";
+import { buildSafeStickerSvg, STICKER_CATALOG } from "../data/stiker";
 import { PAGE_PRESETS, PANEL_LAYOUT_META } from "../lib/hitunganKanvas";
 import {
   clearUploadedAssets,
@@ -579,7 +579,7 @@ export function LeftSidebar({
                 </button>
 
                 {activeStory && (
-                  <div className="space-y-2.5 border-b border-white/11 pb-4">
+                  <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#00D294]">
                         {activeStory.region}
@@ -602,48 +602,15 @@ export function LeftSidebar({
                         ))}
                       </ul>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => onLoadStory(activeStory.id)}
+                      className="inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center rounded-lg border border-white/12 bg-white/[0.04] px-3 text-[11px] font-semibold text-[#00D294] transition-colors hover:bg-white/[0.09]"
+                    >
+                      Muat ulang template aktif
+                    </button>
                   </div>
                 )}
-
-                <div>
-                  <h3 className="text-xs font-semibold text-[#FAFAFA]">
-                    Pustaka cepat ({FOLKLORE_STORIES.length} cerita)
-                  </h3>
-                  <div className="mt-2 divide-y divide-white/11 border-y border-white/11">
-                    {FOLKLORE_STORIES.map((story) => {
-                      const active = story.id === doc.storyId;
-                      return (
-                        <div
-                          key={story.id}
-                          className={`py-2.5 transition ${
-                            active ? "-mx-2 rounded-lg bg-[#171717] px-2" : ""
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-heading text-xs font-semibold text-[#FAFAFA]">
-                              {story.title}
-                            </span>
-                            {story.rarity === "langka" && (
-                              <span className="font-ui-mono shrink-0 rounded-full bg-[#FCBB00]/20 px-2 py-0.5 text-[10px] font-semibold text-[#FCBB00]">
-                                Langka
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 text-[11px] text-white/60">
-                            {story.region}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => onLoadStory(story.id)}
-                            className="mt-1.5 min-h-[28px] cursor-pointer text-[11px] font-semibold text-[#00D294] hover:underline"
-                          >
-                            {active ? "Muat ulang template" : "Gunakan template ini"}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
               </>
             )}
 
@@ -925,7 +892,8 @@ export function LeftSidebar({
                           <div
                             className="h-8 w-8 shrink-0 rounded-md bg-[#FAF8F4] p-0.5 [&>svg]:h-full [&>svg]:w-full"
                             dangerouslySetInnerHTML={{
-                              __html: st.buildSvg(
+                              __html: buildSafeStickerSvg(
+                                st,
                                 st.defaultPrimary,
                                 st.defaultAccent
                               ),
