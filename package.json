@@ -10,9 +10,9 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
-    "jspdf": "^3.0.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.511.0",
-    "next": "15.5.28",
+    "next": "^15.5.29",
     "ogl": "^1.0.11",
     "qrcode": "^1.5.4",
     "react": "19.1.0",
@@ -27,7 +27,7 @@
     "@types/react-dom": "^19",
     "d3-geo": "^3.1.1",
     "eslint": "^9",
-    "eslint-config-next": "15.5.28",
+    "eslint-config-next": "^15.5.29",
     "tailwindcss": "^4",
     "topojson-client": "^3.1.0",
     "typescript": "^5",
