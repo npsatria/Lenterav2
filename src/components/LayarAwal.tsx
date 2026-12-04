@@ -3203,12 +3203,12 @@ export function WelcomeScreen({
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
             <AnimatedContent>
               <h2 className="font-heading text-2xl font-semibold text-[#FAFAFA] sm:text-4xl">
-                Komik daerah berikutnya siap dibuat.
+                Mulai buat komik cerita rakyat sekarang.
               </h2>
             </AnimatedContent>
             <AnimatedContent delayMs={100}>
               <p className="max-w-[54ch] text-sm text-white/65">
-                Pilih kisah dari peta Nusantara atau langsung masuk ke kanvas studio.
+                Pilih cerita dari peta Nusantara, susun di kanvas studio, atau buka kode sumber proyek ini untuk dilihat teman dan guru.
               </p>
             </AnimatedContent>
             <AnimatedContent delayMs={200}>
@@ -3237,13 +3237,13 @@ export function WelcomeScreen({
             </AnimatedContent>
             <AnimatedContent delayMs={300}>
               <a
-                href="https://github.com/npsatria/Tugas-Lenterav2"
+                href="https://github.com/npsatria/Lenterav2"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/80 backdrop-blur-xs transition-[background-color,transform] duration-200 hover:scale-[1.02] hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5E5E5]"
               >
                 <Github className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                <span>Lihat repo lentera-studio di GitHub</span>
+                <span>Buka repo publik Lenterav2 di GitHub</span>
               </a>
             </AnimatedContent>
           </div>
